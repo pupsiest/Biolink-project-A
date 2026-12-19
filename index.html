@@ -162,6 +162,35 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
 .pgrid{display:flex;flex-wrap:wrap;gap:8px}
 .plabel{font-weight:700;color:var(--mist);font-size:.85rem}
 .lbl{font-weight:700;margin-bottom:8px}
+[hidden]{display:none!important}
+.gear{position:fixed;top:14px;right:14px;z-index:30;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;color:var(--ink);font-size:1.3rem;cursor:pointer;box-shadow:0 4px 12px rgba(143,106,128,.15)}
+#p-settings.sheet{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:20px max(16px,calc(50% - 320px)) 60px}
+.grp{background:#fff;border:2px solid var(--line);border-radius:20px;padding:2px 16px}.grp[open]{padding-bottom:16px}
+.grp summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none}.grp summary::-webkit-details-marker{display:none}
+.grp summary::after{content:"+";float:right;color:var(--mist)}.grp[open] summary::after{content:"\2013"}.grp>*:not(summary){margin-top:12px}
+.pfpw{width:96px;height:96px;margin:0 auto 10px}.pfpw .pfp{width:100%;height:100%;margin:0}
+.lay-left .pfpw{margin-left:0}.lay-split .pfpw{grid-row:1/span 4;margin:0}
+.ent.has-bg .ea,.ent.has-bg .eb{inset:0;background:var(--ei) center/cover no-repeat}
+.ent.has-bg .ea{clip-path:inset(0 49.7% 0 0)}.ent.has-bg .eb{clip-path:inset(0 0 0 49.7%)}
+.ent.has-bg.k-split .ea{clip-path:inset(0 0 49.7% 0)}.ent.has-bg.k-split .eb{clip-path:inset(49.7% 0 0 0)}
+.ent.has-bg .ent-in{text-shadow:0 1px 8px rgba(255,255,255,.8)}
+.ent-pet.mine{border-radius:50%;object-fit:cover;height:120px}
+.mplayer{position:absolute;z-index:6;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--ink);font-size:.85rem;max-width:80%}
+.mplayer.glass{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mcov{width:32px;height:32px;border-radius:50%;background:var(--p1);display:grid;place-items:center;overflow:hidden;flex:none}.mcov img{width:100%;height:100%;object-fit:cover}
+.mt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpb{border:0;background:var(--rose);border-radius:50%;width:30px;height:30px;cursor:pointer;color:var(--ink);flex:none}
+.m-floating{bottom:12px}.m-floating.c-left{left:12px}.m-floating.c-right{right:12px}
+.m-bar{left:0;right:0;bottom:0;max-width:none;border-width:2px 0 0;border-radius:0;justify-content:center}
+.m-under{position:relative;margin:0 auto 10px;width:max-content;z-index:1}
+@keyframes rbc{0%{color:#ff6b9d}17%{color:#ffa94d}33%{color:#ffe066}50%{color:#69db7c}67%{color:#4dabf7}83%{color:#b197fc}100%{color:#ff6b9d}}
+@keyframes rbh{to{filter:hue-rotate(360deg)}}
+#pv.fx-rb .pvcard *{animation:rbc 6s linear infinite}#pv.fx-rb .pvcard{animation:rbc 6s linear infinite,rbh 8s linear infinite}
+#pv.fx-tilt .pvcard{transform:rotate(-2deg)}
+#pv.fx-out .pvcard{text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
+#pv.fx-scan::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;background:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 3px)}
+#pv::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 calc(var(--vig,0)*1px) calc(var(--vig,0)*.4px) rgba(60,40,70,.4)}
+@media (prefers-reduced-motion:reduce){#pv.fx-rb .pvcard,#pv.fx-rb .pvcard *{animation:none}}
 h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small{font-family:var(--f-lab,inherit)}
 .stabs{display:flex;gap:6px;overflow-x:auto;padding:6px;border:2px solid var(--line);border-radius:999px;background:#fff;margin:12px 0;scrollbar-width:none}
 .stabs button{flex:0 0 auto;border:0;background:transparent;border-radius:999px;padding:8px 14px;font-weight:700;color:var(--mist);cursor:pointer}
@@ -201,7 +230,7 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
 @keyframes bob{50%{transform:translateY(-6px)}}
 .hero img.mascot{display:block;border:0!important;background:none!important;padding:0!important;min-height:0!important;height:auto!important;width:100%;max-width:220px;margin:0 auto;animation:bob 4s ease-in-out infinite}
 .ent-pet{width:120px;margin:0 auto;animation:bob 3s ease-in-out infinite}
-.l-dark .ent-pet{display:none}
+.l-dark .ent-pet:not(.mine){display:none}
 @media (prefers-reduced-motion:reduce){.hero img.mascot,.ent-pet{animation:none}}
 @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
 @property --p{syntax:"<percentage>";inherits:false;initial-value:0%}
@@ -309,6 +338,7 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
   <label>Bio<textarea id="f-bio" maxlength="160"></textarea></label>
   <label>Location<input id="f-loc" maxlength="30" placeholder="somewhere quiet"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Profile picture shape</div><div class="shapes" id="shapes"></div></div>
+  <div><div class="lbl">Picture border</div><div class="chips" id="pbd-w"></div><label>Border color<input type="color" id="pbd-c" value="#fbd3e4"></label></div>
   <button class="pill ghost" type="button" disabled style="opacity:.6">Upload a picture (needs the backend)</button>
  </section>
 
@@ -325,11 +355,24 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
   <label>Card opacity<input type="range" id="f-op" min="20" max="100"></label>
   <label>Card blur<input type="range" id="f-bl" min="0" max="30"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Link hover</div><div class="chips" id="hovers"></div></div>
+  <details class="grp"><summary>Fonts, patterns &amp; particles</summary>
   <div><div class="lbl">Font</div><div class="chips" id="fonts"></div></div>
   <div><div class="lbl">Background pattern</div><div class="chips" id="pats"></div></div>
   <div><div class="lbl">Falling particles</div><div class="chips" id="parts"></div></div>
   <div><div class="lbl">Card border</div><div class="chips" id="bds"></div></div>
   <label>Card corners<input type="range" id="f-rad" min="0" max="44"></label>
+  </details>
+  <details class="grp"><summary>Effects &amp; CSS playground</summary>
+   <label class="srow"><span><b>Rainbow everything</b><small>All text, icons and likes cycle through the rainbow.</small></span><input type="checkbox" class="sw" role="switch" id="fx-rb"></label>
+   <label class="srow"><span><b>Card tilt</b><small>Sit your card at a slight angle.</small></span><input type="checkbox" class="sw" role="switch" id="fx-tilt"></label>
+   <label class="srow"><span><b>Text outline</b><small>A soft outline around your text.</small></span><input type="checkbox" class="sw" role="switch" id="fx-out"></label>
+   <label class="srow"><span><b>Scanlines</b><small>Old monitor lines across the page.</small></span><input type="checkbox" class="sw" role="switch" id="fx-scan"></label>
+   <div><div class="lbl">Color grade</div><div class="chips" id="fx-grade"></div></div>
+   <label>Vignette<input type="range" id="fx-vig" min="0" max="120" value="0"></label>
+   <label>Custom CSS<textarea id="fx-css" rows="5" spellcheck="false" placeholder=".pvcard{border-radius:40px}"></textarea></label>
+   <div class="lbl">New to CSS? Tap one to try it</div><div class="chips" id="fx-try"></div>
+   <small>This only changes your preview card. If something looks broken, clear the box.</small>
+  </details>
  </section>
 
  <section class="panel hidden" id="p-sections">
@@ -354,11 +397,14 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
   <div><div class="lbl">Screen look</div><div class="chips" id="e-look"></div></div>
   <label>Screen color<input type="color" id="e-bg"></label>
   <label>Auto-enter after <span id="e-auto-v">0</span>s (0 = wait for a tap)<input type="range" id="e-auto" min="0" max="6"></label>
+  <div><div class="lbl">Little picture in the middle</div><div class="chips" id="e-pic"></div><label class="sbtn pill" id="e-picl" hidden>choose picture<input type="file" accept="image/*" id="e-picf" hidden></label></div>
+  <div><div class="lbl">Background picture</div><label class="sbtn pill">upload background<input type="file" accept="image/*" id="e-bgf" hidden></label><button class="pill sbtn" type="button" id="e-bgx" hidden>remove background</button><small>Optional, and it can be different from your main page background (1MB max).</small></div>
+  <label class="tog"><input type="checkbox" id="e-name" checked>Show my display name instead of my @handle, when I have one</label>
   <button class="pill solid" id="e-play" type="button">▶ Preview entrance</button>
  </section>
 
  <section class="panel hidden" id="p-settings">
-  <h2>Settings</h2>
+  <div class="srow"><h2>Settings</h2><button class="pill" type="button" id="s-close">Close</button></div>
   <input id="s-q" type="text" placeholder="search your settings..." aria-label="Search settings">
   <div class="stabs" id="stabs" role="tablist"></div>
   <div class="sg" data-t="account"><h3>General information</h3><div class="scard">
@@ -408,6 +454,19 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
   <dialog id="s-dlg"><p id="s-dlg-t"></p><div class="srow"><button class="pill" type="button" id="s-no">Cancel</button><button class="pill danger" type="button" id="s-yes">Confirm</button></div></dialog>
  </section>
 
+ <section class="panel hidden" id="p-music">
+  <h2>Music</h2>
+  <p class="note">A song that plays when people enter your page.</p>
+  <div><div class="lbl">Player style</div><div class="chips" id="m-style"></div></div>
+  <div><div class="lbl">Player corner</div><div class="chips" id="m-corner"></div></div>
+  <label class="sbtn pill">upload a song<input type="file" accept="audio/*" id="m-file" hidden></label>
+  <label>Track title<input id="m-title" type="text" maxlength="40" placeholder="shown in the player"></label>
+  <label>Starting volume <span id="m-vol-v">45</span><input type="range" id="m-vol" min="0" max="100" value="45"></label>
+  <div><div class="lbl">Cover art</div><div class="chips" id="m-cov"></div><label class="sbtn pill" id="m-covl" hidden>choose cover<input type="file" accept="image/*" id="m-covf" hidden></label><small>Automatic uses the song's own cover once your backend can read it. Until then it shows a music note.</small></div>
+  <label class="tog"><input type="checkbox" id="m-glass" checked>Translucent (glass) player</label>
+  <button class="pill solid" id="m-play" type="button">&#9654; Try it in the preview</button>
+ </section>
+
  <section class="panel hidden" id="p-code">
   <h2>Code</h2>
   <div id="code-lock" style="display:grid;gap:12px">
@@ -425,9 +484,10 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
   </div>
  </section>
 
+ <button id="s-open" class="gear" type="button" aria-label="Open settings">&#9881;</button>
  <nav class="bnav" role="tablist" aria-label="Dashboard sections">
   <button role="tab" data-p="entrance" aria-selected="false">Enter</button>
-  <button role="tab" data-p="settings" aria-selected="false">Settings</button>
+  <button role="tab" data-p="music" aria-selected="false">Music</button>
   <button role="tab" data-p="profile" aria-selected="true">Profile</button>
   <button role="tab" data-p="links" aria-selected="false">Links</button>
   <button role="tab" data-p="looks" aria-selected="false">Looks</button>
@@ -555,7 +615,7 @@ const svgURI=v=>"data:image/svg+xml,"+encodeURIComponent(v).replace(/'/g,"%27").
 function icoHTML(s){const loc=LOCAL[s];
  return `<i class="ico${loc?" ok":""}" data-slug="${s}" style="--ic:url(${loc?svgURI(loc):ICON_URL(s)})"><b>${s[0].toUpperCase()}</b></i>`;}
 function probe(root){root.querySelectorAll(".ico:not(.ok)").forEach(el=>{const im=new Image();im.onload=()=>el.classList.add("ok");im.src=ICON_URL(el.dataset.slug);});}
-const SHAPES=["heart","circle","blob","flower"], HOVERS=["none","lift","nudge","press","wiggle","glow"];
+const SHAPES=["heart","circle","blob","flower","star","hexagon","diamond","sparkle","cloud","arch","paw","moon"], HOVERS=["none","lift","nudge","press","wiggle","glow"];
 const S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",shape:"heart",theme:"blush",accent:"#f8cfe3",op:70,bl:8,hover:"lift",fx:"none",pat:"none",part:"none",bd:"none",font:"quick",rad:24,ent:{on:true,txt:"click to enter",kind:"split",look:"classic",bg:"#f8cfe3",auto:0,type:false},pick:-1,layout:"tiles",feat:false,
  sec:{bio:true,loc:true,links:true,stats:true},
  links:[{t:"my playlist",u:"#",on:true,p:"spotify"},{t:"my socials",u:"#",on:true,p:"instagram"}],
@@ -574,7 +634,7 @@ function renderPreview(){
  pv.className="pv hv-"+S.hover;c.className="pvcard lay-"+S.layout;
  c.style.background=`rgba(${T.c},${S.op/100})`;c.style.backdropFilter=c.style.webkitBackdropFilter=`blur(${S.bl}px)`;
  const links=S.links.filter(l=>l.on&&l.t.trim()).map(l=>`<a class="plink" href="#" onclick="return false" aria-label="${esc(l.t)}">${icoHTML(l.p||"link")}<span class="t">${esc(l.t)}</span></a>`).join("");
- c.innerHTML=`<div class="pfp" data-shape="${S.shape}"></div>
+ c.innerHTML=`<div class="pfpw" style="${pbdStyle()}"><div class="pfp" data-shape="${S.shape}"></div></div>
  <div class="pvname fx-${S.fx}">${esc(S.name||S.handle)}</div>
  <div class="pvhandle">@${esc(S.handle)}</div>
  ${S.sec.loc&&S.loc?`<div class="pvloc">${esc(S.loc)}</div>`:""}
@@ -638,20 +698,20 @@ $("f-acc").addEventListener("input",e=>{S.accent=e.target.value;renderChoices();
 $("f-op").addEventListener("input",e=>{S.op=+e.target.value;renderPreview();});
 $("f-bl").addEventListener("input",e=>{S.bl=+e.target.value;renderPreview();});
 $("f-feat").addEventListener("change",e=>{S.feat=e.target.checked;});
-["pats","parts","bds","fonts"].forEach(id=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S[b.dataset.k]=b.dataset.v;renderChoices();renderPreview();});
+["pats","parts","bds","fonts"].forEach(id=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S[b.dataset.k]=b.dataset.v;if(b.dataset.k==="font")bodyFont(FONTS[S.font]);renderChoices();renderPreview();});
 $("f-rad").addEventListener("input",e=>{S.rad=+e.target.value;renderPreview();});
 const OPENERS=[["split","Split"],["curtains","Curtains"],["clock","Clock"],["diagonal","Diagonal"],["flash","Flash"],["zoom","Zoom"],["glitch","Glitch"]],ELOOKS=[["classic","Classic"],["frost","Frost"],["dark","Dark"]];
 function entRows(){const r=(id,l,k)=>$(id).innerHTML=l.map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${S.ent[k]===v}">${n}</button>`).join("");r("e-kind",OPENERS,"kind");r("e-look",ELOOKS,"look");}
 function playEntrance(){
  const E=S.ent,pv=$("pv");pv.querySelectorAll(".ent").forEach(x=>x.remove());
  if(!E.on)return toast("Entrance is switched off.");
- const o=document.createElement("div");o.className=`ent k-${E.kind} l-${E.look}`;o.style.setProperty("--eb",E.bg);
- o.innerHTML=`<i class="ea"></i><i class="eb"></i><div class="ent-in" role="button" tabindex="0"><img class="ent-pet" src="mascot.png" alt=""><div class="ent-name">${esc(S.name||S.handle)}</div><div class="ent-txt"></div></div>`;
+ const o=document.createElement("div");o.className=`ent k-${E.kind} l-${E.look}`;o.style.setProperty("--eb",E.bg);if(E.bgUrl){o.classList.add("has-bg");o.style.setProperty("--ei",`url("${E.bgUrl}")`);}
+ o.innerHTML=`<i class="ea"></i><i class="eb"></i><div class="ent-in" role="button" tabindex="0">${picHTML()}<div class="ent-name">${esc(E.useName&&S.name?S.name:"@"+(S.handle||"you"))}</div><div class="ent-txt"></div></div>`;
  pv.appendChild(o);pv.scrollIntoView({behavior:"smooth",block:"center"});o.querySelector(".ent-in").focus({preventScroll:true});
  const t=o.querySelector(".ent-txt"),txt=E.txt||"click to enter";
  if(E.type){let n=0;const iv=setInterval(()=>{t.textContent=txt.slice(0,++n);if(n>=txt.length)clearInterval(iv);},70);}else t.textContent=txt;
  let done=false;const open=()=>{if(done)return;done=true;
-  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return o.remove();
+  playSong();if(matchMedia("(prefers-reduced-motion:reduce)").matches)return o.remove();
   o.classList.add("go");setTimeout(()=>o.remove(),1100);};
  o.onclick=open;o.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")open();};
  if(E.auto>0)setTimeout(open,E.auto*1000);
@@ -691,6 +751,56 @@ $("bd-list").onclick=e=>{const b=e.target.closest("button");if(b)b.setAttribute(
 $("bd-up").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1048576){toast("That image is over 1MB.");e.target.value="";return;}const p=$("bd-prev");p.src=URL.createObjectURL(f);p.hidden=false;};
 $("copy-link").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("pagelink").textContent).then(()=>toast("Copied!"),()=>toast("Couldn't copy. Select and copy it by hand."));};
 skins();setTab("skins");
+Object.assign(S,{pw:0,pc:"#fbd3e4",efx:{rb:0,tilt:0,out:0,scan:0,grade:"none",vig:0},mus:{style:"under",corner:"left",title:"",vol:45,cover:"auto",coverUrl:"",glass:true,src:""}});
+Object.assign(S.ent,{pic:"mascot",picUrl:"",bgUrl:"",useName:true});
+const NS={star:"<polygon points='50,5 61,38 96,38 68,58 78,92 50,71 22,92 32,58 4,38 39,38'/>",hexagon:"<polygon points='50,4 93,27 93,73 50,96 7,73 7,27'/>",diamond:"<polygon points='50,3 97,50 50,97 3,50'/>",sparkle:"<path d='M50 2C54 30 70 46 98 50 70 54 54 70 50 98 46 70 30 54 2 50 30 46 46 30 50 2Z'/>",cloud:"<circle cx='30' cy='60' r='22'/><circle cx='52' cy='42' r='26'/><circle cx='74' cy='60' r='22'/><rect x='30' y='60' width='44' height='22'/>",arch:"<path d='M10 96V50A40 40 0 0 1 90 50V96Z'/>",paw:"<ellipse cx='50' cy='68' rx='26' ry='22'/><circle cx='22' cy='42' r='10'/><circle cx='40' cy='26' r='11'/><circle cx='60' cy='26' r='11'/><circle cx='78' cy='42' r='10'/>",moon:"<path d='M62 4A46 46 0 1 0 96 70 38 38 0 0 1 62 4Z'/>"};
+{const st=document.createElement("style");st.textContent=Object.entries(NS).map(([k,d])=>`[data-shape=${k}]{--shape:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${d}</svg>`)}")}`).join("");document.head.appendChild(st);}
+function pbdStyle(){const w=S.pw||0,c=S.pc;return w?`filter:drop-shadow(${w}px 0 0 ${c}) drop-shadow(-${w}px 0 0 ${c}) drop-shadow(0 ${w}px 0 ${c}) drop-shadow(0 -${w}px 0 ${c})`:"";}
+const pbdRows=()=>{$("pbd-w").innerHTML=[[0,"none"],[2,"thin"],[4,"medium"],[7,"thick"]].map(([w,n])=>`<button type="button" data-w="${w}" aria-pressed="${S.pw===w}">${n}</button>`).join("");};
+$("pbd-w").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.pw=+b.dataset.w;pbdRows();renderPreview();};
+$("pbd-c").oninput=e=>{S.pc=e.target.value;renderPreview();};pbdRows();
+const fontKey=n=>Object.keys(FONTS).find(k=>FONTS[k]===n)||"quick";
+function bodyFont(n){const sel=document.querySelector('#fonts-card select[data-v="--body"]');sel.value=FOPT.includes(n)?n:"";sel.dispatchEvent(new Event("change",{bubbles:true}));}
+$("fonts-card").addEventListener("change",e=>{if(e.target.dataset.v==="--body"){S.font=e.target.value?fontKey(e.target.value):"quick";renderChoices();renderPreview();}});
+$("s-open").onclick=()=>{const p=$("p-settings");p.classList.remove("hidden");p.classList.add("sheet");p.scrollTop=0;};
+const sClose=()=>{$("p-settings").classList.add("hidden");$("p-settings").classList.remove("sheet");};
+$("s-close").onclick=sClose;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("p-settings").classList.contains("sheet")&&!$("s-dlg").open)sClose();});
+const GR={noir:"grayscale(1) contrast(1.1)",sepia:"sepia(.8)",dream:"saturate(1.4) brightness(1.06)",bloom:"brightness(1.1) contrast(.95) saturate(1.2)"};
+function applyFx(){const pv=$("pv"),F=S.efx;["rb","tilt","out","scan"].forEach(k=>pv.classList.toggle("fx-"+k,!!F[k]));pv.style.filter=GR[F.grade]||"";pv.style.setProperty("--vig",F.vig);}
+$("fx-grade").innerHTML=["none","noir","sepia","dream","bloom"].map(g=>`<button type="button" data-g="${g}" aria-pressed="${g==="none"}">${g}</button>`).join("");
+$("fx-grade").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.efx.grade=b.dataset.g;$("fx-grade").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));applyFx();};
+[["fx-rb","rb"],["fx-tilt","tilt"],["fx-out","out"],["fx-scan","scan"]].forEach(([id,k])=>$(id).onchange=e=>{S.efx[k]=e.target.checked?1:0;applyFx();});
+$("fx-vig").oninput=e=>{S.efx.vig=+e.target.value;applyFx();};
+{const us=document.createElement("style");us.id="usercss";document.head.appendChild(us);
+$("fx-css").oninput=e=>{us.textContent="#pv{"+e.target.value.replace(/@import[^;]*;?/gi,"").replace(/<\/?style/gi,"")+"}";};
+const TRY=[["rounder card",".pvcard{border-radius:44px}"],["glassier card",".pvcard{backdrop-filter:blur(24px)}"],["links lift on hover",".plink:hover{transform:translateY(-4px)}"],["glowing name",".pvname{text-shadow:0 0 10px var(--pa),0 0 22px var(--pa)}"],["all lowercase",".pvcard{text-transform:lowercase}"],["highlight color",".pvcard ::selection{background:var(--pa)}"]];
+$("fx-try").innerHTML=TRY.map(([n],i)=>`<button type="button" data-i="${i}">+ ${n}</button>`).join("");
+$("fx-try").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=$("fx-css");t.value+=(t.value?"\n":"")+TRY[b.dataset.i][1];t.dispatchEvent(new Event("input"));};}
+const AUD=new Audio();AUD.loop=true;
+function playSong(){if(!S.mus.src)return;AUD.volume=S.mus.vol/100;AUD.currentTime=0;AUD.play().then(renderPlayer).catch(()=>{});}
+function renderPlayer(){const M=S.mus,pv=$("pv");pv.querySelectorAll(".mplayer").forEach(x=>x.remove());if(M.style==="hidden")return;
+ const p=document.createElement("div");p.className=`mplayer m-${M.style} c-${M.corner}${M.glass?" glass":""}`;
+ p.innerHTML=`<span class="mcov">${M.cover==="mine"&&M.coverUrl?`<img src="${M.coverUrl}" alt="">`:"&#9835;"}</span><span class="mt">${esc(M.title||"no song yet")}</span><button type="button" class="mpb" aria-label="Play or pause">${AUD.paused?"&#9654;":"&#10074;&#10074;"}</button>`;
+ const f=M.style==="under"&&pv.querySelector(".pvcard .pfpw");f?f.after(p):pv.appendChild(p);
+ p.querySelector(".mpb").onclick=()=>{if(!M.src)return toast("Upload a song first.");AUD.paused?(AUD.volume=M.vol/100,AUD.play().then(renderPlayer)):(AUD.pause(),renderPlayer());};}
+const mRows=()=>{const M=S.mus,r=(id,l,k)=>$(id).innerHTML=l.map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${M[k]===v}">${n}</button>`).join("");r("m-style",[["floating","Floating"],["under","Under profile"],["bar","Bar"],["hidden","Hidden"]],"style");r("m-corner",[["left","Bottom-left"],["right","Bottom-right"]],"corner");r("m-cov",[["auto","Automatic"],["mine","My picture"]],"cover");$("m-covl").hidden=M.cover!=="mine";};
+[["m-style","style"],["m-corner","corner"],["m-cov","cover"]].forEach(([id,k])=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S.mus[k]=b.dataset.v;mRows();renderPlayer();});
+const getImg=(i,cb,max=1048576,msg="That image is over 1MB.")=>{const f=i.files[0];if(!f)return;if(f.size>max){toast(msg);i.value="";return;}cb(URL.createObjectURL(f),f);};
+$("m-file").onchange=e=>getImg(e.target,(u,f)=>{AUD.pause();AUD.src=S.mus.src=u;if(!$("m-title").value){S.mus.title=$("m-title").value=f.name.replace(/\.[^.]+$/,"");}renderPlayer();},10485760,"That song is over 10MB.");
+$("m-covf").onchange=e=>getImg(e.target,u=>{S.mus.coverUrl=u;renderPlayer();});
+$("m-title").oninput=e=>{S.mus.title=e.target.value;renderPlayer();};
+$("m-vol").oninput=e=>{S.mus.vol=+e.target.value;$("m-vol-v").textContent=S.mus.vol;AUD.volume=S.mus.vol/100;};
+$("m-glass").onchange=e=>{S.mus.glass=e.target.checked;renderPlayer();};
+$("m-play").onclick=()=>{if(!S.mus.src)return toast("Upload a song first.");$("pv").scrollIntoView({behavior:"smooth",block:"center"});playSong();};
+mRows();
+const picHTML=()=>{const E=S.ent;if(E.pic==="mine"&&E.picUrl)return `<img class="ent-pet mine" src="${E.picUrl}" alt="">`;return E.pic==="mascot"?`<img class="ent-pet" src="mascot.png" alt="">`:"";};
+const ePicRows=()=>{$("e-pic").innerHTML=[["none","None"],["mascot","Mascot"],["mine","My picture"]].map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${S.ent.pic===v}">${n}</button>`).join("");$("e-picl").hidden=S.ent.pic!=="mine";$("e-bgx").hidden=!S.ent.bgUrl;};
+$("e-pic").onclick=e=>{const b=e.target.closest("button");if(b){S.ent.pic=b.dataset.v;ePicRows();}};
+$("e-picf").onchange=e=>getImg(e.target,u=>{S.ent.picUrl=u;ePicRows();});
+$("e-bgf").onchange=e=>getImg(e.target,u=>{S.ent.bgUrl=u;ePicRows();});
+$("e-bgx").onclick=()=>{S.ent.bgUrl="";$("e-bgf").value="";ePicRows();};
+$("e-name").onchange=e=>S.ent.useName=e.target.checked;ePicRows();
+const _rp=renderPreview;renderPreview=function(){_rp();applyFx();renderPlayer();};renderPreview();
 $("p-settings").addEventListener("click",e=>{const b=e.target.closest("[data-toast]");if(b)toast(b.dataset.toast);const d=e.target.closest("[data-confirm]");if(d){$("s-dlg-t").textContent=d.dataset.confirm;$("s-dlg").showModal();}});
 $("s-no").onclick=()=>$("s-dlg").close();
 $("s-yes").onclick=()=>{$("s-dlg").close();toast("Demo only for now. This works once your backend is connected.");};
@@ -715,7 +825,7 @@ $("c-on").addEventListener("change",e=>{S.code.on=e.target.checked;renderPreview
 $("c-h").addEventListener("input",e=>{S.code.h=+e.target.value;renderPreview();});
 document.querySelector(".bnav").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  document.querySelectorAll(".bnav button").forEach(x=>x.setAttribute("aria-selected",x===b));
- ["profile","links","looks","sections","entrance","settings","code"].forEach(p=>$("p-"+p).classList.toggle("hidden",p!==b.dataset.p));};
+ ["profile","links","looks","sections","entrance","music","code"].forEach(p=>$("p-"+p).classList.toggle("hidden",p!==b.dataset.p));};
 
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
 $("save").onclick=()=>toast("Saved. (Prototype: nothing is stored yet.)");
