@@ -6,7 +6,7 @@
 <title>needy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&family=Fredoka:wght@400;600&family=Patrick+Hand&family=Pacifico&family=Space+Mono&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#74506a;--mist:#8f6a80;--rose:#f8cfe3;--rosed:#a8708f;--p1:#fde0ee;--p2:#fdeaf4;--p3:#fff5fa;--bg:#fffafd;--line:#f8cfe3;
  --body:"Quicksand","Trebuchet MS",sans-serif;
@@ -160,6 +160,27 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
 .picker{background:#fff;border:2px solid var(--p1);border-radius:18px;padding:12px;display:grid;gap:8px}
 .pgrid{display:flex;flex-wrap:wrap;gap:8px}
 .plabel{font-weight:700;color:var(--mist);font-size:.85rem}
+.lbl{font-weight:700;margin-bottom:8px}
+.pvcard{position:relative;z-index:1}
+.lay-split{display:grid;grid-template-columns:96px 1fr;gap:0 16px;text-align:left;align-items:center}
+.lay-split .pfp{grid-row:1/span 4;margin:0}
+.lay-split .plinks,.lay-split .pvstats,.lay-split iframe{grid-column:1/-1}
+.lay-split .pvstats{justify-content:flex-start}
+.lay-polaroid{border:10px solid #fff!important;border-bottom-width:36px!important;border-radius:6px!important;transform:rotate(-1.5deg);box-shadow:0 10px 24px rgba(143,106,128,.22)}
+.lay-minimal{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.lay-scrapbook{border:3px dashed var(--pa)!important}
+.lay-scrapbook .plink:nth-child(odd){transform:rotate(-4deg)}.lay-scrapbook .plink:nth-child(even){transform:rotate(3deg)}
+.fx-gradient{background:linear-gradient(90deg,var(--pa),#c9a7f5,#9bd3ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.fx-neon{color:#fff;text-shadow:0 0 4px #fff,0 0 10px var(--pa),0 0 22px var(--pa),0 0 36px var(--pa)}
+.fx-aurora{background:linear-gradient(90deg,#a8edea,#fed6e3,#c3b1ff,#a8edea);background-size:320px 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:rb 6s linear infinite}
+.fx-chrome{background:linear-gradient(180deg,#fff,#b9a6b8 50%,#fff 52%,#8f7a8e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(116,80,106,.3))}
+.fx-flame{color:#fff;text-shadow:0 -2px 6px #ffd27a,0 -6px 12px #ff9a5c,0 -10px 18px #ff6f91}
+.hv-glow .plink:hover{box-shadow:0 0 16px var(--pa)}
+.hv-wiggle .plink:hover{animation:wg .4s}@keyframes wg{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.parts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.parts i{position:absolute;top:-8%;font-style:normal;opacity:.75;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(640px) rotate(180deg)}}
+@media (prefers-reduced-motion:reduce){.parts{display:none}.fx-aurora{animation:none}}
 </style>
 </head>
 <body>
@@ -240,6 +261,11 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
   <label>Card opacity<input type="range" id="f-op" min="20" max="100"></label>
   <label>Card blur<input type="range" id="f-bl" min="0" max="30"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Link hover</div><div class="chips" id="hovers"></div></div>
+  <div><div class="lbl">Font</div><div class="chips" id="fonts"></div></div>
+  <div><div class="lbl">Background pattern</div><div class="chips" id="pats"></div></div>
+  <div><div class="lbl">Falling particles</div><div class="chips" id="parts"></div></div>
+  <div><div class="lbl">Card border</div><div class="chips" id="bds"></div></div>
+  <label>Card corners<input type="range" id="f-rad" min="0" max="44"></label>
  </section>
 
  <section class="panel hidden" id="p-sections">
@@ -350,11 +376,20 @@ $("login").onsubmit=e=>{e.preventDefault();const h=$("l-handle").value.toLowerCa
 const THEMES={
  blush:{n:"Blush",bg:"linear-gradient(160deg,#fde0ee,#fffafd)",t:"#74506a",a:"#f8cfe3",c:"255,255,255"},
  petal:{n:"Petal",bg:"linear-gradient(160deg,#fdeaf4,#fde0ee)",t:"#74506a",a:"#f3c0da",c:"255,255,255"},
- cloud:{n:"Cloud",bg:"linear-gradient(160deg,#fffafd,#fff5fa)",t:"#74506a",a:"#fde0ee",c:"255,255,255"}};
+ cloud:{n:"Cloud",bg:"linear-gradient(160deg,#fffafd,#fff5fa)",t:"#74506a",a:"#fde0ee",c:"255,255,255"},
+ lilac:{n:"Lilac",bg:"linear-gradient(160deg,#ece4fb,#fffafd)",t:"#5f4f86",a:"#d8c8f5",c:"255,255,255"},
+ mint:{n:"Mint",bg:"linear-gradient(160deg,#dff6ea,#fbfffd)",t:"#4a6f5f",a:"#bfe8d3",c:"255,255,255"},
+ peach:{n:"Peach",bg:"linear-gradient(160deg,#ffe5d6,#fffaf6)",t:"#8a5a48",a:"#ffcdb5",c:"255,255,255"},
+ butter:{n:"Butter",bg:"linear-gradient(160deg,#fff4c9,#fffef7)",t:"#7a6532",a:"#ffe58f",c:"255,255,255"},
+ sky:{n:"Sky",bg:"linear-gradient(160deg,#dcecff,#fbfdff)",t:"#4a6486",a:"#bcd9ff",c:"255,255,255"},
+ midnight:{n:"Midnight",bg:"linear-gradient(160deg,#2b2133,#46325a)",t:"#fbe9f4",a:"#f3a6cc",c:"60,44,74"}};
 const PLAT=[["link","Website"],["instagram","Instagram"],["tiktok","TikTok"],["discord","Discord"],["youtube","YouTube"],["snapchat","Snapchat"],["x","X"],["pinterest","Pinterest"],["spotify","Spotify"],["twitch","Twitch"],["github","GitHub"],["reddit","Reddit"],["soundcloud","SoundCloud"],["tumblr","Tumblr"]];
 const ICON_URL=s=>"https://cdn.jsdelivr.net/npm/simple-icons@9.21.0/icons/"+s+".svg";
-const FX=[["none","None"],["glow","Glow"],["rainbow","Pastel rainbow"],["shimmer","Shimmer"],["float","Floaty"]];
-const LAYS={tiles:["Tiles","Links are little rounded squares with icons, side by side."],stacked:["Stacked","Wide buttons with the icon and the link name."],grid:["Grid","Buttons with names, two across."],left:["Left","Left-aligned profile with tiles."],banner:["Banner","A soft color strip across the top of your card, with tiles."]};
+const FX=[["none","None"],["glow","Glow"],["rainbow","Pastel rainbow"],["shimmer","Shimmer"],["float","Floaty"],["gradient","Gradient"],["aurora","Aurora"],["neon","Neon"],["chrome","Chrome"],["flame","Flame"]];
+const FONTS={quick:"Quicksand",fredoka:"Fredoka",hand:"Patrick Hand",pacifico:"Pacifico",mono:"Space Mono"};
+const PATS={dots:"radial-gradient(rgba(255,255,255,.8) 2px,transparent 2.5px) 0 0/22px 22px",stripes:"repeating-linear-gradient(45deg,rgba(255,255,255,.4) 0 12px,transparent 12px 24px)",gingham:"repeating-conic-gradient(rgba(255,255,255,.35) 0 25%,transparent 0 50%) 0 0/40px 40px",grid:"linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px) 0 0/24px 24px"};
+const PARTS={sparkles:["✨","⭐"],hearts:["♡","💗"],petals:["🌸"],snow:["❄"],stars:["★","☆"]};
+const LAYS={tiles:["Tiles","Links are little rounded squares with icons, side by side."],stacked:["Stacked","Wide buttons with the icon and the link name."],grid:["Grid","Buttons with names, two across."],left:["Left","Left-aligned profile with tiles."],banner:["Banner","A soft color strip across the top of your card, with tiles."],split:["Split","Picture on the left, name and bio on the right."],polaroid:["Polaroid","A tilted photo-frame card with a white border."],minimal:["Minimal","No card at all, just you on the background."],scrapbook:["Scrapbook","Dashed card with slightly tilted link tiles."]};
 const ST='fill="none" stroke="black" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
 const SV=(i,vb)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb||"0 0 24 24"}" fill="black">${i}</svg>`;
 const LOCAL={
@@ -365,22 +400,32 @@ const LOCAL={
  ribbon:SV(`<g ${ST}><path d="M12 12C9.5 7.5 3.5 6.5 3 10.5 2.7 14.5 8.5 15.5 12 12zM12 12c2.5-4.5 8.5-5.5 9-1.5.3 4-5.5 5-9 1.5z"/><path d="M10.8 14l-2 5.5M13.2 14l2 5.5"/></g><circle cx="12" cy="12" r="1.6"/>`),
  flower:SV(`<mask id="m"><rect width="24" height="24" fill="white"/><circle cx="12" cy="12" r="2.2" fill="black"/></mask><g mask="url(#m)"><circle cx="12" cy="6.6" r="3.9"/><circle cx="17.1" cy="10.3" r="3.9"/><circle cx="15.2" cy="16.3" r="3.9"/><circle cx="8.8" cy="16.3" r="3.9"/><circle cx="6.9" cy="10.3" r="3.9"/><circle cx="12" cy="12" r="3.5"/></g>`),
  note:SV(`<path d="M9 18V6.5l10-2V16" ${ST}/><ellipse cx="6.8" cy="18" rx="3" ry="2.4"/><ellipse cx="16.8" cy="16" rx="3" ry="2.4"/>`),
- bunny:SV(`<g ${ST}><ellipse cx="12" cy="15" rx="6.6" ry="5.6"/><path d="M8.6 10.6C7 6.5 7.4 2.6 9.5 2.6S11.6 7 11.2 10.2M15.4 10.6C17 6.5 16.6 2.6 14.5 2.6S12.4 7 12.8 10.2"/><path d="M11 17.4q1 .9 2 0"/></g><circle cx="9.6" cy="14.4" r="1"/><circle cx="14.4" cy="14.4" r="1"/>`),
- kitty:SV(`<g ${ST}><path d="M5 10C5 7 5.5 4.5 5.5 4.5L9 7C10.3 6.6 13.7 6.6 15 7L18.5 4.5S19 7 19 10c1.2 1.3 1.5 2.8 1.5 4.2 0 3.8-3.7 6.3-8.5 6.3S3.5 18 3.5 14.2C3.5 12.8 3.8 11.3 5 10z"/><path d="M11 16.2q1 .9 2 0"/></g><circle cx="9" cy="13.6" r="1"/><circle cx="15" cy="13.6" r="1"/>`),
+ bunny:SV(`<g ${ST}><ellipse cx="12" cy="15" rx="6.6" ry="5.6"/><path d="M8.6 10.6C7 6.5 7.4 2.6 9.5 2.6S11.6 7 11.2 10.2M15.4 10.6C17 6.5 16.6 2.6 14.5 2.6S12.4 7 12.8 10.2"/></g>`),
+ kitty:SV(`<g ${ST}><path d="M5 10C5 7 5.5 4.5 5.5 4.5L9 7C10.3 6.6 13.7 6.6 15 7L18.5 4.5S19 7 19 10c1.2 1.3 1.5 2.8 1.5 4.2 0 3.8-3.7 6.3-8.5 6.3S3.5 18 3.5 14.2C3.5 12.8 3.8 11.3 5 10z"/></g>`),
  star:SV(`<path d="M12 3.2l2.5 5.6 6.1.6-4.6 4.1 1.4 6-5.4-3.2-5.4 3.2 1.4-6-4.6-4.1 6.1-.6z" stroke="black" stroke-width="2" stroke-linejoin="round"/>`),
  moon:SV(`<path d="M20 14.6A8.5 8.5 0 1 1 9.4 4 7 7 0 0 0 20 14.6z" stroke="black" stroke-width="1.2" stroke-linejoin="round"/>`),
  sparkle:SV(`<path d="M12 2.5C12.6 8 16 11.4 21.5 12 16 12.6 12.6 16 12 21.5 11.4 16 8 12.6 2.5 12 8 11.4 11.4 8 12 2.5z" stroke="black" stroke-width="1.2" stroke-linejoin="round"/>`),
  cloud:SV(`<circle cx="8" cy="14" r="4"/><circle cx="13" cy="10.5" r="5"/><circle cx="17.5" cy="14.5" r="3.7"/><rect x="8" y="14" width="9.5" height="4.2"/>`),
  butterfly:SV(`<ellipse cx="7.2" cy="9" rx="4.3" ry="4.8" transform="rotate(-20 7.2 9)"/><ellipse cx="16.8" cy="9" rx="4.3" ry="4.8" transform="rotate(20 16.8 9)"/><ellipse cx="8.2" cy="16" rx="3.2" ry="3.4"/><ellipse cx="15.8" cy="16" rx="3.2" ry="3.4"/><rect x="11.1" y="7" width="1.8" height="13" rx=".9"/><path d="M12 7.5C11.5 5.5 10.5 4.5 9.5 4M12 7.5c.5-2 1.5-3 2.5-3.5" ${ST}/>`),
  cherry:SV(`<circle cx="7.5" cy="17" r="3.6"/><circle cx="16.5" cy="17" r="3.6"/><path d="M7.5 13.4C8.5 9 11.5 5.5 14.5 3.8M16.5 13.4C16.2 9.5 15.4 6.3 14.5 3.8" ${ST}/><path d="M14.5 3.8c2.2-.6 4.2 0 5.4 1.4-2.2.9-4.4.6-5.4-1.4z"/>`),
+ cupcake:SV(`<path d="M5.5 11h13L17 20.5H7z"/><path d="M5 11c-.5-3 1.5-5 4-4.5 1-2 5-2 6 0 2.5-.5 4.5 1.5 4 4.5z"/>`),
+ strawberry:SV(`<path d="M12 21.5C6 18.5 4.5 12 5.5 9c2.5-1.5 5-.8 6.5-.8s4-.7 6.5.8c1 3-.5 9.500-6.500 12.500z"/><path d="M12 8.5C10 6.5 8.5 6 7 6.500c1.500-2.500 3.500-3 5-1.500 1.500-1.500 3.500-1 5 1.500-1.500-.5-3 0-5 2z"/>`),
+ crown:SV(`<path d="M3.5 18.5l-1-11 5 4.500L12 5l4.500 8 5-4.500-1 10z"/>`),
+ rainbow:SV(`<g ${ST}><path stroke-width="2.4" d="M3 18a9 9 0 0 1 18 0"/><path stroke-width="2.4" d="M7.5 18a4.5 4.5 0 0 1 9 0"/></g>`),
+ sun:SV(`<circle cx="12" cy="12" r="4.5"/><g ${ST}><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g>`),
+ mushroom:SV(`<path d="M3 11c0-4.500 4-8 9-8s9 3.500 9 8z"/><path d="M9 12.5h6l-.8 7.500H9.800z"/>`),
+ bear:SV(`<circle cx="6" cy="6.5" r="3"/><circle cx="18" cy="6.5" r="3"/><circle cx="12" cy="13" r="8"/>`),
+ gem:SV(`<path d="M6 4h12l4 5.500L12 21 2 9.500z"/>`),
+ lollipop:SV(`<circle cx="9.500" cy="9.500" r="6.500"/><path d="M14.500 14.500 20 20" stroke="black" stroke-width="2.4" stroke-linecap="round"/>`),
+ boba:SV(`<path d="M6 9h12l-1.400 11.500H7.400z"/><path d="M12.500 9 15 2.500" stroke="black" stroke-width="2" stroke-linecap="round"/>`),
  ghost:SV(`<mask id="m"><rect width="24" height="24" fill="white"/><circle cx="9.3" cy="11" r="1.3" fill="black"/><circle cx="14.7" cy="11" r="1.3" fill="black"/></mask><path mask="url(#m)" d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.3-1.9-2.4 1.9-2.3-1.9-2.4 1.9-2.3-1.9z"/>`)};
-const CUTE=[["heart","Heart"],["paw","Paw"],["bow","Bow"],["ribbon","Outline bow"],["flower","Flower"],["note","Music note"],["bunny","Bunny"],["kitty","Kitty"],["star","Star"],["moon","Moon"],["sparkle","Sparkle"],["cloud","Cloud"],["butterfly","Butterfly"],["cherry","Cherry"],["ghost","Ghost"]];
+const CUTE=[["heart","Heart"],["paw","Paw"],["bow","Bow"],["ribbon","Outline bow"],["flower","Flower"],["note","Music note"],["bunny","Bunny"],["kitty","Kitty"],["star","Star"],["moon","Moon"],["sparkle","Sparkle"],["cloud","Cloud"],["butterfly","Butterfly"],["cherry","Cherry"],["ghost","Ghost"],["cupcake","Cupcake"],["strawberry","Strawberry"],["crown","Crown"],["rainbow","Rainbow"],["sun","Sun"],["mushroom","Mushroom"],["bear","Bear"],["gem","Gem"],["lollipop","Lollipop"],["boba","Boba tea"]];
 const svgURI=v=>"data:image/svg+xml,"+encodeURIComponent(v).replace(/'/g,"%27").replace(/\(/g,"%28").replace(/\)/g,"%29");
 function icoHTML(s){const loc=LOCAL[s];
  return `<i class="ico${loc?" ok":""}" data-slug="${s}" style="--ic:url(${loc?svgURI(loc):ICON_URL(s)})"><b>${s[0].toUpperCase()}</b></i>`;}
 function probe(root){root.querySelectorAll(".ico:not(.ok)").forEach(el=>{const im=new Image();im.onload=()=>el.classList.add("ok");im.src=ICON_URL(el.dataset.slug);});}
-const SHAPES=["heart","circle","blob","flower"], HOVERS=["none","lift","nudge","press"];
-const S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",shape:"heart",theme:"blush",accent:"#f8cfe3",op:70,bl:8,hover:"lift",fx:"none",pick:-1,layout:"tiles",feat:false,
+const SHAPES=["heart","circle","blob","flower"], HOVERS=["none","lift","nudge","press","wiggle","glow"];
+const S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",shape:"heart",theme:"blush",accent:"#f8cfe3",op:70,bl:8,hover:"lift",fx:"none",pat:"none",part:"none",bd:"none",font:"quick",rad:24,pick:-1,layout:"tiles",feat:false,
  sec:{bio:true,loc:true,links:true,stats:true},
  links:[{t:"my playlist",u:"#",on:true,p:"spotify"},{t:"my socials",u:"#",on:true,p:"instagram"}],
  code:{access:"none",on:true,html:"",css:"",js:"",h:160}};
@@ -394,7 +439,7 @@ function codeBlock(){
 }
 function renderPreview(){
  const T=THEMES[S.theme],pv=$("pv"),c=$("pvcard");
- pv.style.background=T.bg;pv.style.setProperty("--pa",S.accent);pv.style.setProperty("--pt",T.t);
+ pv.style.background=(PATS[S.pat]?PATS[S.pat]+",":"")+T.bg;pv.style.setProperty("--pa",S.accent);pv.style.setProperty("--pt",T.t);
  pv.className="pv hv-"+S.hover;c.className="pvcard lay-"+S.layout;
  c.style.background=`rgba(${T.c},${S.op/100})`;c.style.backdropFilter=c.style.webkitBackdropFilter=`blur(${S.bl}px)`;
  const links=S.links.filter(l=>l.on&&l.t.trim()).map(l=>`<a class="plink" href="#" onclick="return false" aria-label="${esc(l.t)}">${icoHTML(l.p||"link")}<span class="t">${esc(l.t)}</span></a>`).join("");
@@ -407,6 +452,10 @@ function renderPreview(){
  ${codeBlock()}
  ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> 12</span><span><svg><use href="#love"/></svg> 3</span></div>`:""}`;
  probe(c);
+ c.style.borderRadius=S.rad+"px";c.style.border=S.bd==="none"?"0":`3px ${S.bd} var(--pa)`;c.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;
+ pv.querySelectorAll(".parts").forEach(x=>x.remove());
+ if(S.part!=="none"){const a=PARTS[S.part],d=document.createElement("div");d.className="parts";d.setAttribute("aria-hidden","true");
+  d.innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${(i*37+11)%96}%;animation-delay:${-(i*.7)%9}s;animation-duration:${7+i%5}s;font-size:${12+i%4*5}px">${a[i%a.length]}</i>`).join("");pv.appendChild(d);}
 }
 function pickerHTML(i,cur){
  const btn=([v,n])=>`<button type="button" class="itile" data-ic="${i}" data-v="${v}" aria-label="${n}" title="${n}" aria-pressed="${cur===v}">${icoHTML(v)}</button>`;
@@ -440,6 +489,11 @@ function renderChoices(){
  $("fxs").innerHTML=FX.map(([k,n])=>`<button type="button" data-fx="${k}" aria-pressed="${S.fx===k}">${n}</button>`).join("");
  $("layouts").innerHTML=Object.keys(LAYS).map(k=>`<button type="button" data-lay="${k}" aria-pressed="${S.layout===k}">${LAYS[k][0]}</button>`).join("");
  $("lay-desc").textContent=LAYS[S.layout][1];
+ const row=(id,list,k)=>$(id).innerHTML=list.map(([v,n])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${n}</button>`).join("");
+ row("pats",[["none","None"],["dots","Dots"],["stripes","Stripes"],["gingham","Gingham"],["grid","Grid"]],"pat");
+ row("parts",[["none","None"],["sparkles","Sparkles"],["hearts","Hearts"],["petals","Petals"],["snow","Snow"],["stars","Stars"]],"part");
+ row("bds",[["none","None"],["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"]],"bd");
+ row("fonts",Object.keys(FONTS).map(k=>[k,`<span style="font-family:'${FONTS[k]}'">${FONTS[k]}</span>`]),"font");
  $("hovers").innerHTML=HOVERS.map(h=>`<button type="button" data-hv="${h}" aria-pressed="${S.hover===h}">${h}</button>`).join("");
 }
 $("shapes").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.shape=b.dataset.shape;renderChoices();renderPreview();};
@@ -453,6 +507,8 @@ $("f-acc").addEventListener("input",e=>{S.accent=e.target.value;renderChoices();
 $("f-op").addEventListener("input",e=>{S.op=+e.target.value;renderPreview();});
 $("f-bl").addEventListener("input",e=>{S.bl=+e.target.value;renderPreview();});
 $("f-feat").addEventListener("change",e=>{S.feat=e.target.checked;});
+["pats","parts","bds","fonts"].forEach(id=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S[b.dataset.k]=b.dataset.v;renderChoices();renderPreview();});
+$("f-rad").addEventListener("input",e=>{S.rad=+e.target.value;renderPreview();});
 document.querySelectorAll("[data-sec]").forEach(c=>c.addEventListener("change",e=>{S.sec[c.dataset.sec]=c.checked;renderPreview();}));
 
 function syncCode(){
@@ -482,7 +538,7 @@ function openDash(){
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");
  $("d-url").textContent="needy.cc/"+S.handle;
  $("f-name").value=S.name;$("f-bio").value=S.bio;$("f-loc").value=S.loc;
- $("f-acc").value=S.accent;$("f-op").value=S.op;$("f-bl").value=S.bl;$("f-feat").checked=S.feat;
+ $("f-acc").value=S.accent;$("f-op").value=S.op;$("f-bl").value=S.bl;$("f-rad").value=S.rad;$("f-feat").checked=S.feat;
  document.querySelectorAll("[data-sec]").forEach(c=>c.checked=S.sec[c.dataset.sec]);
  renderChoices();renderLinks();probe($("lrows"));syncCode();renderPreview();window.scrollTo(0,0);
 }
