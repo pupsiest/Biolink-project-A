@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>needy</title>
+<title>needy.cc</title>
 <link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&family=Fredoka:wght@400;600&family=Patrick+Hand&family=Pacifico&family=Space+Mono&family=Oswald:wght@400;600&family=Bebas+Neue&family=Orbitron:wght@500;700&family=Press+Start+2P&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#5d5663;--mist:#8b8590;--rose:#fbd3ee;--rosed:#b0709f;--p1:#fde6f5;--p2:#fef1f9;--p3:#fffafc;--bg:#fffdfe;--line:#ecdde6;
+:root{--ink:#5d5663;--mist:#8b8590;--rose:#fbd3ee;--rosed:#c4619a;--p1:#fde6f5;--p2:#fef1f9;--p3:#fffafc;--bg:#fffdfe;--line:#ecdde6;
  --body:"Quicksand","Trebuchet MS",sans-serif;
  --m-heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 80C44 76 6 54 6 29 6 14 17 6 29 6c9 0 17 5 21 13C54 11 62 6 71 6c12 0 23 8 23 23 0 25-38 47-44 51z'/%3E%3C/svg%3E");
  --m-circle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/svg%3E");
@@ -38,6 +38,7 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 .socials a{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;text-decoration:none;background:var(--p3)}
 .socials a span{filter:saturate(.6)}.socials a{color:var(--rosed);transition:transform .15s,background .15s}.socials a:hover{background:var(--p1);transform:translateY(-2px)}.socials a .ico{width:24px;height:24px}
 .intro{text-align:center}
+.cc{font-size:.55em;font-weight:600;letter-spacing:.01em}
 .intro h1{font-size:clamp(3rem,8vw,4.6rem);line-height:1;color:var(--rosed);font-weight:700;margin-bottom:10px}
 .intro p{max-width:34ch;margin:0 auto}
 .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:24px}
@@ -454,7 +455,7 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
     <div class="socials" id="socials"></div>
    </div>
    <div class="intro">
-    <h1>needy</h1>
+    <h1>needy<span class="cc">.cc</span></h1>
     <p>A tiny corner of the internet for your links, your pages, and your friends. Claim a handle, pick a template, and make it yours.</p>
     <div class="actions">
      <button class="pill solid" id="open-auth" type="button">Sign up / log in</button>
@@ -477,7 +478,7 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
 <main id="dash" class="dash hidden">
  <div id="vbar" class="vbar hidden" role="status"><span>Viewing <span id="vbar-h"></span> as a visitor</span><button class="pill ghost sm" id="vback" type="button">Back to editor</button></div>
  <div class="dtop">
-  <div><h1>needy</h1><small id="d-url"></small></div>
+  <div><h1>needy<span class="cc">.cc</span></h1><small id="d-url"></small></div>
   <div class="lbtns"><button class="pill ghost sm" id="visit" type="button">View as visitor</button><button class="pill solid sm" id="save" type="button">Save</button><button class="pill ghost sm" id="logout" type="button">Log out</button></div>
  </div>
  <div class="chips hsw hidden" id="hsw" aria-label="Which handle page you are editing"></div>
