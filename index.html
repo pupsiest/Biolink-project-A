@@ -734,7 +734,7 @@ let ME=null,FEAT=[];
 const hex=h=>[...h].map(c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join("")+"@users.needy.cc";
 const dev=()=>{const u=navigator.userAgent;return(/iPhone|iPad/.test(u)?"iOS":/Android/.test(u)?"Android":/Mac/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Other")+" · "+(/Edg\//.test(u)?"Edge":/Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":/Firefox/.test(u)?"Firefox":"browser");};
 async function loadMe(){const {data:{user}}=await sb.auth.getUser();if(!user)return ME=null;
- const {data}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();ME=data;
+ const {data,error}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();ME=data;window.LOADERR=error?error.message:"";
  if(data){PAGES[data.handle]=rowPage(data);$("n-chat").checked=data.chat_open!==false;}
  return ME;}
 async function loadFeatured(){const {data}=await sb.from("profiles").select("handle,display_name,pfp_url,views,likes,accent:page->>accent").eq("featured",true).order("views",{ascending:false}).limit(30);
@@ -756,7 +756,8 @@ dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});
 $("tab-signup").onclick=()=>authTab(true);$("tab-login").onclick=()=>authTab(false);
 
 $("step-code").onsubmit=async e=>{e.preventDefault();
- const {data}=await sb.rpc("invite_valid",{p_code:$("code").value});
+ const {data,error}=await sb.rpc("invite_valid",{p_code:$("code").value});
+ if(error)return say($("code-msg"),"Couldn’t check the code: "+error.message,"bad");
  if(data){show("step-account");$("handle").focus();}
  else say($("code-msg"),"That code isn’t valid or was already used. Ask a friend for one.","bad");};
 $("handle").addEventListener("input",()=>{clearTimeout(timer);const h=$("handle").value.toLowerCase();handleOk=false;
@@ -779,7 +780,7 @@ $("login").onsubmit=async e=>{e.preventDefault();const h=$("l-handle").value.toL
  if(!HANDLE_RE.test(h))return say($("login-msg"),"Enter your handle (1 to 20 letters, numbers, or - _ ! ^).","bad");
  const r=await sb.auth.signInWithPassword({email:hex(h),password:$("l-pw").value});
  if(r.error)return say($("login-msg"),"Wrong handle or password.","bad");
- await loadMe();if(!ME){await sb.auth.signOut();return say($("login-msg"),"That login has no handle yet. Sign up with an invite code, using the same handle and password.","bad");}
+ await loadMe();if(!ME){await sb.auth.signOut();return say($("login-msg"),"That login has no handle yet. Sign up with an invite code, using the same handle and password."+(window.LOADERR?" ("+window.LOADERR+")":""),"bad");}
  sb.from("login_logs").insert({user_id:ME.id,device:dev()});pendingH=ME.handle;openDash();};
 
 /* ---------- dashboard ---------- */
