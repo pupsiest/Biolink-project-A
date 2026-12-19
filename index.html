@@ -345,6 +345,48 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
 .parts i.p-snow,.parts i.p-flake{animation-name:snowfall}.parts i.p-petal{animation-name:petalfall}
 @keyframes snowfall{0%{transform:translate(0,0)}50%{transform:translate(16px,320px)}100%{transform:translate(-8px,640px)}}
 @keyframes petalfall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(26px,320px) rotate(180deg)}100%{transform:translate(-10px,640px) rotate(360deg)}}
+/* ---- more name effects ---- */
+.fx-sticker{color:var(--pt);-webkit-text-stroke:6px #fff;paint-order:stroke fill;filter:drop-shadow(0 1px 1.5px rgba(93,86,99,.55))}
+.fx-cotton{background:linear-gradient(100deg,#ff9ec9 10%,#b7a6ff 50%,#8ad6ff 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.fx-pop{color:var(--pt);text-shadow:1px 1px 0 var(--pa),2px 2px 0 var(--pa),3px 3px 0 var(--pa),4px 4px 0 var(--pa),5px 6px 6px rgba(93,86,99,.25)}
+.fx-hollow{color:transparent;-webkit-text-stroke:1.6px var(--pt)}
+.fx-sparkle::before,.fx-sparkle::after,.fx-hearts::before,.fx-hearts::after{display:inline-block;font-size:.7em;vertical-align:.2em;margin:0 .35em;animation:tw 1.8s ease-in-out infinite}
+.fx-sparkle::before{content:"✦"}.fx-sparkle::after{content:"✧";animation-delay:.9s}
+.fx-sparkle::before,.fx-sparkle::after{color:var(--pa);filter:drop-shadow(0 0 1px rgba(93,86,99,.55))}
+.fx-hearts::before,.fx-hearts::after{content:"♡";color:#f27ba8}.fx-hearts::after{animation-delay:.9s}
+@keyframes tw{0%,100%{opacity:.35;transform:scale(.75)}50%{opacity:1;transform:scale(1.15)}}
+.fx-wave .lt,.fx-bounce .lt{display:inline-block}
+.fx-wave .lt{animation:wv 1.6s ease-in-out infinite;animation-delay:calc(var(--i)*.09s)}
+@keyframes wv{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.fx-bounce .lt{animation:bn 1.5s infinite;animation-delay:calc(var(--i)*.08s)}
+@keyframes bn{0%,55%,100%{transform:none}25%{transform:translateY(-9px)}}
+.fx-confetti .lt:nth-child(6n+1){color:#f27ba8}.fx-confetti .lt:nth-child(6n+2){color:#f5a35c}.fx-confetti .lt:nth-child(6n+3){color:#d9a900}
+.fx-confetti .lt:nth-child(6n+4){color:#5fbb82}.fx-confetti .lt:nth-child(6n+5){color:#5ea6e6}.fx-confetti .lt:nth-child(6n){color:#a08af0}
+.fx-glitch{text-shadow:2px 0 #ff8fb8,-2px 0 #8ad6ff;animation:gl 2.6s steps(1) infinite}
+@keyframes gl{0%,90%,100%{text-shadow:2px 0 #ff8fb8,-2px 0 #8ad6ff;transform:none}92%{text-shadow:-3px 1px #ff8fb8,3px -1px #8ad6ff;transform:translateX(2px)}95%{text-shadow:3px -1px #ff8fb8,-3px 1px #8ad6ff;transform:translateX(-2px)}}
+.fx-highlighter{background:linear-gradient(transparent 55%,var(--pa) 55% 92%,transparent 92%);padding:0 .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.fx-squiggle{text-decoration:underline wavy var(--pa);text-decoration-thickness:3px;text-underline-offset:7px}
+.fx-cursor::after{content:"";display:inline-block;width:.11em;height:1em;background:currentColor;margin-left:.15em;vertical-align:-.12em;animation:cb 1s steps(1) infinite}
+@keyframes cb{50%{opacity:0}}
+.nm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.fx-wave .lt,.fx-bounce .lt,.fx-glitch,.fx-cursor::after,.fx-sparkle::before,.fx-sparkle::after,.fx-hearts::before,.fx-hearts::after{animation:none}}
+/* footnote + other-handle chips */
+.pvnote{font-size:.68rem;opacity:.6;line-height:1.3;margin-top:2px}
+.pvalts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+.lay-left .pvalts{justify-content:flex-start}
+.halt{font-size:.8rem;font-weight:700;padding:2px 11px;border-radius:999px;background:var(--pa);color:#5d5663;text-decoration:none}
+/* handle manager */
+.hrows{display:grid;gap:10px}
+.hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border:2px solid var(--p1);border-radius:20px;background:var(--p3)}
+.hrow.cur{border-color:var(--rosed);background:var(--p1)}
+.hrow .hn{flex:1;min-width:130px;text-align:left;background:none;border:0;cursor:pointer;font-weight:700;font-size:1rem;padding:6px 2px}
+.hrow .hn small{color:var(--mist);font-weight:500}
+.hrow .handle-row{flex:1;min-width:150px}
+.hsw{margin-bottom:12px}
+/* visitor preview */
+.vbar{position:sticky;top:8px;z-index:20;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:999px;padding:6px 6px 6px 18px;margin-bottom:12px;font-weight:700;font-size:.9rem}
+body.visiting .dtop,body.visiting .panel,body.visiting .bnav,body.visiting .hsw{display:none!important}
+body.visiting .pv{min-height:70vh}
 </style>
 </head>
 <body>
@@ -396,18 +438,28 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
 
 <!-- DASHBOARD -->
 <main id="dash" class="dash hidden">
+ <div id="vbar" class="vbar hidden" role="status"><span>Viewing <span id="vbar-h"></span> as a visitor</span><button class="pill ghost sm" id="vback" type="button">Back to editor</button></div>
  <div class="dtop">
   <div><h1>needy</h1><small id="d-url"></small></div>
-  <div class="lbtns"><button class="pill solid sm" id="save" type="button">Save</button><button class="pill ghost sm" id="logout" type="button">Log out</button></div>
+  <div class="lbtns"><button class="pill ghost sm" id="visit" type="button">View as visitor</button><button class="pill solid sm" id="save" type="button">Save</button><button class="pill ghost sm" id="logout" type="button">Log out</button></div>
  </div>
+ <div class="chips hsw hidden" id="hsw" aria-label="Which handle page you are editing"></div>
  <div id="pv" class="pv" aria-label="Live preview of your page"><div id="pvcard" class="pvcard"></div></div>
 
  <section class="panel" id="p-profile">
   <h2>Profile</h2>
+  <div id="hmgr">
+   <div style="font-weight:700;margin-bottom:4px">Your handles</div>
+   <p class="note">You start with 3. Each handle is its own page with its own look. Tap one to edit it, and pick which ones show as links on your card. Hidden handles still have a page.</p>
+   <div class="hrows" id="hrows"></div>
+   <p class="msg" id="h-msg" aria-live="polite">Use 1 to 20 letters, numbers, or - _ ! ^</p>
+  </div>
+  <p class="note" id="h-for"></p>
   <label>Display name<input id="f-name" maxlength="30"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Name effect</div><div class="chips" id="fxs"></div></div>
   <label>Bio<textarea id="f-bio" maxlength="160"></textarea></label>
   <label>Location<input id="f-loc" maxlength="30" placeholder="somewhere quiet"></label>
+  <label>Footnote <small style="font-weight:500;color:var(--mist)">(tiny text under your location)</small><input id="f-note" maxlength="60" placeholder="e.g. replies slow, loves mail"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Profile picture shape</div><div class="shapes" id="shapes"></div></div>
   <div><div class="lbl">Picture border</div><div class="chips" id="pbd-w"></div><label>Border color<input type="color" id="pbd-c" value="#fbd3e4"></label></div>
   <button class="pill ghost" type="button" disabled style="opacity:.6">Upload a picture (needs the backend)</button>
@@ -472,7 +524,7 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
   <p class="note" id="lay-desc"></p>
   <div style="font-weight:700">Show or hide parts</div>
   <label class="tog"><input type="checkbox" data-sec="bio">Bio</label>
-  <label class="tog"><input type="checkbox" data-sec="loc">Location</label>
+  <label class="tog"><input type="checkbox" data-sec="loc">Location &amp; footnote</label>
   <label class="tog"><input type="checkbox" data-sec="links">Links</label>
   <label class="tog"><input type="checkbox" data-sec="stats">Views and likes</label>
   <label class="tog"><input type="checkbox" id="f-feat">Show me in featured pages</label>
@@ -608,7 +660,7 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
  </form>
  <form id="step-account" class="hidden" novalidate>
   <label>Handle<div class="handle-row"><span>needy.cc/</span><input id="handle" autocomplete="off" maxlength="20" placeholder="yourname"></div></label>
-  <p class="msg" id="handle-msg" aria-live="polite">Use 3 to 20 letters, numbers, or underscores.</p>
+  <p class="msg" id="handle-msg" aria-live="polite">Use 1 to 20 letters, numbers, or - _ ! ^</p>
   <label>Password<input id="pw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
   <p class="msg" id="pw-msg" aria-live="polite"></p>
   <button class="pill solid" type="submit">Create my page</button>
@@ -628,6 +680,8 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
 <script>
 /* PROTOTYPE ONLY: fake data. Real checks and storage need a backend. */
 const FAKE_CODES=["NEEDY-123"], TAKEN=["needy","admin","nyx","ivy","mox"];
+const HANDLE_RE=/^[a-z0-9_!^-]{1,20}$/, HANDLE_HINT="Use 1 to 20 letters, numbers, or - _ ! ^";
+const PAGES={}, ACCT_OF={};let ACCT=null, pendingH="", visiting=false, editH="";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dlg=$("auth"), forms=["step-code","step-account","step-done","login"];
@@ -645,20 +699,20 @@ $("step-code").onsubmit=e=>{e.preventDefault();
  if(FAKE_CODES.includes($("code").value.trim().toUpperCase())){show("step-account");$("handle").focus();}
  else say($("code-msg"),"That code isn’t valid. Check for typos or ask a friend for one.","bad");};
 $("handle").addEventListener("input",()=>{clearTimeout(timer);const h=$("handle").value.toLowerCase();handleOk=false;
- if(!h)return say($("handle-msg"),"Use 3 to 20 letters, numbers, or underscores.");
- if(!/^[a-z0-9_]{3,20}$/.test(h))return say($("handle-msg"),"Handles need 3 to 20 letters, numbers, or underscores.","bad");
+ if(!h)return say($("handle-msg"),HANDLE_HINT);
+ if(!HANDLE_RE.test(h))return say($("handle-msg"),"Handles can be 1 to 20 characters: letters, numbers, - _ ! ^","bad");
  say($("handle-msg"),"Checking…");
- timer=setTimeout(()=>{if(TAKEN.includes(h))say($("handle-msg"),"That handle is taken. Try another.","bad");
+ timer=setTimeout(()=>{if(TAKEN.includes(h)||PAGES[h])say($("handle-msg"),"That handle is taken. Try another.","bad");
   else{handleOk=true;say($("handle-msg"),"That handle is available.","ok");}},450);});
 $("step-account").onsubmit=e=>{e.preventDefault();
  if(!handleOk)return say($("handle-msg"),"Pick an available handle first.","bad");
  if($("pw").value.length<8)return say($("pw-msg"),"Passwords need at least 8 characters.","bad");
- S.handle=$("handle").value.toLowerCase();$("done-url").textContent="needy.cc/"+S.handle;show("step-done");};
+ pendingH=$("handle").value.toLowerCase();$("done-url").textContent="needy.cc/"+pendingH;show("step-done");};
 $("to-dash").onclick=()=>openDash();
 $("login").onsubmit=e=>{e.preventDefault();const h=$("l-handle").value.toLowerCase();
- if(!/^[a-z0-9_]{3,20}$/.test(h))return say($("login-msg"),"Enter your handle (3 to 20 letters, numbers, or underscores).","bad");
+ if(!HANDLE_RE.test(h))return say($("login-msg"),"Enter your handle (1 to 20 letters, numbers, or - _ ! ^).","bad");
  if($("l-pw").value.length<8)return say($("login-msg"),"Passwords have at least 8 characters.","bad");
- S.handle=h;openDash();};
+ pendingH=h;openDash();};
 
 /* ---------- dashboard ---------- */
 const THEMES={
@@ -674,7 +728,7 @@ const THEMES={
  puppy:{n:"Puppy",bg:"linear-gradient(160deg,#ffffff,#fde6ef)",t:"#5d5663",a:"#fbd3e4",c:"255,255,255"}};
 const PLAT=[["link","Website"],["instagram","Instagram"],["tiktok","TikTok"],["discord","Discord"],["youtube","YouTube"],["snapchat","Snapchat"],["x","X"],["pinterest","Pinterest"],["spotify","Spotify"],["twitch","Twitch"],["github","GitHub"],["reddit","Reddit"],["soundcloud","SoundCloud"],["tumblr","Tumblr"]];
 const ICON_URL=s=>"https://cdn.jsdelivr.net/npm/simple-icons@9.21.0/icons/"+s+".svg";
-const FX=[["none","None"],["glow","Glow"],["rainbow","Pastel rainbow"],["shimmer","Shimmer"],["float","Floaty"],["gradient","Gradient"],["aurora","Aurora"],["neon","Neon"],["chrome","Chrome"],["flame","Flame"]];
+const FX=[["none","None"],["glow","Glow"],["rainbow","Pastel rainbow"],["shimmer","Shimmer"],["float","Floaty"],["gradient","Gradient"],["aurora","Aurora"],["neon","Neon"],["chrome","Chrome"],["flame","Flame"],["sticker","Sticker"],["cotton","Cotton candy"],["pop","3D pop"],["hollow","Hollow"],["sparkle","Sparkle ✦"],["hearts","Hearts ♡"],["wave","Wave"],["bounce","Bounce"],["confetti","Confetti"],["glitch","Glitch"],["highlighter","Highlighter"],["squiggle","Squiggle"],["cursor","Cursor"]];
 const FONTS={quick:"Quicksand",fredoka:"Fredoka",hand:"Patrick Hand",pacifico:"Pacifico",mono:"Space Mono"};
 const PATS={dots:"radial-gradient(rgba(255,255,255,.8) 2px,transparent 2.5px) 0 0/22px 22px",stripes:"repeating-linear-gradient(45deg,rgba(255,255,255,.4) 0 12px,transparent 12px 24px)",gingham:"repeating-conic-gradient(rgba(255,255,255,.35) 0 25%,transparent 0 50%) 0 0/40px 40px",grid:"linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px) 0 0/24px 24px"};
 const PSVG={
@@ -721,7 +775,7 @@ function icoHTML(s){const loc=LOCAL[s];
  return `<i class="ico${loc?" ok":""}" data-slug="${s}" style="--ic:url(${loc?svgURI(loc):ICON_URL(s)})"><b>${s[0].toUpperCase()}</b></i>`;}
 function probe(root){root.querySelectorAll(".ico:not(.ok)").forEach(el=>{const im=new Image();im.onload=()=>el.classList.add("ok");im.src=ICON_URL(el.dataset.slug);});}
 const SHAPES=["heart","circle","blob","flower","star","hexagon","diamond","sparkle","cloud","arch","paw","moon"], HOVERS=["none","lift","nudge","press","wiggle","glow"];
-const S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",shape:"heart",theme:"blush",accent:"#f8cfe3",op:70,bl:8,hover:"lift",fx:"none",pat:"none",part:"none",bd:"none",font:"quick",rad:24,ent:{on:true,txt:"click to enter",kind:"split",look:"classic",bg:"#f8cfe3",auto:0,type:false},pick:-1,layout:"tiles",feat:false,
+let S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",note:"",css:"",shape:"heart",theme:"blush",accent:"#f8cfe3",op:70,bl:8,hover:"lift",fx:"none",pat:"none",part:"none",bd:"none",font:"quick",rad:24,ent:{on:true,txt:"click to enter",kind:"split",look:"classic",bg:"#f8cfe3",auto:0,type:false},pick:-1,layout:"tiles",feat:false,
  sec:{bio:true,loc:true,links:true,stats:true},
  links:[{t:"my playlist",u:"#",on:true,p:"spotify"},{t:"my socials",u:"#",on:true,p:"instagram"}],
  code:{access:"none",on:true,html:"",css:"",js:"",h:160}};
@@ -740,9 +794,11 @@ function renderPreview(){
  c.style.background=`rgba(${T.c},${S.op/100})`;c.style.backdropFilter=c.style.webkitBackdropFilter=`blur(${S.bl}px)`;
  const links=S.links.filter(l=>l.on&&l.t.trim()).map(l=>`<a class="plink" href="#" onclick="return false" aria-label="${esc(l.t)}">${icoHTML(l.p||"link")}<span class="t">${esc(l.t)}</span></a>`).join("");
  c.innerHTML=`<div class="pfpw" style="${pbdStyle()}"><div class="pfp" data-shape="${S.shape}"></div></div>
- <div class="pvname fx-${S.fx}">${esc(S.name||S.handle)}</div>
+ <div class="pvname fx-${S.fx}">${nameHTML()}</div>
  <div class="pvhandle">@${esc(S.handle)}</div>
+ ${altsHTML()}
  ${S.sec.loc&&S.loc?`<div class="pvloc">${esc(S.loc)}</div>`:""}
+ ${S.sec.loc&&S.note?`<div class="pvnote">${esc(S.note)}</div>`:""}
  ${S.sec.bio&&S.bio?`<p class="pvbio">${esc(S.bio)}</p>`:""}
  ${S.sec.links?`<div class="plinks">${links}</div>`:""}
  ${codeBlock()}
@@ -798,7 +854,7 @@ $("fxs").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.fx=b.data
 $("layouts").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.layout=b.dataset.lay;renderChoices();renderPreview();};
 $("hovers").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.hover=b.dataset.hv;renderChoices();renderPreview();};
 
-[["f-name","name"],["f-bio","bio"],["f-loc","loc"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{S[k]=e.target.value;renderPreview();}));
+[["f-name","name"],["f-bio","bio"],["f-loc","loc"],["f-note","note"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{S[k]=e.target.value;renderPreview();}));
 $("f-acc").addEventListener("input",e=>{S.accent=e.target.value;renderChoices();renderPreview();});
 $("f-op").addEventListener("input",e=>{S.op=+e.target.value;renderPreview();});
 $("f-bl").addEventListener("input",e=>{S.bl=+e.target.value;renderPreview();});
@@ -877,7 +933,8 @@ $("fx-grade").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.efx.
 [["fx-rb","rb"],["fx-tilt","tilt"],["fx-out","out"],["fx-scan","scan"]].forEach(([id,k])=>$(id).onchange=e=>{S.efx[k]=e.target.checked?1:0;applyFx();});
 $("fx-vig").oninput=e=>{S.efx.vig=+e.target.value;applyFx();};
 {const us=document.createElement("style");us.id="usercss";document.head.appendChild(us);
-$("fx-css").oninput=e=>{us.textContent="#pv{"+e.target.value.replace(/@import[^;]*;?/gi,"").replace(/<\/?style/gi,"")+"}";};
+window.applyUserCss=v=>{us.textContent="#pv{"+String(v).replace(/@import[^;]*;?/gi,"").replace(/<\/?style/gi,"")+"}";};
+$("fx-css").oninput=e=>{S.css=e.target.value;applyUserCss(e.target.value);};
 const TRY=[["rounder card",".pvcard{border-radius:44px}"],["glassier card",".pvcard{backdrop-filter:blur(24px)}"],["links lift on hover",".plink:hover{transform:translateY(-4px)}"],["glowing name",".pvname{text-shadow:0 0 10px var(--pa),0 0 22px var(--pa)}"],["all lowercase",".pvcard{text-transform:lowercase}"],["highlight color",".pvcard ::selection{background:var(--pa)}"]];
 $("fx-try").innerHTML=TRY.map(([n],i)=>`<button type="button" data-i="${i}">+ ${n}</button>`).join("");
 $("fx-try").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=$("fx-css");t.value+=(t.value?"\n":"")+TRY[b.dataset.i][1];t.dispatchEvent(new Event("input"));};}
@@ -932,9 +989,9 @@ function applyCols(){const C=S.col,pv=$("pv"),c=$("pvcard");
  if(C.bg)pv.style.background=(PATS[S.pat]?PATS[S.pat]+",":"")+`linear-gradient(${C.bg},${C.bg})`;
  if(C.card)c.style.background=`rgba(${hexRGB(C.card)},${S.op/100})`;
  if(C.text){c.style.color=C.text;pv.style.setProperty("--pt",C.text);}
- if(C.name&&["none","glow","float"].includes(S.fx)){const n=c.querySelector(".pvname");if(n)n.style.color=C.name;}
+ if(C.name&&["none","glow","float","sticker","pop","sparkle","hearts","wave","bounce","glitch","highlighter","squiggle","cursor"].includes(S.fx)){const n=c.querySelector(".pvname");if(n)n.style.color=C.name;}
  if(C.bdc&&S.bd!=="none")c.style.borderColor=C.bdc;
- c.querySelectorAll(".plink").forEach(a=>{if(C.tile)a.style.background=C.tile;if(C.icon)a.style.color=C.icon;});}
+ c.querySelectorAll(".plink,.halt").forEach(a=>{if(C.tile)a.style.background=C.tile;if(C.icon)a.style.color=C.icon;});}
 $("p-colors").oninput=e=>{const k=e.target.dataset.col;if(!k)return;S.col[k]=e.target.value;renderPreview();};
 $("col-reset").onclick=()=>{Object.keys(S.col).forEach(k=>S.col[k]="");document.querySelectorAll("#p-colors input").forEach(i=>i.value=i.defaultValue);renderPreview();};
 const artRows=()=>{$("art-fit").innerHTML=[["cover","Fill"],["contain","Fit inside"]].map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${S.art.fit===v}">${n}</button>`).join("");$("art-x").hidden=!S.art.url;};
@@ -950,6 +1007,68 @@ $("s-no").onclick=()=>$("s-dlg").close();
 $("s-yes").onclick=()=>{$("s-dlg").close();toast("Demo only for now. This works once your backend is connected.");};
 $("s-eye").onclick=()=>{const m=$("s-mail"),h=m.type==="password";m.type=h?"text":"password";$("s-eye").setAttribute("aria-label",h?"Hide email":"Show email");};
 document.querySelectorAll("[data-sec]").forEach(c=>c.addEventListener("change",e=>{S.sec[c.dataset.sec]=c.checked;renderPreview();}));
+
+/* ---- multi-handle pages, visitor preview ---- */
+const DEFAULT=structuredClone(S);
+const newPage=h=>{const p=structuredClone(DEFAULT);p.handle=h;p.name=h;return p;};
+const acctHandles=()=>ACCT?ACCT.handles.filter(Boolean):[];
+function bindAudio(){AUD.pause();if(S.mus.src)AUD.src=S.mus.src;else{AUD.removeAttribute("src");AUD.load();}}
+function checkHandle(raw){const h=raw.trim().toLowerCase().replace(/^@/,"");
+ if(!h)return{msg:HANDLE_HINT};
+ if(!HANDLE_RE.test(h))return{h,msg:"Handles can be 1 to 20 characters: letters, numbers, - _ ! ^",bad:1};
+ if(TAKEN.includes(h)||PAGES[h])return{h,msg:"That handle is taken. Try another.",bad:1};
+ return{h,msg:"That handle is available.",ok:1};}
+function renderHandles(){
+ if(!ACCT)return;const cur=S.handle;
+ $("hrows").innerHTML=ACCT.handles.map((h,i)=>h
+  ?`<div class="hrow${h===cur?" cur":""}"><button type="button" class="hn" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}<small>${h===cur?" · editing now":" · tap to edit"}</small></button><label class="tog"><input type="checkbox" data-hs="${i}" ${ACCT.shown[i]?"checked":""}>Show on card</label></div>`
+  :`<div class="hrow"><div class="handle-row"><span>@</span><input data-claim="${i}" maxlength="20" autocomplete="off" placeholder="claim handle ${i+1}" aria-label="Claim handle ${i+1}"></div><button type="button" class="pill solid sm" data-do="${i}">Claim</button></div>`).join("");
+ const hs=acctHandles();
+ $("hsw").classList.toggle("hidden",hs.length<2);
+ $("hsw").innerHTML=hs.map(h=>`<button type="button" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}</button>`).join("");
+ $("h-for").textContent="Everything below is for @"+cur+"'s page.";
+}
+function syncEditor(){
+ $("d-url").textContent="needy.cc/"+S.handle;$("pagelink").textContent=`${location.host||"yoursite"}/${S.handle||"handle"}`;
+ $("f-name").value=S.name;$("f-bio").value=S.bio;$("f-loc").value=S.loc;$("f-note").value=S.note||"";
+ $("f-acc").value=S.accent;$("f-op").value=S.op;$("f-bl").value=S.bl;$("f-rad").value=S.rad;$("pbd-c").value=S.pc;pbdRows();
+ $("f-feat").checked=S.feat;
+ document.querySelectorAll("[data-sec]").forEach(c=>c.checked=S.sec[c.dataset.sec]);
+ entRows();$("e-on").checked=S.ent.on;$("e-txt").value=S.ent.txt;$("e-type").checked=S.ent.type;$("e-bg").value=S.ent.bg;$("e-auto").value=S.ent.auto;$("e-auto-v").textContent=S.ent.auto;$("e-name").checked=S.ent.useName;ePicRows();
+ artRows();$("art-op").value=S.art.op;$("art-op-v").textContent=S.art.op;$("art-sc").value=S.art.sc;
+ document.querySelectorAll("#p-colors input").forEach(i=>i.value=S.col[i.dataset.col]||i.defaultValue);
+ [["fx-rb","rb"],["fx-tilt","tilt"],["fx-out","out"],["fx-scan","scan"]].forEach(([id,k])=>$(id).checked=!!S.efx[k]);
+ $("fx-grade").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===S.efx.grade));
+ $("fx-vig").value=S.efx.vig;$("fx-css").value=S.css||"";applyUserCss(S.css||"");
+ const M=S.mus;mRows();$("m-title").value=M.title;$("m-vol").value=M.vol;$("m-vol-v").textContent=M.vol;$("m-glass").checked=M.glass;
+ document.querySelectorAll("#m-cols input").forEach(i=>i.value=M.col[i.dataset.mc]||i.defaultValue);
+ $("st-in").value=S.status||"";
+ bindAudio();syncCode();renderChoices();renderLinks();bodyFont(FONTS[S.font]);skins();renderHandles();renderPreview();
+}
+function editPage(h){if(!PAGES[h]||visiting)return;S=PAGES[h];editH=h;syncEditor();window.scrollTo({top:0,behavior:"smooth"});}
+$("hrows").addEventListener("input",e=>{if(e.target.dataset.claim===undefined)return;const r=checkHandle(e.target.value);say($("h-msg"),r.msg,r.bad?"bad":r.ok?"ok":"");});
+$("hrows").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.claim!==undefined){e.preventDefault();e.target.closest(".hrow").querySelector("[data-do]").click();}});
+$("hrows").addEventListener("change",e=>{const i=e.target.dataset.hs;if(i===undefined)return;ACCT.shown[+i]=e.target.checked;renderPreview();});
+$("hrows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.edit!==undefined)return editPage(b.dataset.edit);
+ if(b.dataset.do!==undefined){const i=+b.dataset.do,r=checkHandle(b.closest(".hrow").querySelector("input").value);
+  if(!r.ok)return say($("h-msg"),r.bad?r.msg:"Type a handle to claim first.","bad");
+  ACCT.handles[i]=r.h;ACCT.shown[i]=true;ACCT_OF[r.h]=ACCT;PAGES[r.h]=newPage(r.h);
+  say($("h-msg"),"@"+r.h+" is yours. Tap it to decorate its page.","ok");toast("Claimed @"+r.h);renderHandles();renderPreview();}});
+$("hsw").addEventListener("click",e=>{const b=e.target.closest("button");if(b)editPage(b.dataset.edit);});
+function enterVisit(){visiting=true;editH=S.handle;document.body.classList.add("visiting");$("vbar").classList.remove("hidden");$("vbar-h").textContent="@"+S.handle;window.scrollTo(0,0);renderPreview();}
+function exitVisit(){if(!visiting)return;visiting=false;document.body.classList.remove("visiting");$("vbar").classList.add("hidden");S=PAGES[editH];syncEditor();window.scrollTo(0,0);}
+function visitPage(h){if(!PAGES[h])return;S=PAGES[h];bindAudio();$("vbar-h").textContent="@"+h;window.scrollTo(0,0);renderPreview();}
+$("pv").addEventListener("click",e=>{const a=e.target.closest("a[data-go]");if(!a)return;e.preventDefault();
+ visiting?visitPage(a.dataset.go):toast("Visitors tap this to open @"+a.dataset.go+"'s page. Use your handle tabs to edit it.");});
+$("visit").onclick=enterVisit;$("vback").onclick=exitVisit;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&visiting)exitVisit();});
+function nameHTML(){const n=S.name||S.handle;
+ if(!["wave","bounce","confetti"].includes(S.fx))return esc(n);
+ return `<span class="nm-sr">${esc(n)}</span><span aria-hidden="true">${[...n].map((ch,i)=>`<span class="lt" style="--i:${i}">${ch===" "?"&nbsp;":esc(ch)}</span>`).join("")}</span>`;}
+function altsHTML(){const A=ACCT_OF[S.handle]||ACCT;if(!A)return"";
+ const l=A.handles.filter((h,i)=>h&&h!==S.handle&&A.shown[i]);if(!l.length)return"";
+ return `<div class="pvalts">${l.map(h=>`<a class="halt" href="#" data-go="${esc(h)}">@${esc(h)}</a>`).join("")}</div>`;}
 
 function syncCode(){
  const k=S.code,on=k.access!=="none";
@@ -974,15 +1093,14 @@ document.querySelector(".bnav").onclick=e=>{const b=e.target.closest("button");i
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
 $("save").onclick=()=>toast("Saved. (Prototype: nothing is stored yet.)");
 function openDash(){
- dlg.close();S.name=S.name||S.handle;
+ dlg.close();const h=pendingH;
+ if(!PAGES[h]){PAGES[h]=newPage(h);ACCT=ACCT_OF[h]={handles:[h,null,null],shown:[true,true,true]};}
+ else ACCT=ACCT_OF[h];
+ S=PAGES[h];editH=h;
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");
- $("d-url").textContent="needy.cc/"+S.handle;
- $("f-name").value=S.name;$("f-bio").value=S.bio;$("f-loc").value=S.loc;
- $("f-acc").value=S.accent;$("f-op").value=S.op;$("f-bl").value=S.bl;$("f-rad").value=S.rad;entRows();$("e-on").checked=S.ent.on;$("e-txt").value=S.ent.txt;$("e-type").checked=S.ent.type;$("e-bg").value=S.ent.bg;$("e-auto").value=S.ent.auto;$("e-auto-v").textContent=S.ent.auto;$("f-feat").checked=S.feat;
- document.querySelectorAll("[data-sec]").forEach(c=>c.checked=S.sec[c.dataset.sec]);
- renderChoices();renderLinks();probe($("lrows"));syncCode();renderPreview();window.scrollTo(0,0);
+ syncEditor();window.scrollTo(0,0);
 }
-$("logout").onclick=()=>{$("dash").classList.add("hidden");$("site").classList.remove("hidden");window.scrollTo(0,0);};
+$("logout").onclick=()=>{exitVisit();$("dash").classList.add("hidden");$("site").classList.remove("hidden");window.scrollTo(0,0);};
 </script>
 </body>
 </html>
