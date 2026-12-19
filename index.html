@@ -255,6 +255,7 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
 .ent.go.k-glitch{animation:gl .7s steps(1) forwards}
 @keyframes gl{0%{transform:translateX(-6px) skewX(4deg)}15%{transform:translateX(8px)}30%{transform:translateX(-10px) skewX(-6deg);filter:hue-rotate(60deg)}45%{transform:translateX(5px)}60%{transform:none}61%,100%{opacity:0}}
 .pvcard{position:relative;z-index:1}
+.codelayer{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3;background:transparent}
 .lay-split{display:grid;grid-template-columns:96px 1fr;gap:0 16px;text-align:left;align-items:center}
 .lay-split .pfp{grid-row:1/span 4;margin:0}
 .lay-split .plinks,.lay-split .pvstats,.lay-split iframe{grid-column:1/-1}
@@ -387,6 +388,43 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
 .vbar{position:sticky;top:8px;z-index:20;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:999px;padding:6px 6px 6px 18px;margin-bottom:12px;font-weight:700;font-size:.9rem}
 body.visiting .dtop,body.visiting .panel,body.visiting .bnav,body.visiting .hsw{display:none!important}
 body.visiting .pv{min-height:70vh}
+.bnav{z-index:25}
+body.visiting .edbar{display:none!important}
+/* editing-which-handle pill */
+.edbar{position:sticky;top:8px;z-index:19;width:max-content;max-width:100%;margin:0 auto 10px;background:var(--rose);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:5px 16px;font-weight:700;font-size:.9rem}
+/* decorations (sections under the card) */
+.pvdeco{position:relative;z-index:2;max-width:360px;margin:16px auto 0;display:grid;gap:14px;text-align:left}
+.dsec{--db:rgba(255,255,255,.7);--dt:var(--pt);--da:var(--pa);background:var(--db);color:var(--dt);border-radius:20px;padding:14px;display:grid;gap:10px;border:2px solid color-mix(in srgb,var(--da) 45%,transparent)}
+.dhead{display:flex;align-items:center;gap:10px}
+.dlab{font-size:.78rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.85;white-space:nowrap}
+.dline{flex:1;height:2px;background:color-mix(in srgb,var(--da) 40%,transparent);border-radius:2px}
+.dbtn{border:2px solid var(--da);background:color-mix(in srgb,var(--da) 30%,transparent);color:var(--dt);border-radius:999px;padding:5px 14px;font-weight:700;font-size:.85rem;cursor:pointer}
+.dent{background:color-mix(in srgb,var(--dt) 6%,transparent);border-radius:14px;padding:10px 12px;border-left:4px solid var(--da);display:grid;gap:4px}
+.dent .who{display:flex;align-items:center;gap:8px;font-weight:700}
+.dent .who small{margin-left:auto;font-weight:500;opacity:.65}
+.dav{width:30px;height:30px;border-radius:50%;background:var(--av,var(--da));color:var(--avt,var(--dt));display:grid;place-items:center;font-weight:700;font-size:.85rem;flex:none}
+.dav.pic{background:none}.dav .pfp{width:30px;height:30px;margin:0}
+.dsign{display:flex;gap:8px}.dsign input{flex:1;min-width:0;background:color-mix(in srgb,var(--dt) 6%,transparent);border:2px solid color-mix(in srgb,var(--da) 40%,transparent);border-radius:999px;padding:8px 14px;color:var(--dt);font-size:.9rem}
+.dnote{opacity:.7;font-size:.88rem;text-align:center;padding:6px}
+.dlinks{display:grid;gap:10px}
+.dlink{display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;background:color-mix(in srgb,var(--dt) 6%,transparent);color:var(--dt);text-decoration:none;font-weight:700}
+.dlink .tile{width:42px;height:42px;border-radius:14px;background:var(--da);display:grid;place-items:center;flex:none}
+.dlink .tile .ico{width:22px;height:22px}.dlink .go{margin-left:auto;opacity:.6}
+.dgal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dgal i{aspect-ratio:1;border-radius:14px;border:2px solid color-mix(in srgb,var(--da) 40%,transparent);background:color-mix(in srgb,var(--da) 15%,transparent) center/cover no-repeat;display:block}
+.dchat{display:grid;gap:6px}.dmsg{max-width:82%;padding:7px 12px;border-radius:16px;background:color-mix(in srgb,var(--da) 40%,transparent);justify-self:start;font-size:.92rem}
+.dmsg.me{justify-self:end;background:var(--da)}
+.dchips{display:flex;flex-wrap:wrap;gap:6px}.dchips span{background:color-mix(in srgb,var(--da) 40%,transparent);border-radius:999px;padding:3px 12px;font-size:.88rem;font-weight:700}
+.dcur{display:grid;gap:4px}.dcur div{display:flex;gap:8px}.dcur b{opacity:.65;min-width:84px;font-weight:700}
+.dbody{white-space:pre-wrap;line-height:1.6}
+.dset{border:2px solid var(--line);border-radius:20px;background:var(--p3);padding:2px 14px}.dset[open]{padding-bottom:14px}
+.dset summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none;display:flex;align-items:center;gap:8px}.dset summary::-webkit-details-marker{display:none}
+.dset summary::after{content:"+";margin-left:auto;color:var(--mist)}.dset[open] summary::after{content:"\2013"}
+.dset>*:not(summary){margin-top:12px}.dset .ttl{flex:1;min-width:0}
+.dtype{font-size:.75rem;color:var(--mist);font-weight:500}
+.crow{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.crow label{font-size:.85rem}
+.mini{display:grid;gap:6px;border:2px solid var(--p1);border-radius:14px;padding:8px;background:#fff}
+.mini input,.mini textarea{border-radius:12px!important}
 </style>
 </head>
 <body>
@@ -444,7 +482,8 @@ body.visiting .pv{min-height:70vh}
   <div class="lbtns"><button class="pill ghost sm" id="visit" type="button">View as visitor</button><button class="pill solid sm" id="save" type="button">Save</button><button class="pill ghost sm" id="logout" type="button">Log out</button></div>
  </div>
  <div class="chips hsw hidden" id="hsw" aria-label="Which handle page you are editing"></div>
- <div id="pv" class="pv" aria-label="Live preview of your page"><div id="pvcard" class="pvcard"></div></div>
+ <div class="edbar hidden" id="edbar" role="status"></div>
+ <div id="pv" class="pv" aria-label="Live preview of your page"><div id="pvcard" class="pvcard"></div><div id="pvdeco" class="pvdeco"></div></div>
 
  <section class="panel" id="p-profile">
   <h2>Profile</h2>
@@ -467,6 +506,8 @@ body.visiting .pv{min-height:70vh}
 
  <section class="panel hidden" id="p-links">
   <h2>Links</h2>
+  <div><div class="lbl">Where your links show</div><div class="chips" id="l-where"></div>
+   <small>Apart = links become their own section under your card (like a list of wide rows). Move or recolor it in the Decor tab.</small></div>
   <div id="lrows" style="display:grid;gap:12px"></div>
   <button class="pill ghost" id="addlink" type="button">+ Add a link</button>
  </section>
@@ -617,6 +658,13 @@ body.visiting .pv{min-height:70vh}
   <button class="pill solid" id="m-play" type="button">&#9654; Try it in the preview</button>
  </section>
 
+ <section class="panel hidden" id="p-decor">
+  <h2>Decor</h2>
+  <p class="note">Extra sections that sit under your card. Rename them, reorder them, recolor them, switch them off. Each handle has its own set.</p>
+  <div id="drows" style="display:grid;gap:12px"></div>
+  <div><div class="lbl">+ Add a section</div><div class="chips" id="dadd"></div></div>
+ </section>
+
  <section class="panel hidden" id="p-code">
   <h2>Code</h2>
   <div id="code-lock" style="display:grid;gap:12px">
@@ -625,12 +673,17 @@ body.visiting .pv{min-height:70vh}
    <div class="lbtns"><button class="pill ghost sm" id="u-css" type="button">Unlock HTML + CSS (demo)</button><button class="pill ghost sm" id="u-full" type="button">Unlock everything (demo)</button></div>
   </div>
   <div id="code-ed" class="hidden" style="display:grid;gap:14px">
-   <label class="tog"><input type="checkbox" id="c-on" checked>Show my code block on my page</label>
+   <label class="tog"><input type="checkbox" id="c-on" checked>Show my code on my page</label>
+   <div><div class="lbl">Where HTML + CSS goes</div><div class="chips" id="c-place"></div>
+    <small>In my card = a block inside your main card. On my page = its own layer over your whole page, not stuck in the card.</small></div>
+   <div id="c-jsopt"><div class="lbl">Where JavaScript runs</div><div class="chips" id="c-jsplace"></div>
+    <small>With my block = runs inside the block. On my page = runs on the whole-page layer, so it never needs a block.</small></div>
+   <label class="tog" id="c-clickw"><input type="checkbox" id="c-click">Let the page layer be clickable (turn off if it blocks your links)</label>
    <label>HTML<textarea id="c-html" class="code" spellcheck="false"></textarea></label>
    <label>CSS<textarea id="c-css" class="code" spellcheck="false"></textarea></label>
    <label id="c-jsw">JavaScript<textarea id="c-js" class="code" spellcheck="false"></textarea></label>
-   <label>Block height<input type="range" id="c-h" min="80" max="400"></label>
-   <p class="note">Your code runs inside a sealed box on your page. It can’t touch other parts of the site, accounts, or other people’s pages.</p>
+   <label id="c-hw">Block height<input type="range" id="c-h" min="80" max="400"></label>
+   <p class="note">Your code runs inside a sealed box. It can’t touch other parts of the site, accounts, or other people’s pages, and a page-layer script only sees its own layer (not your card).</p>
   </div>
  </section>
 
@@ -642,6 +695,7 @@ body.visiting .pv{min-height:70vh}
   <button role="tab" data-p="links" aria-selected="false">Links</button>
   <button role="tab" data-p="looks" aria-selected="false">Looks</button>
   <button role="tab" data-p="sections" aria-selected="false">Layout</button>
+  <button role="tab" data-p="decor" aria-selected="false">Decor</button>
   <button role="tab" data-p="code" aria-selected="false">Code</button>
  </nav>
 </main>
@@ -778,14 +832,28 @@ const SHAPES=["heart","circle","blob","flower","star","hexagon","diamond","spark
 let S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",note:"",css:"",shape:"heart",theme:"blush",accent:"#f8cfe3",op:70,bl:8,hover:"lift",fx:"none",pat:"none",part:"none",bd:"none",font:"quick",rad:24,ent:{on:true,txt:"click to enter",kind:"split",look:"classic",bg:"#f8cfe3",auto:0,type:false},pick:-1,layout:"tiles",feat:false,
  sec:{bio:true,loc:true,links:true,stats:true},
  links:[{t:"my playlist",u:"#",on:true,p:"spotify"},{t:"my socials",u:"#",on:true,p:"instagram"}],
- code:{access:"none",on:true,html:"",css:"",js:"",h:160}};
+ code:{access:"none",on:true,html:"",css:"",js:"",h:160,place:"card",jsPlace:"block",click:false}};
 
+function codeDoc(k,html,css,js,bg){
+ const T=THEMES[S.theme],sc=js?"<"+"script>"+js+"<"+"/script>":"";
+ return '<!doctype html><meta charset="utf-8"><style>body{margin:0;'+(bg?"":"padding:8px;")+'font-family:Quicksand,Trebuchet MS,sans-serif;color:'+T.t+(bg?";background:transparent":"")+'}'+css+'</style>'+html+sc;}
+/* HTML+CSS (and JS if "with my block") inside the card */
 function codeBlock(){
- const k=S.code;if(k.access==="none"||!k.on||!(k.html||k.css||k.js))return"";
- const full=k.access==="full",T=THEMES[S.theme];
- const js=full&&k.js?"<"+"script>"+k.js+"<"+"/script>":"";
- const doc='<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:8px;font-family:Quicksand,Trebuchet MS,sans-serif;color:'+T.t+'}'+k.css+'</style>'+k.html+js;
- return `<iframe title="My code block" sandbox="${full?"allow-scripts":""}" srcdoc="${esc(doc)}" style="width:100%;height:${k.h}px;border:0;border-radius:16px;margin-top:12px"></iframe>`;
+ const k=S.code;if(k.access==="none"||!k.on)return"";
+ const full=k.access==="full",jsIn=full&&k.jsPlace!=="page"?k.js:"";
+ const html=k.place==="card"?k.html:"",css=k.place==="card"?k.css:"";
+ if(!(html||css||jsIn))return"";
+ return `<iframe title="My code block" sandbox="${jsIn?"allow-scripts":""}" srcdoc="${esc(codeDoc(k,html,css,jsIn))}" style="width:100%;height:${k.h}px;border:0;border-radius:16px;margin-top:12px"></iframe>`;
+}
+/* whole-page layer, sits over the page and is NOT part of the card */
+function pageLayer(){
+ const pv=$("pv");pv.querySelectorAll(".codelayer").forEach(x=>x.remove());
+ const k=S.code;if(k.access==="none"||!k.on)return;
+ const full=k.access==="full",js=full&&k.jsPlace==="page"?k.js:"";
+ const html=k.place==="page"?k.html:"",css=k.place==="page"?k.css:"";
+ if(!(html||css||js))return;
+ const f=document.createElement("iframe");f.className="codelayer";f.title="My page code";f.setAttribute("sandbox",js?"allow-scripts":"");
+ f.srcdoc=codeDoc(k,html,css,js,1);f.style.pointerEvents=k.click?"auto":"none";pv.appendChild(f);
 }
 function renderPreview(){
  const T=THEMES[S.theme],pv=$("pv"),c=$("pvcard");
@@ -800,7 +868,7 @@ function renderPreview(){
  ${S.sec.loc&&S.loc?`<div class="pvloc">${esc(S.loc)}</div>`:""}
  ${S.sec.loc&&S.note?`<div class="pvnote">${esc(S.note)}</div>`:""}
  ${S.sec.bio&&S.bio?`<p class="pvbio">${esc(S.bio)}</p>`:""}
- ${S.sec.links?`<div class="plinks">${links}</div>`:""}
+ ${S.sec.links&&!(S.deco&&S.deco.apart)?`<div class="plinks">${links}</div>`:""}
  ${codeBlock()}
  ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> 12</span><span><svg><use href="#love"/></svg> 3</span></div>`:""}`;
  probe(c);
@@ -890,11 +958,11 @@ $("stabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.
 const skTag=k=>k==="midnight"?"dark":"light";
 function skins(){const q=$("sk-q").value.toLowerCase();
  $("sk-f").innerHTML=["all","light","dark","mine"].map(f=>`<button type="button" data-f="${f}" aria-pressed="${skF===f}">${f==="mine"?"&#9733; mine":f}</button>`).join("");
- $("sk-grid").innerHTML=Object.entries(THEMES).filter(([k,t])=>t.n.toLowerCase().includes(q)&&(skF==="all"||(skF==="mine"?FAV.has(k):skTag(k)===skF))).map(([k,t])=>`<div class="sk"><button type="button" class="skbtn" data-k="${k}" aria-pressed="${S.theme===k}"><span class="skp" style="background:${t.bg}"><i style="background:${t.a}"></i></span><b>${t.n}</b><small>${skTag(k)}</small></button><button type="button" class="fav" data-fav="${k}" aria-label="Favorite ${t.n}">${FAV.has(k)?"&#9829;":"&#9825;"}</button></div>`).join("")||"<p>No skins match.</p>";}
+ $("sk-grid").innerHTML=Object.entries(THEMES).filter(([k,t])=>(!k.startsWith("mine_")||k==="mine_"+S.handle)&&t.n.toLowerCase().includes(q)&&(skF==="all"||(skF==="mine"?FAV.has(k):skTag(k)===skF))).map(([k,t])=>`<div class="sk"><button type="button" class="skbtn" data-k="${k}" aria-pressed="${S.theme===k}"><span class="skp" style="background:${t.bg}"><i style="background:${t.a}"></i></span><b>${t.n}</b><small>${skTag(k)}</small></button><button type="button" class="fav" data-fav="${k}" aria-label="Favorite ${t.n}">${FAV.has(k)?"&#9829;":"&#9825;"}</button></div>`).join("")||"<p>No skins match.</p>";}
 function wear(k){S.theme=k;renderPreview();renderChoices();skins();}
 $("sk-q").oninput=skins;$("sk-f").onclick=e=>{const b=e.target.closest("button");if(b){skF=b.dataset.f;skins();}};
 $("sk-grid").onclick=e=>{const v=e.target.closest("[data-fav]"),b=e.target.closest("[data-k]");if(v){const k=v.dataset.fav;FAV.has(k)?FAV.delete(k):FAV.add(k);skins();}else if(b)wear(b.dataset.k);};
-$("my-go").onclick=()=>{THEMES.mine={n:"My skin",bg:`linear-gradient(160deg,${$("my-bg").value},#fff)`,t:$("my-t").value,a:$("my-a").value,c:"255,255,255"};wear("mine");};
+$("my-go").onclick=()=>{const k="mine_"+S.handle;THEMES[k]={n:"My skin",bg:`linear-gradient(160deg,${$("my-bg").value},#fff)`,t:$("my-t").value,a:$("my-a").value,c:"255,255,255"};wear(k);};
 $("desk").innerHTML=["classic","hardware","plush","console","riso"].map(d=>`<button type="button" data-d="${d}" aria-pressed="${d==="classic"}">${d}</button>`).join("");
 $("desk").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.body.dataset.desk=b.dataset.d;$("desk").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));};
 const FOPT=["Quicksand","Fredoka","Patrick Hand","Pacifico","Space Mono"];
@@ -1001,12 +1069,115 @@ $("art-x").onclick=()=>{S.art.url="";$("art-f").value="";artRows();renderPreview
 $("art-op").oninput=e=>{S.art.op=+e.target.value;$("art-op-v").textContent=S.art.op;renderPreview();};
 $("art-sc").oninput=e=>{S.art.sc=+e.target.value;renderPreview();};
 artRows();
-const _rp=renderPreview;renderPreview=function(){_rp();applyArt();applyCols();applyFx();renderPlayer();};renderPreview();
+const _rp=renderPreview;renderPreview=function(){_rp();applyArt();applyCols();applyFx();renderPlayer();pageLayer();if(S.deco)renderDeco();};renderPreview();
 $("p-settings").addEventListener("click",e=>{const b=e.target.closest("[data-toast]");if(b)toast(b.dataset.toast);const d=e.target.closest("[data-confirm]");if(d){$("s-dlg-t").textContent=d.dataset.confirm;$("s-dlg").showModal();}});
 $("s-no").onclick=()=>$("s-dlg").close();
 $("s-yes").onclick=()=>{$("s-dlg").close();toast("Demo only for now. This works once your backend is connected.");};
 $("s-eye").onclick=()=>{const m=$("s-mail"),h=m.type==="password";m.type=h?"text":"password";$("s-eye").setAttribute("aria-label",h?"Hide email":"Show email");};
 document.querySelectorAll("[data-sec]").forEach(c=>c.addEventListener("change",e=>{S.sec[c.dataset.sec]=c.checked;renderPreview();}));
+
+/* ---- decor: renamable, reorderable sections under the card ---- */
+const DTYPES={guestbook:["Guestbook","Visitors sign it. Shows the comment count."],chat:["Chat box","A little chat display."],gallery:["Gallery","A grid of pictures."],diary:["Diary","Dated entries."],links:["Links","Your links as their own section."],text:["Text card","Any words, like an about me."],currently:["Currently","What you're listening to, watching, playing."],favorites:["Favorites","Little tags of things you love."]};
+const today=()=>new Date().toLocaleDateString("en-US");
+let did=1;
+function mkItem(type){
+ const o={guestbook:{count:true,visible:true,avatar:"initial",btn:"chat",entries:[{n:"beg",t:"prettyyy ♡",d:"8/8/2026"},{n:"woof",t:"so cute!!",d:"8/8/2026"},{n:"bunni",t:"hai hai ^^",d:"8/7/2026"}]},
+  chat:{btn:"",msgs:[{me:0,t:"hai hai"},{me:1,t:"hi!! ♡"}]},gallery:{count:true,imgs:[]},
+  diary:{entries:[{d:today(),t:"first entry",b:"today i made my page ♡"}]},links:{},text:{body:"hi, welcome to my little corner ♡"},
+  currently:{rows:[{k:"listening to",v:""},{k:"watching",v:""},{k:"playing",v:""}]},favorites:{tags:"piano, flute, bubble tea"}}[type];
+ return{id:"d"+(did++),type,title:type==="chat"?"chat":DTYPES[type][0].toLowerCase(),on:true,c:{bg:"",text:"",acc:"",av:""},o:structuredClone(o)};}
+Object.assign(S,{deco:{apart:false,items:[mkItem("guestbook")]}});
+const ink=h=>{const[r,g,b]=hexRGB(/^#[0-9a-f]{6}$/i.test(h)?h:"#f8cfe3");return(r*299+g*587+b*114)/1000>150?"#4a4150":"#ffffff";};
+function decoHTML(){
+ const T=THEMES[S.theme],D=S.deco,rgb=S.col.card?hexRGB(S.col.card):T.c;
+ return D.items.filter(it=>it.on&&(it.type!=="links"||(D.apart&&S.sec.links))).map(it=>{
+  const o=it.o,st=`--db:${it.c.bg||`rgba(${rgb},${S.op/100})`};--dt:${it.c.text||S.col.text||T.t};--da:${it.c.acc||S.accent}`;
+  const head=(n,btn)=>`<div class="dhead"><span class="dlab">${esc(it.title)}${n===undefined?"":` (${n})`}</span><i class="dline"></i>${btn?`<button type="button" class="dbtn" data-demo="${it.type==="chat"?"Chat needs your backend":"Chats need your backend"}">${esc(btn)}</button>`:""}</div>`;
+  let b="";
+  if(it.type==="guestbook"){const av=it.c.av||S.accent,
+    A=n=>o.avatar==="pfp"?`<span class="dav pic"><i class="pfp" data-shape="circle" style="--pa:${S.accent}"></i></span>`:o.avatar==="initial"?`<span class="dav" style="--av:${av};--avt:${ink(av)}">${esc((n||"?")[0].toUpperCase())}</span>`:"";
+   b=head(o.count?o.entries.length:undefined,o.btn)+(o.visible?o.entries.map(e=>`<div class="dent"><div class="who">${A(e.n)}${esc(e.n)}<small>${esc(e.d)}</small></div><div>${esc(e.t)}</div></div>`).join("")||`<div class="dnote">no comments yet</div>`:`<div class="dnote">comments are hidden</div>`)
+    +`<div class="dsign"><input data-gbin="${it.id}" maxlength="80" placeholder="sign the guestbook ♡" aria-label="Your comment"><button type="button" class="dbtn" data-gbsign="${it.id}">sign</button></div>`;}
+  else if(it.type==="chat")b=head(undefined,o.btn)+`<div class="dchat">${o.msgs.map(m=>`<div class="dmsg${m.me?" me":""}">${esc(m.t)}</div>`).join("")}</div><div class="dsign"><input disabled placeholder="type a message..." aria-label="Message"><button type="button" class="dbtn" data-demo="Chat needs your backend">send</button></div>`;
+  else if(it.type==="gallery"){const n=o.imgs.length;b=head(o.count?n:undefined)+`<div class="dgal">${(n?o.imgs:["","",""]).map(u=>`<i${u?` style="background-image:url('${u}')"`:""}></i>`).join("")}</div>`;}
+  else if(it.type==="diary")b=head()+(o.entries.map(e=>`<div class="dent"><div class="who">${esc(e.t)}<small>${esc(e.d)}</small></div><div class="dbody">${esc(e.b)}</div></div>`).join("")||`<div class="dnote">nothing written yet</div>`);
+  else if(it.type==="links")b=head()+`<div class="dlinks">${S.links.filter(l=>l.on&&l.t.trim()).map(l=>`<a class="dlink" href="#" onclick="return false"><span class="tile" style="color:${ink(it.c.acc||S.accent)}">${icoHTML(l.p||"link")}</span><span>${esc(l.t)}</span><span class="go" aria-hidden="true">&#8599;</span></a>`).join("")||`<div class="dnote">no links yet</div>`}</div>`;
+  else if(it.type==="text")b=head()+`<div class="dbody">${esc(o.body)}</div>`;
+  else if(it.type==="currently"){const r=o.rows.filter(x=>x.v.trim());b=head()+(r.length?`<div class="dcur">${r.map(x=>`<div><b>${esc(x.k)}</b><span>${esc(x.v)}</span></div>`).join("")}</div>`:`<div class="dnote">nothing here yet</div>`);}
+  else if(it.type==="favorites")b=head()+`<div class="dchips">${o.tags.split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
+  return `<section class="dsec" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
+function renderDeco(){const d=$("pvdeco");d.innerHTML=decoHTML();d.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;probe(d);}
+$("pvdeco").addEventListener("click",e=>{
+ const dm=e.target.closest("[data-demo]");if(dm)return toast(dm.dataset.demo);
+ const g=e.target.closest("[data-gbsign]");if(!g)return;
+ const it=S.deco.items.find(x=>x.id===g.dataset.gbsign),inp=g.previousElementSibling,t=inp.value.trim();
+ if(!t)return toast("Write something first.");
+ it.o.entries.unshift({n:"guest",t,d:today()});renderDeco();renderDecoEd();toast("Signed! (Prototype: stays until you reload.)");});
+
+/* decor editor */
+const decOpen=new Set(),FACT={gb:()=>({n:"guest",t:"hi ♡",d:today()}),msg:()=>({me:0,t:"hi"}),entry:()=>({d:today(),t:"new entry",b:""})};
+const getP=(o,p)=>p.split(".").reduce((a,k)=>a[k],o),setP=(o,p,v)=>{const k=p.split(".");const l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v;};
+const pin=(id,p,v,ph)=>`<input data-did="${id}" data-p="${p}" value="${esc(v)}" placeholder="${ph||""}">`;
+function typeEd(it){
+ const o=it.o,id=it.id,tg=(p,l)=>`<label class="tog"><input type="checkbox" data-did="${id}" data-p="${p}" ${getP(it,p)?"checked":""}>${l}</label>`,
+ rm=(p,i)=>`<button type="button" class="ibtn" data-rm="${p}" data-i="${i}" data-did="${id}" aria-label="Remove">✕</button>`,
+ add=(p,f,l)=>`<button type="button" class="pill ghost sm" data-add="${p}" data-f="${f}" data-did="${id}">${l}</button>`;
+ if(it.type==="guestbook")return tg("o.count","Show the comment count")+tg("o.visible","Make comments visible to visitors")
+  +`<div><div class="lbl">Who shows next to a comment</div><div class="chips">${[["initial","Initial of their handle"],["pfp","Their picture"],["none","Nothing"]].map(([v,n])=>`<button type="button" data-set="o.avatar" data-v="${v}" data-did="${id}" aria-pressed="${o.avatar===v}">${n}</button>`).join("")}</div>
+  <small>Initials use a color from the page being signed (change it with “Initial color” below).</small></div>`
+  +`<label>Button text (blank hides it)${pin(id,"o.btn",o.btn,"chat")}</label><div class="lbl">Comments</div>`
+  +o.entries.map((e,i)=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(e.n)}</b> ${esc(e.t)}</span>${rm("o.entries",i)}</div>`).join("")||`<p class="note">No comments yet.</p>`;
+ if(it.type==="chat")return `<label>Button text (blank hides it)${pin(id,"o.btn",o.btn,"chat")}</label>`
+  +o.msgs.map((m,i)=>`<div class="mini"><div class="lbtns" style="flex-wrap:nowrap">${pin(id,`o.msgs.${i}.t`,m.t,"message")}<label class="tog"><input type="checkbox" data-did="${id}" data-p="o.msgs.${i}.me" ${m.me?"checked":""}>mine</label>${rm("o.msgs",i)}</div></div>`).join("")+add("o.msgs","msg","+ message");
+ if(it.type==="gallery")return tg("o.count","Show the picture count")+`<label class="sbtn pill">add pictures<input type="file" accept="image/*" multiple data-gal="${id}" hidden></label><small>1MB each, up to 12. Empty frames show until you add some.</small>`
+  +`<div class="lbtns">${o.imgs.map((u,i)=>`<span style="position:relative"><img src="${u}" alt="" width="52" height="52" style="object-fit:cover;border-radius:12px;display:block">${rm("o.imgs",i).replace('class="ibtn"','class="ibtn" style="position:absolute;top:-8px;right:-8px;width:24px;height:24px;font-size:.7rem"')}</span>`).join("")}</div>`;
+ if(it.type==="diary")return o.entries.map((e,i)=>`<div class="mini"><div class="lbtns" style="flex-wrap:nowrap">${pin(id,`o.entries.${i}.d`,e.d,"date")}${pin(id,`o.entries.${i}.t`,e.t,"title")}${rm("o.entries",i)}</div><textarea data-did="${id}" data-p="o.entries.${i}.b" rows="3" maxlength="600" placeholder="dear diary...">${esc(e.b)}</textarea></div>`).join("")+add("o.entries","entry","+ entry");
+ if(it.type==="links")return `<p class="note">Uses the links from your Links tab. Turn the section off any time, or move it up and down.</p>`;
+ if(it.type==="text")return `<label>Text<textarea data-did="${id}" data-p="o.body" rows="4" maxlength="500">${esc(o.body)}</textarea></label>`;
+ if(it.type==="currently")return o.rows.map((r,i)=>`<div class="lbtns" style="flex-wrap:nowrap">${pin(id,`o.rows.${i}.k`,r.k,"label")}${pin(id,`o.rows.${i}.v`,r.v,"what?")}${rm("o.rows",i)}</div>`).join("")+`<button type="button" class="pill ghost sm" data-add="o.rows" data-f="row" data-did="${id}">+ row</button>`;
+ if(it.type==="favorites")return `<label>Tags, separated by commas${pin(id,"o.tags",o.tags,"piano, boba, cats")}</label>`;
+ return"";}
+function renderDecoEd(){
+ const D=S.deco,T=THEMES[S.theme],vis=D.items.filter(x=>x.type!=="links"||D.apart);
+ $("drows").innerHTML=vis.map((it,n)=>{
+  const col=(k,l,def)=>`<label>${l}<input type="color" data-did="${it.id}" data-c="${k}" value="${/^#[0-9a-f]{6}$/i.test(it.c[k])?it.c[k]:def}"></label>`;
+  return `<details class="dset" data-id="${it.id}" ${decOpen.has(it.id)?"open":""}><summary><span class="st">${esc(it.title)}</span><span class="dtype">${DTYPES[it.type][0]}${it.on?"":" · hidden"}</span></summary>
+  <div class="lbtns"><label class="tog"><input type="checkbox" data-did="${it.id}" data-p="on" ${it.on?"checked":""}>Show</label>
+   <button class="ibtn" data-dmv="${it.id}" data-d="-1" aria-label="Move up" ${n===0?"disabled":""}>↑</button><button class="ibtn" data-dmv="${it.id}" data-d="1" aria-label="Move down" ${n===vis.length-1?"disabled":""}>↓</button>
+   ${it.type==="links"?"":`<button class="ibtn" data-ddel="${it.id}" aria-label="Delete section">✕</button>`}</div>
+  <label>Section name<input data-did="${it.id}" data-p="title" maxlength="24" value="${esc(it.title)}"></label>
+  ${typeEd(it)}
+  <div class="lbl">Colors <small style="font-weight:500;color:var(--mist)">(matches your page until you change them)</small></div>
+  <div class="crow">${col("bg","Background",S.col.card||"#ffffff")}${col("text","Text",S.col.text||T.t)}${col("acc","Accent",S.accent)}${it.type==="guestbook"?col("av","Initial color",S.accent):""}</div>
+  <button type="button" class="pill sbtn" data-dreset="${it.id}">Reset colors</button></details>`;}).join("")||`<p class="note">No sections yet. Add one below.</p>`;
+ $("dadd").innerHTML=Object.keys(DTYPES).filter(k=>k!=="links").map(k=>`<button type="button" data-dnew="${k}" title="${DTYPES[k][1]}">+ ${DTYPES[k][0]}</button>`).join("");
+}
+const dItem=id=>S.deco.items.find(x=>x.id===id);
+$("drows").addEventListener("toggle",e=>{const d=e.target.closest("details");if(d)d.open?decOpen.add(d.dataset.id):decOpen.delete(d.dataset.id);},true);
+const decoEv=e=>{const t=e.target,id=t.dataset.did;if(!id)return;const it=dItem(id);if(!it)return;
+ if(t.dataset.c!==undefined){it.c[t.dataset.c]=t.value;return renderDeco();}
+ if(t.dataset.gal!==undefined||t.dataset.p===undefined)return;
+ setP(it,t.dataset.p,t.type==="checkbox"?(t.dataset.p.endsWith(".me")?+t.checked:t.checked):t.value);
+ if(t.dataset.p==="title"){const s=t.closest("details").querySelector(".st");if(s)s.textContent=t.value;}
+ if(t.dataset.p==="on")renderDecoEd();renderDeco();};
+$("drows").addEventListener("input",decoEv);$("drows").addEventListener("change",e=>{
+ const t=e.target;if(t.dataset.gal!==undefined){const it=dItem(t.dataset.gal);[...t.files].forEach(f=>{if(f.size>1048576)return toast("A picture was over 1MB.");if(it.o.imgs.length<12)it.o.imgs.push(URL.createObjectURL(f));});t.value="";renderDecoEd();return renderDeco();}
+ if(t.type==="checkbox")decoEv(e);});
+$("drows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=S.deco;
+ if(b.dataset.set){const it=dItem(b.dataset.did);setP(it,b.dataset.set,b.dataset.v);}
+ else if(b.dataset.add){const it=dItem(b.dataset.did),a=getP(it,b.dataset.add);a.push(b.dataset.f==="row"?{k:"favorite",v:""}:FACT[b.dataset.f]());}
+ else if(b.dataset.rm){const it=dItem(b.dataset.did);getP(it,b.dataset.rm).splice(+b.dataset.i,1);}
+ else if(b.dataset.dreset){dItem(b.dataset.dreset).c={bg:"",text:"",acc:"",av:""};}
+ else if(b.dataset.ddel){D.items=D.items.filter(x=>x.id!==b.dataset.ddel);}
+ else if(b.dataset.dmv){const vis=D.items.filter(x=>x.type!=="links"||D.apart),i=vis.findIndex(x=>x.id===b.dataset.dmv),j=i+ +b.dataset.d;if(j<0||j>=vis.length)return;
+  const a=D.items.indexOf(vis[i]),c=D.items.indexOf(vis[j]);[D.items[a],D.items[c]]=[D.items[c],D.items[a]];}
+ else return;
+ renderDecoEd();renderDeco();});
+$("dadd").onclick=e=>{const b=e.target.closest("button");if(!b)return;const it=mkItem(b.dataset.dnew);S.deco.items.push(it);decOpen.add(it.id);renderDecoEd();renderDeco();};
+function renderLWhere(){$("l-where").innerHTML=[[false,"In my card"],[true,"Apart (own section)"]].map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${S.deco.apart===v}">${n}</button>`).join("");}
+$("l-where").onclick=e=>{const b=e.target.closest("button");if(!b)return;const D=S.deco;D.apart=b.dataset.v==="true";
+ if(D.apart){let l=D.items.find(x=>x.type==="links");if(!l){l=mkItem("links");D.items.unshift(l);}l.on=true;}
+ renderLWhere();renderDecoEd();renderPreview();};
 
 /* ---- multi-handle pages, visitor preview ---- */
 const DEFAULT=structuredClone(S);
@@ -1043,7 +1214,8 @@ function syncEditor(){
  const M=S.mus;mRows();$("m-title").value=M.title;$("m-vol").value=M.vol;$("m-vol-v").textContent=M.vol;$("m-glass").checked=M.glass;
  document.querySelectorAll("#m-cols input").forEach(i=>i.value=M.col[i.dataset.mc]||i.defaultValue);
  $("st-in").value=S.status||"";
- bindAudio();syncCode();renderChoices();renderLinks();bodyFont(FONTS[S.font]);skins();renderHandles();renderPreview();
+ bindAudio();syncCode();renderChoices();renderLinks();bodyFont(FONTS[S.font]);skins();renderHandles();renderLWhere();renderDecoEd();renderPreview();
+ const eb=$("edbar");eb.classList.remove("hidden");eb.textContent="Editing @"+S.handle+" only";
 }
 function editPage(h){if(!PAGES[h]||visiting)return;S=PAGES[h];editH=h;syncEditor();window.scrollTo({top:0,behavior:"smooth"});}
 $("hrows").addEventListener("input",e=>{if(e.target.dataset.claim===undefined)return;const r=checkHandle(e.target.value);say($("h-msg"),r.msg,r.bad?"bad":r.ok?"ok":"");});
@@ -1054,7 +1226,7 @@ $("hrows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
  if(b.dataset.do!==undefined){const i=+b.dataset.do,r=checkHandle(b.closest(".hrow").querySelector("input").value);
   if(!r.ok)return say($("h-msg"),r.bad?r.msg:"Type a handle to claim first.","bad");
   ACCT.handles[i]=r.h;ACCT.shown[i]=true;ACCT_OF[r.h]=ACCT;PAGES[r.h]=newPage(r.h);
-  say($("h-msg"),"@"+r.h+" is yours. Tap it to decorate its page.","ok");toast("Claimed @"+r.h);renderHandles();renderPreview();}});
+  renderHandles();editPage(r.h);say($("h-msg"),"@"+r.h+" is yours. You're now editing it. Changes here only show on @"+r.h+".","ok");toast("Claimed @"+r.h+" — now editing it");}});
 $("hsw").addEventListener("click",e=>{const b=e.target.closest("button");if(b)editPage(b.dataset.edit);});
 function enterVisit(){visiting=true;editH=S.handle;document.body.classList.add("visiting");$("vbar").classList.remove("hidden");$("vbar-h").textContent="@"+S.handle;window.scrollTo(0,0);renderPreview();}
 function exitVisit(){if(!visiting)return;visiting=false;document.body.classList.remove("visiting");$("vbar").classList.add("hidden");S=PAGES[editH];syncEditor();window.scrollTo(0,0);}
@@ -1071,11 +1243,17 @@ function altsHTML(){const A=ACCT_OF[S.handle]||ACCT;if(!A)return"";
  return `<div class="pvalts">${l.map(h=>`<a class="halt" href="#" data-go="${esc(h)}">@${esc(h)}</a>`).join("")}</div>`;}
 
 function syncCode(){
- const k=S.code,on=k.access!=="none";
+ const k=S.code,on=k.access!=="none",full=k.access==="full";
  $("code-lock").classList.toggle("hidden",on);$("code-ed").classList.toggle("hidden",!on);
- $("c-jsw").classList.toggle("hidden",k.access!=="full");
- $("c-on").checked=k.on;$("c-html").value=k.html;$("c-css").value=k.css;$("c-js").value=k.js;$("c-h").value=k.h;
+ $("c-jsw").classList.toggle("hidden",!full);$("c-jsopt").classList.toggle("hidden",!full);
+ $("c-on").checked=k.on;$("c-html").value=k.html;$("c-css").value=k.css;$("c-js").value=k.js;$("c-h").value=k.h;$("c-click").checked=!!k.click;
+ const r=(id,l,key)=>$(id).innerHTML=l.map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${k[key]===v}">${n}</button>`).join("");
+ r("c-place",[["card","In my card"],["page","On my page"]],"place");r("c-jsplace",[["block","With my block"],["page","On my page"]],"jsPlace");
+ const layer=k.place==="page"||(full&&k.jsPlace==="page"),blk=k.place==="card"||(full&&k.jsPlace!=="page");
+ $("c-clickw").classList.toggle("hidden",!layer);$("c-hw").classList.toggle("hidden",!blk);
 }
+[["c-place","place"],["c-jsplace","jsPlace"]].forEach(([id,key])=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S.code[key]=b.dataset.v;syncCode();renderPreview();});
+$("c-click").onchange=e=>{S.code.click=e.target.checked;renderPreview();};
 function unlock(level){
  const k=S.code;k.access=level;
  if(!k.html&&!k.css&&!k.js){k.html='<p class="hi">hello from my code block ♡</p>';k.css='.hi{text-align:center;font-weight:700;margin:0}';
@@ -1088,7 +1266,7 @@ $("c-on").addEventListener("change",e=>{S.code.on=e.target.checked;renderPreview
 $("c-h").addEventListener("input",e=>{S.code.h=+e.target.value;renderPreview();});
 document.querySelector(".bnav").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  document.querySelectorAll(".bnav button").forEach(x=>x.setAttribute("aria-selected",x===b));
- ["profile","links","looks","sections","entrance","music","code"].forEach(p=>$("p-"+p).classList.toggle("hidden",p!==b.dataset.p));};
+ ["profile","links","looks","sections","decor","entrance","music","code"].forEach(p=>$("p-"+p).classList.toggle("hidden",p!==b.dataset.p));};
 
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
 $("save").onclick=()=>toast("Saved. (Prototype: nothing is stored yet.)");
