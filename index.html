@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>needy</title>
+<link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&family=Fredoka:wght@400;600&family=Patrick+Hand&family=Pacifico&family=Space+Mono&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#74506a;--mist:#8f6a80;--rose:#f8cfe3;--rosed:#a8708f;--p1:#fde0ee;--p2:#fdeaf4;--p3:#fff5fa;--bg:#fffafd;--line:#f8cfe3;
+:root{--ink:#5d5663;--mist:#8b8590;--rose:#fbd3e4;--rosed:#b0708f;--p1:#fde6ef;--p2:#fef1f6;--p3:#fffafc;--bg:#fffdfe;--line:#ecdde6;
  --body:"Quicksand","Trebuchet MS",sans-serif;
  --m-heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 80C44 76 6 54 6 29 6 14 17 6 29 6c9 0 17 5 21 13C54 11 62 6 71 6c12 0 23 8 23 23 0 25-38 47-44 51z'/%3E%3C/svg%3E");
  --m-circle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/svg%3E");
@@ -16,13 +17,13 @@
  --m-link:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cellipse cx='12' cy='12' rx='4' ry='9'/%3E%3Cpath d='M3 12h18'/%3E%3C/svg%3E");
  --m-flower:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg%3E%3Ccircle cx='50' cy='50' r='24'/%3E%3Ccircle cx='50' cy='24' r='20'/%3E%3Ccircle cx='75' cy='42' r='20'/%3E%3Ccircle cx='66' cy='73' r='20'/%3E%3Ccircle cx='34' cy='73' r='20'/%3E%3Ccircle cx='25' cy='42' r='20'/%3E%3C/g%3E%3C/svg%3E")}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg) radial-gradient(circle at 15% 0,var(--p1) 0,transparent 40%);color:var(--ink);font-family:var(--body);line-height:1.55;padding:clamp(12px,3vw,32px)}
+body{background:var(--bg) radial-gradient(circle at 15% 0,var(--p1) 0,transparent 40%),radial-gradient(circle at 92% 100%,#eeeef6 0,transparent 35%);color:var(--ink);font-family:var(--body);line-height:1.55;padding:clamp(12px,3vw,32px)}
 button,input,textarea,select{font-family:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--rosed);outline-offset:3px}
 .hidden{display:none!important}
 .pill{border-radius:999px;padding:12px 26px;font-weight:700;font-size:1rem;cursor:pointer;border:2px solid var(--line);text-decoration:none;display:inline-block;transition:transform .15s}
 .pill:active{transform:scale(.97)}
-.pill.solid{background:var(--rose);border-color:var(--rose);color:#74506a}
+.pill.solid{background:var(--rose);border-color:var(--rose);color:#5d5663}
 .pill.solid:hover{background:#f3c0da;border-color:#f3c0da}
 .pill.ghost{background:#fff;color:var(--ink)}
 .pill.ghost:hover{background:var(--p2)}
@@ -44,7 +45,7 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 .art-side span,.art-bottom span{color:var(--mist);font-size:.95rem}
 .art-side span{writing-mode:vertical-rl;transform:rotate(180deg)}
 .featured{position:relative;border:3px solid var(--line);border-radius:28px;padding:48px 24px 24px;background:#fff}
-.tab{position:absolute;top:-18px;left:18px;transform:rotate(-3deg);background:var(--rose);color:#74506a;font-size:1rem;font-weight:700;padding:8px 22px;border-radius:999px}
+.tab{position:absolute;top:-18px;left:18px;transform:rotate(-3deg);background:var(--rose);color:#5d5663;font-size:1rem;font-weight:700;padding:8px 22px;border-radius:999px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .card{background:var(--p3);border:2px solid var(--p1);border-radius:22px;padding:22px 16px;display:grid;justify-items:center;gap:6px;text-align:center}
 .heart{width:150px;height:135px}
@@ -73,7 +74,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--rosed);outline:none}
 .handle-row span{color:var(--mist);white-space:nowrap}
 .handle-row input{border:0!important;background:transparent!important;flex:1;min-width:0;padding-left:2px}
 .msg{font-size:.88rem;min-height:1.3em;font-weight:500;color:var(--mist)}
-.msg.ok{color:#74506a}.msg.bad{color:#a24b78}
+.msg.ok{color:#5d5663}.msg.bad{color:#a24b78}
 .done{text-align:center;display:grid;gap:12px;justify-items:center}
 
 /* dashboard */
@@ -84,14 +85,14 @@ input:focus,textarea:focus,select:focus{border-color:var(--rosed);outline:none}
 .pv{border-radius:26px;padding:26px 18px;border:3px solid var(--line);position:relative;overflow:hidden;
  background-image:radial-gradient(circle at 10% 10%,rgba(255,255,255,.5),transparent 40%),radial-gradient(circle at 90% 90%,rgba(248,207,227,.5),transparent 45%)}
 .pvcard{margin:0 auto;max-width:360px;border-radius:24px;padding:22px 18px;text-align:center;color:var(--pt)}
-.pfp{width:96px;height:96px;margin:0 auto 10px;background:linear-gradient(135deg,var(--pa),#fff);-webkit-mask:var(--shape) center/contain no-repeat;mask:var(--shape) center/contain no-repeat}
+.pfp{width:96px;height:96px;margin:0 auto 10px;background:url(mascot.png) 45% 25%/170% auto no-repeat,linear-gradient(135deg,var(--pa),#fff);-webkit-mask:var(--shape) center/contain no-repeat;mask:var(--shape) center/contain no-repeat}
 [data-shape=heart]{--shape:var(--m-heart)}[data-shape=circle]{--shape:var(--m-circle)}[data-shape=blob]{--shape:var(--m-blob)}[data-shape=flower]{--shape:var(--m-flower)}
 .pvname{font-size:1.5rem;font-weight:700}
 .pvname.glow{text-shadow:0 0 14px var(--pa),0 0 4px var(--pa)}
 .pvhandle,.pvloc{opacity:.75;font-size:.9rem}
 .pvbio{margin:8px 0 12px}
 .plinks{display:grid;gap:10px;margin:12px 0}
-.plink{display:block;padding:11px;border-radius:999px;background:var(--pa);color:#74506a;font-weight:700;text-decoration:none;transition:transform .15s}
+.plink{display:block;padding:11px;border-radius:999px;background:var(--pa);color:#5d5663;font-weight:700;text-decoration:none;transition:transform .15s}
 .hv-lift .plink:hover{transform:translateY(-3px)}.hv-nudge .plink:hover{transform:translateX(6px)}.hv-press .plink:hover{transform:scale(.96)}
 .pvstats{display:flex;gap:16px;justify-content:center;font-size:.9rem;opacity:.85}
 .pvstats svg{width:15px;height:15px;fill:currentColor;vertical-align:-2px}
@@ -111,7 +112,7 @@ input[type=range]{accent-color:var(--rosed);width:100%}
 input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radius:999px;background:var(--p3);padding:4px}
 .bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(94vw,520px);background:#fff;border:3px solid var(--line);border-radius:999px;display:flex;gap:4px;padding:6px;box-shadow:0 8px 24px rgba(143,106,128,.12)}
 .bnav button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 4px;font-weight:700;color:var(--mist);cursor:pointer}
-.bnav button[aria-selected=true]{background:var(--rose);color:#74506a}
+.bnav button[aria-selected=true]{background:var(--rose);color:#5d5663}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;z-index:50}
 .ico{width:22px;height:22px;display:inline-grid;place-items:center;position:relative;flex:none;font-size:.8rem}
 .ico::after{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;opacity:0}
@@ -134,7 +135,7 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
 .lay-icons .plink .t{display:none}
 .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;min-height:110px;border-radius:16px!important;white-space:pre;overflow:auto;line-height:1.4}
 .note{color:var(--mist);font-size:.9rem}
-.bnav button{font-size:.9rem}
+.bnav button{font-size:.78rem}
 @media (max-width:760px){
  .hero{grid-template-columns:1fr}
  .art-side{height:90px;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%)}
@@ -161,6 +162,69 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
 .pgrid{display:flex;flex-wrap:wrap;gap:8px}
 .plabel{font-weight:700;color:var(--mist);font-size:.85rem}
 .lbl{font-weight:700;margin-bottom:8px}
+h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small{font-family:var(--f-lab,inherit)}
+.stabs{display:flex;gap:6px;overflow-x:auto;padding:6px;border:2px solid var(--line);border-radius:999px;background:#fff;margin:12px 0;scrollbar-width:none}
+.stabs button{flex:0 0 auto;border:0;background:transparent;border-radius:999px;padding:8px 14px;font-weight:700;color:var(--mist);cursor:pointer}
+.stabs button[aria-selected=true]{background:var(--rose);color:var(--ink)}
+.skins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.sk{position:relative;background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden}
+.skbtn{display:grid;gap:2px;width:100%;border:0;background:transparent;padding:0 0 10px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.skbtn b,.skbtn small{padding:0 12px}.skbtn small{color:var(--mist)}
+.skbtn[aria-pressed=true]{outline:3px solid var(--rosed);outline-offset:-3px;border-radius:18px}
+.skp{display:block;height:64px;position:relative;margin-bottom:6px}.skp i{position:absolute;right:10px;bottom:8px;width:34px;height:12px;border-radius:99px}
+.fav{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.8);color:var(--rosed);cursor:pointer}
+.fprev{padding:8px 14px;border:2px solid var(--p1);border-radius:16px;background:var(--p3);font-weight:500}
+.plink2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;background:var(--p3);border:2px solid var(--p1);border-radius:999px;padding:11px 18px}
+#bd-prev{border-radius:12px}
+[data-desk=hardware] .scard,[data-desk=hardware] .bnav{border-color:#a8a2ad;box-shadow:0 4px 0 #d6d2da}
+[data-desk=plush] .scard,[data-desk=plush] .bnav,[data-desk=plush] .stabs{border-style:dashed}
+[data-desk=console] .scard,[data-desk=console] .bnav,[data-desk=console] .bnav button,[data-desk=console] .stabs,[data-desk=console] .stabs button,[data-desk=console] .pill,[data-desk=console] input:not(.sw),[data-desk=console] select{border-radius:6px!important}
+[data-desk=riso]{background-color:#f7f3ea}[data-desk=riso] .scard{box-shadow:4px 4px 0 var(--rose)}
+.parts.fx{position:fixed;z-index:0}
+.bnav{overflow-x:auto;scrollbar-width:none}.bnav button{flex:0 0 auto;padding-inline:12px}
+.sg{margin-top:22px}.sg h3{font-size:1.1rem;margin-bottom:8px;color:var(--ink)}
+.scard{background:#fff;border:2px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:12px;margin-bottom:10px}
+.scard p,.scard small{color:var(--mist);font-weight:500;margin:0}.scard small{display:block}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:14px}.srow span{display:grid;gap:2px}
+.sbtn{width:100%;text-align:center;background:var(--p3);color:var(--ink)}
+.sbtn.solid{background:var(--rose)}
+.danger{background:#ffe6ec;border-color:#f6bccb;color:#a5435f}
+.conn{display:grid;gap:8px}.conn>span{font-weight:700}
+.eye{display:flex;gap:8px}.eye input{flex:1;min-width:0}.eye button{border:2px solid var(--p1);background:var(--p3);border-radius:999px;width:46px;cursor:pointer}
+.empty{display:flex;gap:12px;align-items:center;border:2px dashed var(--line);border-radius:18px;padding:14px;font-size:1.6rem}.empty div{font-size:1rem}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:54px;height:30px;border-radius:999px;background:#ecdde6;border:0;position:relative;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .2s}
+.sw:checked{background:#f7a8c8}.sw:checked::after{transform:translateX(24px)}
+.sw:focus-visible{outline:3px solid var(--rosed);outline-offset:2px}
+#s-dlg{border:3px solid var(--line);border-radius:22px;padding:20px;color:var(--ink);max-width:min(90vw,340px);margin:auto}
+#s-dlg::backdrop{background:rgba(93,86,99,.35)}#s-dlg .srow{margin-top:14px}#s-dlg .pill{flex:1;background:var(--p3)}#s-dlg .danger{background:#ffe6ec}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.hero img.mascot{display:block;border:0!important;background:none!important;padding:0!important;min-height:0!important;height:auto!important;width:100%;max-width:220px;margin:0 auto;animation:bob 4s ease-in-out infinite}
+.ent-pet{width:120px;margin:0 auto;animation:bob 3s ease-in-out infinite}
+.l-dark .ent-pet{display:none}
+@media (prefers-reduced-motion:reduce){.hero img.mascot,.ent-pet{animation:none}}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --p{syntax:"<percentage>";inherits:false;initial-value:0%}
+.ent{position:absolute;inset:0;z-index:5;overflow:hidden;border-radius:inherit;color:var(--pt)}
+.ent .ea,.ent .eb{position:absolute;background:var(--eb);transition:transform .8s cubic-bezier(.7,0,.2,1)}
+.ent .ea{inset:0 49.7% 0 0}.ent .eb{inset:0 0 0 49.7%}
+.k-split .ea{inset:0 0 49.7% 0}.k-split .eb{inset:49.7% 0 0 0}
+.l-frost .ea,.l-frost .eb{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.l-dark .ea,.l-dark .eb{background:#1d1520}.l-dark{color:#fbe9f4}
+.ent-in{position:relative;z-index:1;height:100%;display:grid;place-content:center;gap:8px;text-align:center;cursor:pointer}
+.ent-name{font-size:2rem;font-weight:700}
+.ent-txt{font-size:.8rem;letter-spacing:.25em;text-transform:uppercase;opacity:.8;min-height:1.2em}
+.ent.go .ent-in{animation:fo .25s forwards}@keyframes fo{to{opacity:0}}
+.ent.go.k-split .ea{transform:translateY(-101%)}.ent.go.k-split .eb{transform:translateY(101%)}
+.ent.go.k-curtains .ea{transform:translateX(-101%)}.ent.go.k-curtains .eb{transform:translateX(101%)}
+.ent.go.k-clock{-webkit-mask:conic-gradient(transparent var(--a),#000 0);mask:conic-gradient(transparent var(--a),#000 0);animation:clk 1s linear forwards}
+@keyframes clk{to{--a:360deg}}
+.ent.go.k-diagonal{-webkit-mask:linear-gradient(135deg,transparent var(--p),#000 calc(var(--p) + 2%));mask:linear-gradient(135deg,transparent var(--p),#000 calc(var(--p) + 2%));animation:dg 1s ease-in forwards}
+@keyframes dg{to{--p:100%}}
+.ent.go.k-flash{animation:fl .7s forwards}@keyframes fl{30%{filter:brightness(3)}to{opacity:0;filter:brightness(1)}}
+.ent.go.k-zoom{animation:zm .8s ease-in forwards}@keyframes zm{to{transform:scale(2.5);opacity:0}}
+.ent.go.k-glitch{animation:gl .7s steps(1) forwards}
+@keyframes gl{0%{transform:translateX(-6px) skewX(4deg)}15%{transform:translateX(8px)}30%{transform:translateX(-10px) skewX(-6deg);filter:hue-rotate(60deg)}45%{transform:translateX(5px)}60%{transform:none}61%,100%{opacity:0}}
 .pvcard{position:relative;z-index:1}
 .lay-split{display:grid;grid-template-columns:96px 1fr;gap:0 16px;text-align:left;align-items:center}
 .lay-split .pfp{grid-row:1/span 4;margin:0}
@@ -199,7 +263,7 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
  <header class="hero">
   <div class="hero-main">
    <div>
-    <div class="mascot">mascot goes here</div>
+    <img class="mascot" src="mascot.png" alt="My puppy mascot, a fluffy white pup with a pink bow">
     <div class="socials">
      <a href="#" aria-label="Social link one"><span aria-hidden="true">&#128062;</span></a>
      <a href="#" aria-label="Social link two"><span aria-hidden="true">&#128062;</span></a>
@@ -280,6 +344,70 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
   <label class="tog"><input type="checkbox" id="f-feat">Show me in featured pages</label>
  </section>
 
+ <section class="panel hidden" id="p-entrance">
+  <h2>Entrance</h2>
+  <p class="note">The first screen people see. They tap it and your page opens.</p>
+  <label class="tog"><input type="checkbox" id="e-on" checked>Use an entrance screen</label>
+  <label>Click-to-enter text<input id="e-txt" maxlength="30" placeholder="click to enter"></label>
+  <label class="tog"><input type="checkbox" id="e-type">Type the text out</label>
+  <div><div class="lbl">Opener</div><div class="chips" id="e-kind"></div></div>
+  <div><div class="lbl">Screen look</div><div class="chips" id="e-look"></div></div>
+  <label>Screen color<input type="color" id="e-bg"></label>
+  <label>Auto-enter after <span id="e-auto-v">0</span>s (0 = wait for a tap)<input type="range" id="e-auto" min="0" max="6"></label>
+  <button class="pill solid" id="e-play" type="button">▶ Preview entrance</button>
+ </section>
+
+ <section class="panel hidden" id="p-settings">
+  <h2>Settings</h2>
+  <input id="s-q" type="text" placeholder="search your settings..." aria-label="Search settings">
+  <div class="stabs" id="stabs" role="tablist"></div>
+  <div class="sg" data-t="account"><h3>General information</h3><div class="scard">
+   <label>Username<input id="s-user" type="text" placeholder="yourname" autocomplete="off"></label>
+   <label>Display name<input id="s-disp" type="text" placeholder="Display name"></label>
+   <label>Alias<button class="pill sbtn" type="button" data-toast="Alias manager is coming soon">Open alias manager</button></label>
+   <label>Email<span class="eye"><input id="s-mail" type="password" placeholder="you@example.com" autocomplete="off"><button type="button" id="s-eye" aria-label="Show email">&#128065;</button></span></label>
+  </div></div>
+  <div class="sg" data-t="account"><h3>Language</h3><div class="scard"><p>Choose the language you want to use on your site.</p>
+   <select id="s-lang" aria-label="Language"><option>English (US)</option><option>Español</option><option>Français</option><option>Deutsch</option><option>Português</option><option>日本語</option></select></div></div>
+  <div class="sg" data-t="account"><h3>Discord</h3><div class="scard"><p>Claim your badges and perks as roles on the official Discord server.</p>
+   <button class="pill sbtn" type="button" data-toast="Discord claiming is coming soon">Claim now</button></div></div>
+  <div class="sg" data-t="account"><h3>Security</h3>
+   <div class="scard"><label class="srow"><span><b>Multi-factor authentication</b><small>Adds a layer of security to your account.</small></span><input type="checkbox" class="sw" role="switch" ></label></div>
+   <div class="scard"><b>Active sessions</b><p>Review every device signed in to your account and sign out any you do not recognize.</p>
+    <button class="pill sbtn" type="button" data-toast="Session management is coming soon">Session management</button></div></div>
+  <div class="sg" data-t="account"><h3>Connections</h3>
+   <div class="scard"><label class="srow"><span><b>Login with Google</b><small>Lets you sign in to your account with Google.</small></span><input type="checkbox" class="sw" role="switch" checked></label></div>
+   <div class="scard"><label class="srow"><span><b>Login with Discord</b><small>Lets you sign in to your account with Discord.</small></span><input type="checkbox" class="sw" role="switch" ></label></div>
+   <div class="scard"><p>Connect your accounts for faster sign-in and easier access.</p>
+    <div class="conn"><span>Google</span><button class="pill sbtn danger" type="button" data-confirm="Disconnect Google from your account?">Disconnect Google</button></div>
+    <div class="conn"><span>Discord</span><button class="pill sbtn" type="button" data-toast="Discord connection is coming soon">Connect Discord</button></div></div></div>
+  <div class="sg" data-t="account"><h3>Gift links</h3><div class="scard"><p>View and manage all your purchased gifts.</p>
+   <button class="pill sbtn solid" type="button" data-toast="Gifts are coming soon">Buy a gift</button>
+   <div class="empty"><span aria-hidden="true">&#127873;</span><div><b>No gift links yet</b><small>You don't have any gift links yet.</small></div></div></div></div>
+  <div class="sg" data-t="social"><h3>Email marketing</h3><div class="scard"><label class="srow"><span><b>Email updates</b><small>Occasional emails about launches, features and updates.</small></span><input type="checkbox" class="sw" role="switch" checked></label></div></div>
+  <div class="sg" data-t="account"><h3>Account actions</h3><div class="scard"><p>Recovery codes are one-time use. Used codes can't be reused.</p>
+   <button class="pill sbtn" type="button" data-toast="Recovery codes need your backend">Regenerate recovery codes</button>
+   <button class="pill sbtn" type="button" data-toast="Changing email is coming soon">Change email</button>
+   <p>Add a password so this account can also use normal email login.</p>
+   <button class="pill sbtn" type="button" data-toast="Password login is coming soon">Add password login</button>
+   <button class="pill sbtn danger" type="button" data-confirm="Log out of your account?">Log out</button>
+   <button class="pill sbtn danger" type="button" data-confirm="Delete your account? This can't be undone.">Delete account</button></div></div>
+  <div class="sg" data-t="skins"><h3>Skins</h3><div class="scard"><input id="sk-q" type="text" placeholder="search skins..." aria-label="Search skins"><div class="chips" id="sk-f"></div></div><div class="skins" id="sk-grid"></div>
+   <div class="scard"><b>My skin</b><label>Background<input type="color" id="my-bg" value="#fde6ef"></label><label>Text<input type="color" id="my-t" value="#5d5663"></label><label>Accent<input type="color" id="my-a" value="#fbd3e4"></label><button class="pill sbtn solid" id="my-go" type="button">Wear my skin</button></div></div>
+  <div class="sg" data-t="skins"><h3>Your desk</h3><div class="scard"><p>What the whole dashboard is made of.</p><div class="chips" id="desk"></div></div></div>
+  <div class="sg" data-t="fonts"><h3>Fonts</h3><div class="scard" id="fonts-card"></div><p class="note">Community and custom fonts need your backend, so they're not here yet.</p></div>
+  <div class="sg" data-t="desktop"><h3>Sounds &amp; particles</h3><div class="scard"><label class="srow"><span><b>Interface sounds</b><small>Soft clicks as you tap things.</small></span><input type="checkbox" class="sw" role="switch" id="d-snd" ></label><label class="srow"><span><b>Dashboard particles</b><small>Small sparkles that drift across the screen.</small></span><input type="checkbox" class="sw" role="switch" id="d-part" ></label></div></div>
+  <div class="sg" data-t="desktop"><h3>Saving</h3><div class="scard"><label class="srow"><span><b>Autosave</b><small>Saves 2.5 seconds after your last change.</small></span><input type="checkbox" class="sw" role="switch" id="d-auto" ></label></div></div>
+  <div class="sg" data-t="desktop"><h3>Status</h3><div class="scard"><input id="st-in" type="text" maxlength="40" placeholder="write your own status..."><div class="chips" id="st-q"></div></div></div>
+  <div class="sg" data-t="badges"><h3>Your badges</h3><div class="scard"><p>Tap a badge to show or hide it on your page. These are examples until badges are connected.</p><div class="chips" id="bd-list"></div></div>
+   <div class="scard"><b>Your own badge</b><p>A little image only your page has (1MB max).</p><label class="sbtn pill">upload image<input type="file" accept="image/*" id="bd-up" hidden></label><img id="bd-prev" alt="Your badge preview" hidden width="48" height="48"></div></div>
+  <div class="sg" data-t="social"><h3>Notifications</h3><div class="scard"><label class="srow"><span><b>Guestbook comments</b><small>Tell me when someone signs my guestbook.</small></span><input type="checkbox" class="sw" role="switch" id="n-gb" checked></label><label class="srow"><span><b>New chats</b><small>Tell me when someone messages me.</small></span><input type="checkbox" class="sw" role="switch" id="n-ch" checked></label><label class="srow"><span><b>Friend requests</b><small>Tell me when someone adds me.</small></span><input type="checkbox" class="sw" role="switch" id="n-fr" ></label></div></div>
+  <div class="sg" data-t="account"><h3>Your handle</h3><div class="scard"><label>Change handle<span class="eye"><input id="h-in" type="text" placeholder="@yourhandle" autocomplete="off"><button type="button" class="pill" data-toast="Handle changes need your backend">change</button></span></label><small>Your links, chats and guestbook move with you.</small></div>
+   <div class="scard"><b>Your page link</b><div class="eye"><span class="plink2" id="pagelink"></span><button type="button" id="copy-link" aria-label="Copy page link">copy</button></div></div></div>
+  <div class="sg" data-t="account"><h3>Change password</h3><div class="scard"><input type="password" placeholder="current password" autocomplete="current-password"><input type="password" placeholder="new password" autocomplete="new-password"><button class="pill sbtn" type="button" data-toast="Passwords need your backend">update</button></div></div>
+  <dialog id="s-dlg"><p id="s-dlg-t"></p><div class="srow"><button class="pill" type="button" id="s-no">Cancel</button><button class="pill danger" type="button" id="s-yes">Confirm</button></div></dialog>
+ </section>
+
  <section class="panel hidden" id="p-code">
   <h2>Code</h2>
   <div id="code-lock" style="display:grid;gap:12px">
@@ -298,6 +426,8 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
  </section>
 
  <nav class="bnav" role="tablist" aria-label="Dashboard sections">
+  <button role="tab" data-p="entrance" aria-selected="false">Enter</button>
+  <button role="tab" data-p="settings" aria-selected="false">Settings</button>
   <button role="tab" data-p="profile" aria-selected="true">Profile</button>
   <button role="tab" data-p="links" aria-selected="false">Links</button>
   <button role="tab" data-p="looks" aria-selected="false">Looks</button>
@@ -374,15 +504,16 @@ $("login").onsubmit=e=>{e.preventDefault();const h=$("l-handle").value.toLowerCa
 
 /* ---------- dashboard ---------- */
 const THEMES={
- blush:{n:"Blush",bg:"linear-gradient(160deg,#fde0ee,#fffafd)",t:"#74506a",a:"#f8cfe3",c:"255,255,255"},
- petal:{n:"Petal",bg:"linear-gradient(160deg,#fdeaf4,#fde0ee)",t:"#74506a",a:"#f3c0da",c:"255,255,255"},
- cloud:{n:"Cloud",bg:"linear-gradient(160deg,#fffafd,#fff5fa)",t:"#74506a",a:"#fde0ee",c:"255,255,255"},
+ blush:{n:"Blush",bg:"linear-gradient(160deg,#fde0ee,#fffafd)",t:"#5d5663",a:"#f8cfe3",c:"255,255,255"},
+ petal:{n:"Petal",bg:"linear-gradient(160deg,#fdeaf4,#fde0ee)",t:"#5d5663",a:"#f3c0da",c:"255,255,255"},
+ cloud:{n:"Cloud",bg:"linear-gradient(160deg,#fffafd,#fff5fa)",t:"#5d5663",a:"#fde0ee",c:"255,255,255"},
  lilac:{n:"Lilac",bg:"linear-gradient(160deg,#ece4fb,#fffafd)",t:"#5f4f86",a:"#d8c8f5",c:"255,255,255"},
  mint:{n:"Mint",bg:"linear-gradient(160deg,#dff6ea,#fbfffd)",t:"#4a6f5f",a:"#bfe8d3",c:"255,255,255"},
  peach:{n:"Peach",bg:"linear-gradient(160deg,#ffe5d6,#fffaf6)",t:"#8a5a48",a:"#ffcdb5",c:"255,255,255"},
  butter:{n:"Butter",bg:"linear-gradient(160deg,#fff4c9,#fffef7)",t:"#7a6532",a:"#ffe58f",c:"255,255,255"},
  sky:{n:"Sky",bg:"linear-gradient(160deg,#dcecff,#fbfdff)",t:"#4a6486",a:"#bcd9ff",c:"255,255,255"},
- midnight:{n:"Midnight",bg:"linear-gradient(160deg,#2b2133,#46325a)",t:"#fbe9f4",a:"#f3a6cc",c:"60,44,74"}};
+ midnight:{n:"Midnight",bg:"linear-gradient(160deg,#2b2133,#46325a)",t:"#fbe9f4",a:"#f3a6cc",c:"60,44,74"},
+ puppy:{n:"Puppy",bg:"linear-gradient(160deg,#ffffff,#fde6ef)",t:"#5d5663",a:"#fbd3e4",c:"255,255,255"}};
 const PLAT=[["link","Website"],["instagram","Instagram"],["tiktok","TikTok"],["discord","Discord"],["youtube","YouTube"],["snapchat","Snapchat"],["x","X"],["pinterest","Pinterest"],["spotify","Spotify"],["twitch","Twitch"],["github","GitHub"],["reddit","Reddit"],["soundcloud","SoundCloud"],["tumblr","Tumblr"]];
 const ICON_URL=s=>"https://cdn.jsdelivr.net/npm/simple-icons@9.21.0/icons/"+s+".svg";
 const FX=[["none","None"],["glow","Glow"],["rainbow","Pastel rainbow"],["shimmer","Shimmer"],["float","Floaty"],["gradient","Gradient"],["aurora","Aurora"],["neon","Neon"],["chrome","Chrome"],["flame","Flame"]];
@@ -425,7 +556,7 @@ function icoHTML(s){const loc=LOCAL[s];
  return `<i class="ico${loc?" ok":""}" data-slug="${s}" style="--ic:url(${loc?svgURI(loc):ICON_URL(s)})"><b>${s[0].toUpperCase()}</b></i>`;}
 function probe(root){root.querySelectorAll(".ico:not(.ok)").forEach(el=>{const im=new Image();im.onload=()=>el.classList.add("ok");im.src=ICON_URL(el.dataset.slug);});}
 const SHAPES=["heart","circle","blob","flower"], HOVERS=["none","lift","nudge","press","wiggle","glow"];
-const S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",shape:"heart",theme:"blush",accent:"#f8cfe3",op:70,bl:8,hover:"lift",fx:"none",pat:"none",part:"none",bd:"none",font:"quick",rad:24,pick:-1,layout:"tiles",feat:false,
+const S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",shape:"heart",theme:"blush",accent:"#f8cfe3",op:70,bl:8,hover:"lift",fx:"none",pat:"none",part:"none",bd:"none",font:"quick",rad:24,ent:{on:true,txt:"click to enter",kind:"split",look:"classic",bg:"#f8cfe3",auto:0,type:false},pick:-1,layout:"tiles",feat:false,
  sec:{bio:true,loc:true,links:true,stats:true},
  links:[{t:"my playlist",u:"#",on:true,p:"spotify"},{t:"my socials",u:"#",on:true,p:"instagram"}],
  code:{access:"none",on:true,html:"",css:"",js:"",h:160}};
@@ -509,6 +640,61 @@ $("f-bl").addEventListener("input",e=>{S.bl=+e.target.value;renderPreview();});
 $("f-feat").addEventListener("change",e=>{S.feat=e.target.checked;});
 ["pats","parts","bds","fonts"].forEach(id=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S[b.dataset.k]=b.dataset.v;renderChoices();renderPreview();});
 $("f-rad").addEventListener("input",e=>{S.rad=+e.target.value;renderPreview();});
+const OPENERS=[["split","Split"],["curtains","Curtains"],["clock","Clock"],["diagonal","Diagonal"],["flash","Flash"],["zoom","Zoom"],["glitch","Glitch"]],ELOOKS=[["classic","Classic"],["frost","Frost"],["dark","Dark"]];
+function entRows(){const r=(id,l,k)=>$(id).innerHTML=l.map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${S.ent[k]===v}">${n}</button>`).join("");r("e-kind",OPENERS,"kind");r("e-look",ELOOKS,"look");}
+function playEntrance(){
+ const E=S.ent,pv=$("pv");pv.querySelectorAll(".ent").forEach(x=>x.remove());
+ if(!E.on)return toast("Entrance is switched off.");
+ const o=document.createElement("div");o.className=`ent k-${E.kind} l-${E.look}`;o.style.setProperty("--eb",E.bg);
+ o.innerHTML=`<i class="ea"></i><i class="eb"></i><div class="ent-in" role="button" tabindex="0"><img class="ent-pet" src="mascot.png" alt=""><div class="ent-name">${esc(S.name||S.handle)}</div><div class="ent-txt"></div></div>`;
+ pv.appendChild(o);pv.scrollIntoView({behavior:"smooth",block:"center"});o.querySelector(".ent-in").focus({preventScroll:true});
+ const t=o.querySelector(".ent-txt"),txt=E.txt||"click to enter";
+ if(E.type){let n=0;const iv=setInterval(()=>{t.textContent=txt.slice(0,++n);if(n>=txt.length)clearInterval(iv);},70);}else t.textContent=txt;
+ let done=false;const open=()=>{if(done)return;done=true;
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return o.remove();
+  o.classList.add("go");setTimeout(()=>o.remove(),1100);};
+ o.onclick=open;o.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")open();};
+ if(E.auto>0)setTimeout(open,E.auto*1000);
+}
+[["e-kind","kind"],["e-look","look"]].forEach(([id,k])=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S.ent[k]=b.dataset.v;entRows();});
+$("e-on").onchange=e=>S.ent.on=e.target.checked;$("e-type").onchange=e=>S.ent.type=e.target.checked;
+$("e-txt").oninput=e=>S.ent.txt=e.target.value;$("e-bg").oninput=e=>S.ent.bg=e.target.value;
+$("e-auto").oninput=e=>{S.ent.auto=+e.target.value;$("e-auto-v").textContent=S.ent.auto;};
+$("e-play").onclick=playEntrance;
+$("s-q").oninput=sFilter;
+const STABS=[["skins","Skins"],["fonts","Fonts"],["desktop","Desktop"],["badges","Badges"],["social","Social"],["account","Account"]];let sTab="skins",skF="all",FAV=new Set(),AC;
+function sFilter(){const q=$("s-q").value.toLowerCase();document.querySelectorAll("#p-settings .sg").forEach(g=>g.hidden=q?!g.textContent.toLowerCase().includes(q):g.dataset.t!==sTab);}
+function setTab(t){sTab=t;$("s-q").value="";$("stabs").innerHTML=STABS.map(([k,n])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===t}">${n}</button>`).join("");$("pagelink").textContent=`${location.host||"yoursite"}/${S.handle||"handle"}`;sFilter();}
+$("stabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t);};
+const skTag=k=>k==="midnight"?"dark":"light";
+function skins(){const q=$("sk-q").value.toLowerCase();
+ $("sk-f").innerHTML=["all","light","dark","mine"].map(f=>`<button type="button" data-f="${f}" aria-pressed="${skF===f}">${f==="mine"?"&#9733; mine":f}</button>`).join("");
+ $("sk-grid").innerHTML=Object.entries(THEMES).filter(([k,t])=>t.n.toLowerCase().includes(q)&&(skF==="all"||(skF==="mine"?FAV.has(k):skTag(k)===skF))).map(([k,t])=>`<div class="sk"><button type="button" class="skbtn" data-k="${k}" aria-pressed="${S.theme===k}"><span class="skp" style="background:${t.bg}"><i style="background:${t.a}"></i></span><b>${t.n}</b><small>${skTag(k)}</small></button><button type="button" class="fav" data-fav="${k}" aria-label="Favorite ${t.n}">${FAV.has(k)?"&#9829;":"&#9825;"}</button></div>`).join("")||"<p>No skins match.</p>";}
+function wear(k){S.theme=k;renderPreview();renderChoices();skins();}
+$("sk-q").oninput=skins;$("sk-f").onclick=e=>{const b=e.target.closest("button");if(b){skF=b.dataset.f;skins();}};
+$("sk-grid").onclick=e=>{const v=e.target.closest("[data-fav]"),b=e.target.closest("[data-k]");if(v){const k=v.dataset.fav;FAV.has(k)?FAV.delete(k):FAV.add(k);skins();}else if(b)wear(b.dataset.k);};
+$("my-go").onclick=()=>{THEMES.mine={n:"My skin",bg:`linear-gradient(160deg,${$("my-bg").value},#fff)`,t:$("my-t").value,a:$("my-a").value,c:"255,255,255"};wear("mine");};
+$("desk").innerHTML=["classic","hardware","plush","console","riso"].map(d=>`<button type="button" data-d="${d}" aria-pressed="${d==="classic"}">${d}</button>`).join("");
+$("desk").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.body.dataset.desk=b.dataset.d;$("desk").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));};
+const FOPT=["Quicksand","Fredoka","Patrick Hand","Pacifico","Space Mono"];
+$("fonts-card").innerHTML=[["--f-disp","Display / headings"],["--body","Body / text"],["--f-lab","Labels"]].map(([v,n])=>`<label>${n}<select data-v="${v}"><option value="">Theme default</option>${FOPT.map(o=>`<option>${o}</option>`).join("")}</select><span class="fprev">Aa Bb Gg 123 the quick brown fox</span></label>`).join("");
+$("fonts-card").onchange=e=>{const el=e.target,v=el.dataset.v,pr=el.nextElementSibling;if(el.value){document.documentElement.style.setProperty(v,`"${el.value}",sans-serif`);pr.style.fontFamily=`"${el.value}"`;}else{document.documentElement.style.removeProperty(v);pr.style.fontFamily="";}};
+let snd=0,auto=0,at;
+$("d-snd").onchange=e=>snd=e.target.checked;$("d-auto").onchange=e=>auto=e.target.checked;
+document.addEventListener("click",e=>{if(!snd||!e.target.closest("button"))return;try{AC=AC||new(window.AudioContext||webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=.04;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.08);}catch(_){}});
+document.addEventListener("input",()=>{if(!auto)return;clearTimeout(at);at=setTimeout(()=>toast("Autosaved. (Prototype: nothing is stored yet.)"),2500);});
+$("d-part").onchange=e=>{document.querySelectorAll(".parts.fx").forEach(x=>x.remove());if(!e.target.checked||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const d=document.createElement("div");d.className="parts fx";d.setAttribute("aria-hidden","true");d.innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${(i*41+7)%96}%;animation-delay:${-(i*.9)%11}s;animation-duration:${9+i%5}s;font-size:${14+i%3*5}px">&#10024;</i>`).join("");document.body.appendChild(d);};
+$("st-q").innerHTML=["online","away","do not disturb","busy","sleeping","listening to music"].map(t=>`<button type="button">${t}</button>`).join("");
+$("st-q").onclick=e=>{const b=e.target.closest("button");if(b){$("st-in").value=b.textContent;S.status=b.textContent;}};$("st-in").oninput=e=>S.status=e.target.value;
+$("bd-list").innerHTML=["early bird","puppy pal","night owl"].map(b=>`<button type="button" aria-pressed="true">${b}</button>`).join("");
+$("bd-list").onclick=e=>{const b=e.target.closest("button");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");};
+$("bd-up").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1048576){toast("That image is over 1MB.");e.target.value="";return;}const p=$("bd-prev");p.src=URL.createObjectURL(f);p.hidden=false;};
+$("copy-link").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("pagelink").textContent).then(()=>toast("Copied!"),()=>toast("Couldn't copy. Select and copy it by hand."));};
+skins();setTab("skins");
+$("p-settings").addEventListener("click",e=>{const b=e.target.closest("[data-toast]");if(b)toast(b.dataset.toast);const d=e.target.closest("[data-confirm]");if(d){$("s-dlg-t").textContent=d.dataset.confirm;$("s-dlg").showModal();}});
+$("s-no").onclick=()=>$("s-dlg").close();
+$("s-yes").onclick=()=>{$("s-dlg").close();toast("Demo only for now. This works once your backend is connected.");};
+$("s-eye").onclick=()=>{const m=$("s-mail"),h=m.type==="password";m.type=h?"text":"password";$("s-eye").setAttribute("aria-label",h?"Hide email":"Show email");};
 document.querySelectorAll("[data-sec]").forEach(c=>c.addEventListener("change",e=>{S.sec[c.dataset.sec]=c.checked;renderPreview();}));
 
 function syncCode(){
@@ -529,7 +715,7 @@ $("c-on").addEventListener("change",e=>{S.code.on=e.target.checked;renderPreview
 $("c-h").addEventListener("input",e=>{S.code.h=+e.target.value;renderPreview();});
 document.querySelector(".bnav").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  document.querySelectorAll(".bnav button").forEach(x=>x.setAttribute("aria-selected",x===b));
- ["profile","links","looks","sections","code"].forEach(p=>$("p-"+p).classList.toggle("hidden",p!==b.dataset.p));};
+ ["profile","links","looks","sections","entrance","settings","code"].forEach(p=>$("p-"+p).classList.toggle("hidden",p!==b.dataset.p));};
 
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
 $("save").onclick=()=>toast("Saved. (Prototype: nothing is stored yet.)");
@@ -538,7 +724,7 @@ function openDash(){
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");
  $("d-url").textContent="needy.cc/"+S.handle;
  $("f-name").value=S.name;$("f-bio").value=S.bio;$("f-loc").value=S.loc;
- $("f-acc").value=S.accent;$("f-op").value=S.op;$("f-bl").value=S.bl;$("f-rad").value=S.rad;$("f-feat").checked=S.feat;
+ $("f-acc").value=S.accent;$("f-op").value=S.op;$("f-bl").value=S.bl;$("f-rad").value=S.rad;entRows();$("e-on").checked=S.ent.on;$("e-txt").value=S.ent.txt;$("e-type").checked=S.ent.type;$("e-bg").value=S.ent.bg;$("e-auto").value=S.ent.auto;$("e-auto-v").textContent=S.ent.auto;$("f-feat").checked=S.feat;
  document.querySelectorAll("[data-sec]").forEach(c=>c.checked=S.sec[c.dataset.sec]);
  renderChoices();renderLinks();probe($("lrows"));syncCode();renderPreview();window.scrollTo(0,0);
 }
