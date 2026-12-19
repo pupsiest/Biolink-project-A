@@ -1287,6 +1287,7 @@ $("hrows").addEventListener("click",async e=>{const b=e.target.closest("button")
   if(!ME)return say($("h-msg"),"Log in first.","bad");
   b.disabled=true;say($("h-msg"),"Claiming…");
   const x=await sb.rpc("claim_extra_handle",{p_handle:r.h,p_slot:i});b.disabled=false;
+  if(x.error&&/already claimed that slot/i.test(x.error.message)){await loadAccount(ME);ACCT=ACCT_OF[ME.handle];renderHandles();return say($("h-msg"),"You already have a handle in that slot. Your list was refreshed.","bad");}
   if(x.error)return say($("h-msg"),/duplicate|unique|taken/i.test(x.error.message)?"That handle is taken. Try another.":x.error.message,"bad");
   ACCT.handles[i]=r.h;ACCT_OF[r.h]=ACCT;PAGES[r.h]=newPage(r.h);
   renderHandles();editPage(r.h);say($("h-msg"),"@"+r.h+" is yours. You're now editing it. Changes here only show on @"+r.h+".","ok");toast("Claimed @"+r.h+" — now editing it");}});
@@ -1402,7 +1403,7 @@ function rowPage(d,o){const p=Object.assign(structuredClone(DEFAULT),d.page||{})
 async function loadAccount(owner){
  PAGES[owner.handle]=rowPage(owner);
  const A={handles:[owner.handle,null,null],owner:owner.id};ACCT_OF[owner.handle]=A;
- const {data:rows}=await sb.from("handles").select("*").eq("user_id",owner.id).order("slot");
+ const {data:rows,error:hErr}=await sb.from("handles").select("*").eq("user_id",owner.id).order("slot");if(hErr){console.error(hErr);toast("Couldn't load your other handles: "+hErr.message);}
  (rows||[]).forEach(r=>{if(r.slot>=1&&r.slot<=2){A.handles[r.slot]=r.handle;PAGES[r.handle]=rowPage(r,owner);ACCT_OF[r.handle]=A;}});
  return A;}
 $("font-f").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!ME)return toast("Log in first");if(f.size>3e6)return toast("3MB max");
