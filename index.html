@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&family=Fredoka:wght@400;600&family=Patrick+Hand&family=Pacifico&family=Space+Mono&family=Oswald:wght@400;600&family=Bebas+Neue&family=Orbitron:wght@500;700&family=Press+Start+2P&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#5d5663;--mist:#8b8590;--rose:#fbd3ee;--rosed:#c4619a;--p1:#fde6f5;--p2:#fef1f9;--p3:#fffafc;--bg:#fffdfe;--line:#ecdde6;
+:root{--ink:#8a6a80;--mist:#b59aac;--rose:#fbd3ee;--rosed:#e08cbd;--pastel:#e9a0cc;--p1:#fde6f5;--p2:#fef1f9;--p3:#fffafc;--bg:#fffdfe;--line:#f3d9ec;
  --body:"Quicksand","Trebuchet MS",sans-serif;
  --m-heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 80C44 76 6 54 6 29 6 14 17 6 29 6c9 0 17 5 21 13C54 11 62 6 71 6c12 0 23 8 23 23 0 25-38 47-44 51z'/%3E%3C/svg%3E");
  --m-circle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/svg%3E");
@@ -23,7 +23,7 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 .hidden{display:none!important}
 .pill{border-radius:999px;padding:12px 26px;font-weight:700;font-size:1rem;cursor:pointer;border:2px solid var(--line);text-decoration:none;display:inline-block;transition:transform .15s}
 .pill:active{transform:scale(.97)}
-.pill.solid{background:var(--rose);border-color:var(--rose);color:#5d5663}
+.pill.solid{background:var(--rose);border-color:var(--rose);color:#7d4f6c}
 .pill.solid:hover{background:#f3c0e7;border-color:#f3c0e7}
 .pill.ghost{background:#fff;color:var(--ink)}
 .pill.ghost:hover{background:var(--p2)}
@@ -46,7 +46,7 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 .art-side span,.art-bottom span{color:var(--mist);font-size:.95rem}
 .art-side span{writing-mode:vertical-rl;transform:rotate(180deg)}
 .featured{position:relative;border:3px solid var(--line);border-radius:28px;padding:48px 24px 24px;background:#fff}
-.tab{position:absolute;top:-18px;left:18px;transform:rotate(-3deg);background:var(--rose);color:#5d5663;font-size:1rem;font-weight:700;padding:8px 22px;border-radius:999px}
+.tab{position:absolute;top:-18px;left:18px;transform:rotate(-3deg);background:var(--rose);color:#7d4f6c;font-size:1rem;font-weight:700;padding:8px 22px;border-radius:999px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .card{background:var(--p3);border:2px solid var(--p1);border-radius:22px;padding:22px 16px;display:grid;justify-items:center;gap:6px;text-align:center}
 .heart{width:150px;height:135px}
@@ -75,7 +75,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--rosed);outline:none}
 .handle-row span{color:var(--mist);white-space:nowrap}
 .handle-row input{border:0!important;background:transparent!important;flex:1;min-width:0;padding-left:2px}
 .msg{font-size:.88rem;min-height:1.3em;font-weight:500;color:var(--mist)}
-.msg.ok{color:#5d5663}.msg.bad{color:#a24b8e}
+.msg.ok{color:#8a6a80}.msg.bad{color:#a24b8e}
 .done{text-align:center;display:grid;gap:12px;justify-items:center}
 
 /* dashboard */
@@ -93,7 +93,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--rosed);outline:none}
 .pvhandle,.pvloc{opacity:.75;font-size:.9rem}
 .pvbio{margin:8px 0 12px}
 .plinks{display:grid;gap:10px;margin:12px 0}
-.plink{display:block;padding:11px;border-radius:999px;background:var(--pa);color:#5d5663;font-weight:700;text-decoration:none;transition:transform .15s}
+.plink{display:block;padding:11px;border-radius:999px;background:var(--pa);color:#7d4f6c;font-weight:700;text-decoration:none;transition:transform .15s}
 .hv-lift .plink:hover{transform:translateY(-3px)}.hv-nudge .plink:hover{transform:translateX(6px)}.hv-press .plink:hover{transform:scale(.96)}
 .pvstats{display:flex;gap:16px;justify-content:center;font-size:.9rem;opacity:.85}
 .pvstats svg{width:15px;height:15px;fill:currentColor;vertical-align:-2px}
@@ -113,7 +113,7 @@ input[type=range]{accent-color:var(--rosed);width:100%}
 input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radius:999px;background:var(--p3);padding:4px}
 .bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(94vw,520px);background:#fff;border:3px solid var(--line);border-radius:999px;display:flex;gap:4px;padding:6px;box-shadow:0 8px 24px rgba(143,106,128,.12)}
 .bnav button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 4px;font-weight:700;color:var(--mist);cursor:pointer}
-.bnav button[aria-selected=true]{background:var(--rose);color:#5d5663}
+.bnav button[aria-selected=true]{background:var(--rose);color:#7d4f6c}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;z-index:50}
 .ico{width:22px;height:22px;display:inline-grid;place-items:center;position:relative;flex:none;font-size:.8rem}
 .ico::after{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;opacity:0}
@@ -379,7 +379,7 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
 .pvnote{font-size:.68rem;opacity:.6;line-height:1.3;margin-top:2px}
 .pvalts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
 .lay-left .pvalts{justify-content:flex-start}
-.halt{font-size:.8rem;font-weight:700;padding:2px 11px;border-radius:999px;background:var(--pa);color:#5d5663;text-decoration:none}
+.halt{font-size:.8rem;font-weight:700;padding:2px 11px;border-radius:999px;background:var(--pa);color:#7d4f6c;text-decoration:none}
 /* handle manager */
 .hrows{display:grid;gap:10px}
 .hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border:2px solid var(--p1);border-radius:20px;background:var(--p3)}
@@ -432,6 +432,7 @@ body.visiting .edbar{display:none!important}
 #gmenu{position:fixed;z-index:60;background:#fff;border:3px solid var(--line);border-radius:22px;padding:8px;display:grid;gap:4px;box-shadow:0 8px 24px rgba(116,80,106,.18)}#gmenu button{border:0;background:transparent;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;text-align:left}#gmenu button:hover{background:var(--p1)}.fempty{grid-column:1/-1;text-align:center;color:var(--mist)}
 body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:10px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:999px;padding:6px 8px}#pubbar button,#pubbar a{border:2px solid var(--line);background:var(--p1);border-radius:999px;padding:6px 14px;font-weight:700;color:var(--ink);text-decoration:none;cursor:pointer}
 .gbx{border:0;background:none;color:inherit;opacity:.55;font-size:.75rem;cursor:pointer;text-decoration:underline;margin-left:8px;padding:0}.gbx:first-of-type{margin-left:auto}.gbx:hover{opacity:1}
+.intro h1,#dash h1{color:var(--pastel)}.socials a{color:var(--pastel)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -531,10 +532,10 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
    <div id="p-colors" style="display:grid;gap:12px">
     <label>Page background<input type="color" data-col="bg" value="#fde0f5"></label>
     <label>Card color<input type="color" data-col="card" value="#ffffff"></label>
-    <label>Text color<input type="color" data-col="text" value="#5d5663"></label>
-    <label>Name color<input type="color" data-col="name" value="#5d5663"></label>
+    <label>Text color<input type="color" data-col="text" value="#8a6a80"></label>
+    <label>Name color<input type="color" data-col="name" value="#8a6a80"></label>
     <label>Link tile color<input type="color" data-col="tile" value="#f8cfed"></label>
-    <label>Link icon color<input type="color" data-col="icon" value="#5d5663"></label>
+    <label>Link icon color<input type="color" data-col="icon" value="#8a6a80"></label>
     <label>Card border color<input type="color" data-col="bdc" value="#f8cfed"></label>
    </div>
    <button class="pill sbtn" type="button" id="col-reset">Reset all colors</button>
@@ -623,7 +624,7 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
    <button class="pill sbtn danger" type="button" data-confirm="Log out of your account?">Log out</button>
    <button class="pill sbtn danger" type="button" data-confirm="Delete your account? This can't be undone.">Delete account</button></div></div>
   <div class="sg" data-t="skins"><h3>Skins</h3><div class="scard"><input id="sk-q" type="text" placeholder="search skins..." aria-label="Search skins"><div class="chips" id="sk-f"></div></div><div class="skins" id="sk-grid"></div>
-   <div class="scard"><b>My skin</b><label>Background<input type="color" id="my-bg" value="#fde6f5"></label><label>Text<input type="color" id="my-t" value="#5d5663"></label><label>Accent<input type="color" id="my-a" value="#fbd3ee"></label><button class="pill sbtn solid" id="my-go" type="button">Wear my skin</button></div></div>
+   <div class="scard"><b>My skin</b><label>Background<input type="color" id="my-bg" value="#fde6f5"></label><label>Text<input type="color" id="my-t" value="#8a6a80"></label><label>Accent<input type="color" id="my-a" value="#fbd3ee"></label><button class="pill sbtn solid" id="my-go" type="button">Wear my skin</button></div></div>
   <div class="sg" data-t="skins"><h3>Your desk</h3><div class="scard"><p>What the whole dashboard is made of.</p><div class="chips" id="desk"></div></div></div>
   <div class="sg" data-t="fonts"><h3>Fonts</h3><div class="scard" id="fonts-card"></div><label class="sbtn pill">upload a font<input type="file" id="font-f" accept=".ttf,.otf,.woff,.woff2" hidden></label><p class="note">.ttf .otf .woff .woff2, 3MB max. Pick it in the dropdowns above, then Save.</p></div>
   <div class="sg" data-t="desktop"><h3>Sounds &amp; particles</h3><div class="scard"><label class="srow"><span><b>Interface sounds</b><small>Soft clicks as you tap things.</small></span><input type="checkbox" class="sw" role="switch" id="d-snd" ></label><label class="srow"><span><b>Dashboard particles</b><small>Small sparkles that drift across the screen.</small></span><input type="checkbox" class="sw" role="switch" id="d-part" ></label></div></div>
@@ -653,7 +654,7 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
   <details class="grp"><summary>Player colors</summary><div id="m-cols" style="display:grid;gap:12px">
    <label>Body<input type="color" data-mc="b" value="#ffffff"></label>
    <label>Buttons and accents<input type="color" data-mc="a" value="#f8cfed"></label>
-   <label>Text<input type="color" data-mc="t" value="#5d5663"></label>
+   <label>Text<input type="color" data-mc="t" value="#8a6a80"></label>
    <label>Details and screens<input type="color" data-mc="d" value="#f3c0e7"></label></div>
    <button class="pill sbtn" type="button" id="mc-reset">Reset player colors</button></details>
   <button class="pill solid" id="m-play" type="button">&#9654; Try it in the preview</button>
@@ -790,9 +791,9 @@ $("login").onsubmit=async e=>{e.preventDefault();const h=$("l-handle").value.toL
 
 /* ---------- dashboard ---------- */
 const THEMES={
- blush:{n:"Blush",bg:"linear-gradient(160deg,#fde0f5,#fffafd)",t:"#5d5663",a:"#f8cfed",c:"255,255,255"},
- petal:{n:"Petal",bg:"linear-gradient(160deg,#fdeaf9,#fde0f5)",t:"#5d5663",a:"#f3c0e7",c:"255,255,255"},
- cloud:{n:"Cloud",bg:"linear-gradient(160deg,#fffafd,#fff5fc)",t:"#5d5663",a:"#fde0f5",c:"255,255,255"},
+ blush:{n:"Blush",bg:"linear-gradient(160deg,#fde0f5,#fffafd)",t:"#8a6a80",a:"#f8cfed",c:"255,255,255"},
+ petal:{n:"Petal",bg:"linear-gradient(160deg,#fdeaf9,#fde0f5)",t:"#8a6a80",a:"#f3c0e7",c:"255,255,255"},
+ cloud:{n:"Cloud",bg:"linear-gradient(160deg,#fffafd,#fff5fc)",t:"#8a6a80",a:"#fde0f5",c:"255,255,255"},
  lilac:{n:"Lilac",bg:"linear-gradient(160deg,#ece4fb,#fffafd)",t:"#5f4f86",a:"#d8c8f5",c:"255,255,255"},
  mint:{n:"Mint",bg:"linear-gradient(160deg,#dff6ea,#fbfffd)",t:"#4a6f5f",a:"#bfe8d3",c:"255,255,255"},
  peach:{n:"Peach",bg:"linear-gradient(160deg,#ffe5d6,#fffaf6)",t:"#8a5a48",a:"#ffcdb5",c:"255,255,255"},
@@ -809,7 +810,7 @@ const THEMES={
  sand:{n:"Sand",bg:"linear-gradient(160deg,#efe6d8,#fbf8f2)",t:"#5b4b36",a:"#d7c3a0",c:"255,255,255"},
  denim:{n:"Denim",bg:"linear-gradient(160deg,#c9d8ea,#eef3f9)",t:"#2d4560",a:"#7ea1cc",c:"255,255,255"},
  olive:{n:"Olive",bg:"linear-gradient(160deg,#e1e6d3,#f6f8ef)",t:"#4a5236",a:"#aebb86",c:"255,255,255"},
- puppy:{n:"Puppy",bg:"linear-gradient(160deg,#ffffff,#fde6f5)",t:"#5d5663",a:"#fbd3ee",c:"255,255,255"}};
+ puppy:{n:"Puppy",bg:"linear-gradient(160deg,#ffffff,#fde6f5)",t:"#8a6a80",a:"#fbd3ee",c:"255,255,255"}};
 const PLAT=[["link","Website"],["instagram","Instagram"],["tiktok","TikTok"],["discord","Discord"],["youtube","YouTube"],["snapchat","Snapchat"],["x","X"],["pinterest","Pinterest"],["spotify","Spotify"],["twitch","Twitch"],["github","GitHub"],["reddit","Reddit"],["soundcloud","SoundCloud"],["tumblr","Tumblr"]];
 const ICON_URL=s=>"https://cdn.jsdelivr.net/npm/simple-icons@9.21.0/icons/"+s+".svg";
 const FX=[["none","None"],["glow","Glow"],["rainbow","Pastel rainbow"],["shimmer","Shimmer"],["float","Floaty"],["gradient","Gradient"],["aurora","Aurora"],["neon","Neon"],["chrome","Chrome"],["flame","Flame"],["sticker","Sticker"],["cotton","Cotton candy"],["pop","3D pop"],["hollow","Hollow"],["sparkle","Sparkle ✦"],["hearts","Hearts ♡"],["wave","Wave"],["bounce","Bounce"],["confetti","Confetti"],["glitch","Glitch"],["highlighter","Highlighter"],["squiggle","Squiggle"],["cursor","Cursor"]];
@@ -1426,7 +1427,7 @@ async function chatRender(){const d=$("chat");if(!d||!ME)return;
  const pr=ids.length?(await sb.from("profiles").select("id,handle,display_name").in("id",ids)).data||[]:[],hm=Object.fromEntries(pr.map(p=>[p.id,p]));
  const X='<button class="close" style="position:static" onclick="this.closest(\'dialog\').close()" aria-label="Close">&times;</button>',bar="padding:12px 16px;border-bottom:2px solid var(--line)";
  if(CH.peer){const p=hm[CH.peer]||{handle:"?"},th=M.filter(m=>peerOf(m)===CH.peer),old=d.querySelector("#chat-in"),draft=old?old.value:"",foc=old&&document.activeElement===old,keep=d.querySelector("#chat-th"),atEnd=!keep||keep.scrollHeight-keep.scrollTop-keep.clientHeight<60;
-  d.innerHTML=`<div style="display:grid;grid-template-rows:auto 1fr auto;height:100%"><div class="srow" style="${bar}"><button class="pill sm" data-c="back" aria-label="Back">‹</button><b>@${esc(p.handle)}</b>${X}</div><div id="chat-th" class="dchat" style="--da:#fbd3ee;--dt:#5d5663;padding:14px;overflow:auto;align-content:start">${th.map(m=>`<div class="dmsg" style="${m.sender===ME.id?"justify-self:end;background:#fbd3ee":""}">${esc(m.body)}</div>`).join("")||'<p class="note">say hi ♡</p>'}</div><div class="dsign" style="padding:12px"><input id="chat-in" maxlength="1000" placeholder="say something..." autocomplete="off" aria-label="Message"><button class="pill solid sm" data-c="send">send</button></div></div>`;
+  d.innerHTML=`<div style="display:grid;grid-template-rows:auto 1fr auto;height:100%"><div class="srow" style="${bar}"><button class="pill sm" data-c="back" aria-label="Back">‹</button><b>@${esc(p.handle)}</b>${X}</div><div id="chat-th" class="dchat" style="--da:#fbd3ee;--dt:#8a6a80;padding:14px;overflow:auto;align-content:start">${th.map(m=>`<div class="dmsg" style="${m.sender===ME.id?"justify-self:end;background:#fbd3ee":""}">${esc(m.body)}</div>`).join("")||'<p class="note">say hi ♡</p>'}</div><div class="dsign" style="padding:12px"><input id="chat-in" maxlength="1000" placeholder="say something..." autocomplete="off" aria-label="Message"><button class="pill solid sm" data-c="send">send</button></div></div>`;
   const ni=d.querySelector("#chat-in");ni.value=draft;if(foc)ni.focus();const t=d.querySelector("#chat-th");if(atEnd)t.scrollTop=t.scrollHeight;
   const un=th.filter(m=>m.recipient===ME.id&&!m.read_at);if(un.length)sb.from("messages").update({read_at:new Date().toISOString()}).in("id",un.map(m=>m.id));}
  else{const last={};M.forEach(m=>last[peerOf(m)]=m);const rows=Object.entries(last).reverse();
