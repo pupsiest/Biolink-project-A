@@ -142,6 +142,24 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
  .hero-main{grid-template-columns:1fr;padding:24px}
  .cards{grid-template-columns:1fr}
 }
+
+/* tile links + icon picker */
+.plinks{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:14px 0}
+.plink{width:58px;height:58px;padding:0;border-radius:18px;background:var(--pa);background:color-mix(in srgb,var(--pa) 55%,#fff);color:var(--pt);display:grid;place-items:center}
+.plink .ico{width:28px;height:28px}
+.plink .t{display:none}
+.lay-stacked .plinks,.lay-grid .plinks{display:grid;grid-template-columns:1fr}
+.lay-grid .plinks{grid-template-columns:1fr 1fr}
+.lay-stacked .plink,.lay-grid .plink{width:auto;height:auto;padding:11px;border-radius:999px;background:var(--pa);display:flex;gap:10px;align-items:center;justify-content:center}
+.lay-stacked .plink .t,.lay-grid .plink .t{display:inline}
+.lay-stacked .plink .ico,.lay-grid .plink .ico{width:22px;height:22px}
+.lay-left .plinks{justify-content:flex-start}
+.itile{width:46px;height:46px;border-radius:14px;border:2px solid var(--p1);background:var(--p2);color:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none}
+.itile .ico{width:24px;height:24px}
+.itile[aria-pressed=true],.itile[aria-expanded=true]{border-color:var(--rosed);background:var(--p1)}
+.picker{background:#fff;border:2px solid var(--p1);border-radius:18px;padding:12px;display:grid;gap:8px}
+.pgrid{display:flex;flex-wrap:wrap;gap:8px}
+.plabel{font-weight:700;color:var(--mist);font-size:.85rem}
 </style>
 </head>
 <body>
@@ -336,11 +354,33 @@ const THEMES={
 const PLAT=[["link","Website"],["instagram","Instagram"],["tiktok","TikTok"],["discord","Discord"],["youtube","YouTube"],["snapchat","Snapchat"],["x","X"],["pinterest","Pinterest"],["spotify","Spotify"],["twitch","Twitch"],["github","GitHub"],["reddit","Reddit"],["soundcloud","SoundCloud"],["tumblr","Tumblr"]];
 const ICON_URL=s=>"https://cdn.jsdelivr.net/npm/simple-icons@9.21.0/icons/"+s+".svg";
 const FX=[["none","None"],["glow","Glow"],["rainbow","Pastel rainbow"],["shimmer","Shimmer"],["float","Floaty"]];
-const LAYS={classic:["Classic","Centered, with links stacked in a column."],grid:["Grid","Links sit side by side in two columns."],left:["Left","Everything lines up on the left."],banner:["Banner","A soft color strip across the top of your card."],icons:["Icon row","Links become a row of round icon buttons, great for socials."]};
-function icoHTML(s){return `<i class="ico${s==="link"?" ok":""}" data-slug="${s}" style="--ic:${s==="link"?"var(--m-link)":"url("+ICON_URL(s)+")"}"><b>${s[0].toUpperCase()}</b></i>`;}
+const LAYS={tiles:["Tiles","Links are little rounded squares with icons, side by side."],stacked:["Stacked","Wide buttons with the icon and the link name."],grid:["Grid","Buttons with names, two across."],left:["Left","Left-aligned profile with tiles."],banner:["Banner","A soft color strip across the top of your card, with tiles."]};
+const ST='fill="none" stroke="black" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+const SV=(i,vb)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb||"0 0 24 24"}" fill="black">${i}</svg>`;
+const LOCAL={
+ link:SV(`<g ${ST}><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></g>`),
+ heart:SV(`<path d="M50 80C44 76 6 54 6 29 6 14 17 6 29 6c9 0 17 5 21 13C54 11 62 6 71 6c12 0 23 8 23 23 0 25-38 47-44 51z"/>`,"0 0 100 90"),
+ paw:SV(`<circle cx="5.8" cy="11" r="2.2"/><circle cx="9.6" cy="6.6" r="2.4"/><circle cx="14.4" cy="6.6" r="2.4"/><circle cx="18.2" cy="11" r="2.2"/><path d="M12 12.4c-3.1 0-6 3.3-6 5.8 0 2 1.6 2.8 3.1 2.8 1 0 1.8-.5 2.9-.5s1.9.5 2.9.5c1.5 0 3.1-.8 3.1-2.8 0-2.5-2.9-5.8-6-5.8z"/>`),
+ bow:SV(`<path d="M12 12C9.5 7.5 3.5 6.5 3 10.5 2.7 14.5 8.5 15.5 12 12zM12 12c2.5-4.5 8.5-5.5 9-1.5.3 4-5.5 5-9 1.5z"/><circle cx="12" cy="12" r="2.2"/><path d="M11 13.5 8.5 19.5l3-1.4zM13 13.5l2.5 6-3-1.4z"/>`),
+ ribbon:SV(`<g ${ST}><path d="M12 12C9.5 7.5 3.5 6.5 3 10.5 2.7 14.5 8.5 15.5 12 12zM12 12c2.5-4.5 8.5-5.5 9-1.5.3 4-5.5 5-9 1.5z"/><path d="M10.8 14l-2 5.5M13.2 14l2 5.5"/></g><circle cx="12" cy="12" r="1.6"/>`),
+ flower:SV(`<mask id="m"><rect width="24" height="24" fill="white"/><circle cx="12" cy="12" r="2.2" fill="black"/></mask><g mask="url(#m)"><circle cx="12" cy="6.6" r="3.9"/><circle cx="17.1" cy="10.3" r="3.9"/><circle cx="15.2" cy="16.3" r="3.9"/><circle cx="8.8" cy="16.3" r="3.9"/><circle cx="6.9" cy="10.3" r="3.9"/><circle cx="12" cy="12" r="3.5"/></g>`),
+ note:SV(`<path d="M9 18V6.5l10-2V16" ${ST}/><ellipse cx="6.8" cy="18" rx="3" ry="2.4"/><ellipse cx="16.8" cy="16" rx="3" ry="2.4"/>`),
+ bunny:SV(`<g ${ST}><ellipse cx="12" cy="15" rx="6.6" ry="5.6"/><path d="M8.6 10.6C7 6.5 7.4 2.6 9.5 2.6S11.6 7 11.2 10.2M15.4 10.6C17 6.5 16.6 2.6 14.5 2.6S12.4 7 12.8 10.2"/><path d="M11 17.4q1 .9 2 0"/></g><circle cx="9.6" cy="14.4" r="1"/><circle cx="14.4" cy="14.4" r="1"/>`),
+ kitty:SV(`<g ${ST}><path d="M5 10C5 7 5.5 4.5 5.5 4.5L9 7C10.3 6.6 13.7 6.6 15 7L18.5 4.5S19 7 19 10c1.2 1.3 1.5 2.8 1.5 4.2 0 3.8-3.7 6.3-8.5 6.3S3.5 18 3.5 14.2C3.5 12.8 3.8 11.3 5 10z"/><path d="M11 16.2q1 .9 2 0"/></g><circle cx="9" cy="13.6" r="1"/><circle cx="15" cy="13.6" r="1"/>`),
+ star:SV(`<path d="M12 3.2l2.5 5.6 6.1.6-4.6 4.1 1.4 6-5.4-3.2-5.4 3.2 1.4-6-4.6-4.1 6.1-.6z" stroke="black" stroke-width="2" stroke-linejoin="round"/>`),
+ moon:SV(`<path d="M20 14.6A8.5 8.5 0 1 1 9.4 4 7 7 0 0 0 20 14.6z" stroke="black" stroke-width="1.2" stroke-linejoin="round"/>`),
+ sparkle:SV(`<path d="M12 2.5C12.6 8 16 11.4 21.5 12 16 12.6 12.6 16 12 21.5 11.4 16 8 12.6 2.5 12 8 11.4 11.4 8 12 2.5z" stroke="black" stroke-width="1.2" stroke-linejoin="round"/>`),
+ cloud:SV(`<circle cx="8" cy="14" r="4"/><circle cx="13" cy="10.5" r="5"/><circle cx="17.5" cy="14.5" r="3.7"/><rect x="8" y="14" width="9.5" height="4.2"/>`),
+ butterfly:SV(`<ellipse cx="7.2" cy="9" rx="4.3" ry="4.8" transform="rotate(-20 7.2 9)"/><ellipse cx="16.8" cy="9" rx="4.3" ry="4.8" transform="rotate(20 16.8 9)"/><ellipse cx="8.2" cy="16" rx="3.2" ry="3.4"/><ellipse cx="15.8" cy="16" rx="3.2" ry="3.4"/><rect x="11.1" y="7" width="1.8" height="13" rx=".9"/><path d="M12 7.5C11.5 5.5 10.5 4.5 9.5 4M12 7.5c.5-2 1.5-3 2.5-3.5" ${ST}/>`),
+ cherry:SV(`<circle cx="7.5" cy="17" r="3.6"/><circle cx="16.5" cy="17" r="3.6"/><path d="M7.5 13.4C8.5 9 11.5 5.5 14.5 3.8M16.5 13.4C16.2 9.5 15.4 6.3 14.5 3.8" ${ST}/><path d="M14.5 3.8c2.2-.6 4.2 0 5.4 1.4-2.2.9-4.4.6-5.4-1.4z"/>`),
+ ghost:SV(`<mask id="m"><rect width="24" height="24" fill="white"/><circle cx="9.3" cy="11" r="1.3" fill="black"/><circle cx="14.7" cy="11" r="1.3" fill="black"/></mask><path mask="url(#m)" d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.3-1.9-2.4 1.9-2.3-1.9-2.4 1.9-2.3-1.9z"/>`)};
+const CUTE=[["heart","Heart"],["paw","Paw"],["bow","Bow"],["ribbon","Outline bow"],["flower","Flower"],["note","Music note"],["bunny","Bunny"],["kitty","Kitty"],["star","Star"],["moon","Moon"],["sparkle","Sparkle"],["cloud","Cloud"],["butterfly","Butterfly"],["cherry","Cherry"],["ghost","Ghost"]];
+const svgURI=v=>"data:image/svg+xml,"+encodeURIComponent(v).replace(/'/g,"%27").replace(/\(/g,"%28").replace(/\)/g,"%29");
+function icoHTML(s){const loc=LOCAL[s];
+ return `<i class="ico${loc?" ok":""}" data-slug="${s}" style="--ic:url(${loc?svgURI(loc):ICON_URL(s)})"><b>${s[0].toUpperCase()}</b></i>`;}
 function probe(root){root.querySelectorAll(".ico:not(.ok)").forEach(el=>{const im=new Image();im.onload=()=>el.classList.add("ok");im.src=ICON_URL(el.dataset.slug);});}
 const SHAPES=["heart","circle","blob","flower"], HOVERS=["none","lift","nudge","press"];
-const S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",shape:"heart",theme:"blush",accent:"#f8cfe3",op:70,bl:8,hover:"lift",fx:"none",layout:"classic",feat:false,
+const S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",shape:"heart",theme:"blush",accent:"#f8cfe3",op:70,bl:8,hover:"lift",fx:"none",pick:-1,layout:"tiles",feat:false,
  sec:{bio:true,loc:true,links:true,stats:true},
  links:[{t:"my playlist",u:"#",on:true,p:"spotify"},{t:"my socials",u:"#",on:true,p:"instagram"}],
  code:{access:"none",on:true,html:"",css:"",js:"",h:160}};
@@ -368,18 +408,27 @@ function renderPreview(){
  ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> 12</span><span><svg><use href="#love"/></svg> 3</span></div>`:""}`;
  probe(c);
 }
+function pickerHTML(i,cur){
+ const btn=([v,n])=>`<button type="button" class="itile" data-ic="${i}" data-v="${v}" aria-label="${n}" title="${n}" aria-pressed="${cur===v}">${icoHTML(v)}</button>`;
+ return `<div class="picker"><div class="plabel">Apps</div><div class="pgrid">${PLAT.map(btn).join("")}</div><div class="plabel">Cute</div><div class="pgrid">${CUTE.map(btn).join("")}</div></div>`;
+}
 function renderLinks(){
  $("lrows").innerHTML=S.links.map((l,i)=>`<div class="lrow">
-  <select aria-label="Platform icon" data-i="${i}" data-k="p">${PLAT.map(([v,n])=>`<option value="${v}"${(l.p||"link")===v?" selected":""}>${n}</option>`).join("")}</select>
-  <input aria-label="Link title" data-i="${i}" data-k="t" value="${esc(l.t)}" placeholder="Link title">
+  <div class="lbtns" style="flex-wrap:nowrap"><button type="button" class="itile" data-pick="${i}" aria-expanded="${S.pick===i}" aria-label="Choose icon">${icoHTML(l.p||"link")}</button>
+  <input aria-label="Link title" data-i="${i}" data-k="t" value="${esc(l.t)}" placeholder="Link title" style="flex:1;min-width:0"></div>
   <input aria-label="Link address" data-i="${i}" data-k="u" value="${esc(l.u)}" placeholder="https://">
+  ${S.pick===i?pickerHTML(i,l.p||"link"):""}
   <div class="lbtns"><label class="tog"><input type="checkbox" data-i="${i}" data-k="on" ${l.on?"checked":""}>Show</label>
   <button class="ibtn" data-mv="${i}" data-d="-1" aria-label="Move up">↑</button><button class="ibtn" data-mv="${i}" data-d="1" aria-label="Move down">↓</button>
   <button class="ibtn" data-del="${i}" aria-label="Delete link">✕</button></div></div>`).join("")||`<p style="color:var(--mist)">No links yet.</p>`;
+ probe($("lrows"));
 }
 $("lrows").addEventListener("input",e=>{const i=e.target.dataset.i;if(i===undefined)return;
  const k=e.target.dataset.k;S.links[i][k]=k==="on"?e.target.checked:e.target.value;renderPreview();});
 $("lrows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.pick!==undefined){const i=+b.dataset.pick;S.pick=S.pick===i?-1:i;renderLinks();return;}
+ if(b.dataset.ic!==undefined){S.links[+b.dataset.ic].p=b.dataset.v;S.pick=-1;renderLinks();renderPreview();return;}
+ S.pick=-1;
  if(b.dataset.del!==undefined)S.links.splice(+b.dataset.del,1);
  else if(b.dataset.mv!==undefined){const i=+b.dataset.mv,j=i+ +b.dataset.d;if(j<0||j>=S.links.length)return;[S.links[i],S.links[j]]=[S.links[j],S.links[i]];}
  renderLinks();renderPreview();});
