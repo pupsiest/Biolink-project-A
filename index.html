@@ -490,7 +490,7 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
   <h2>Profile</h2>
   <div id="hmgr">
    <div style="font-weight:700;margin-bottom:4px">Your handles</div>
-   <p class="note">You start with 3. Each handle is its own page with its own look. Tap one to edit it, and pick which ones show as links on your card. Hidden handles still have a page.</p>
+   <p class="note">You start with 3. Each handle is its own page with its own look. Tap one to open its editor. Everything you change stays on that handle's page. Use the toggle to choose which of your other handles show as links on the page you're editing. Hidden handles still have their own page.</p>
    <div class="hrows" id="hrows"></div>
    <p class="msg" id="h-msg" aria-live="polite">Use 1 to 20 letters, numbers, or - _ ! ^</p>
   </div>
@@ -741,12 +741,13 @@ const hex=h=>[...h].map(c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join(""
 const dev=()=>{const u=navigator.userAgent;return(/iPhone|iPad/.test(u)?"iOS":/Android/.test(u)?"Android":/Mac/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Other")+" · "+(/Edg\//.test(u)?"Edge":/Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":/Firefox/.test(u)?"Firefox":"browser");};
 async function loadMe(){const {data:{user}}=await sb.auth.getUser();if(!user)return ME=null;
  const {data,error}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();ME=data;window.LOADERR=error?error.message:"";
- if(data){PAGES[data.handle]=rowPage(data);$("n-chat").checked=data.chat_open!==false;}
+ if(data){await loadAccount(data);$("n-chat").checked=data.chat_open!==false;}
  return ME;}
 async function loadFeatured(){const {data}=await sb.from("profiles").select("handle,display_name,pfp_url,views,likes,accent:page->>accent").eq("featured",true).order("views",{ascending:false}).limit(30);
  FEAT=(data||[]).map(r=>({handle:r.handle,name:r.display_name,pfp:r.pfp_url,accent:r.accent,views:r.views,likes:r.likes}));renderFeatured();}
 const FAKE_CODES=["NEEDY-123"], TAKEN=["needy","admin","nyx","ivy","mox"];
 const HANDLE_RE=/^[a-z0-9_!^-]{1,20}$/, HANDLE_HINT="Use 1 to 20 letters, numbers, or - _ ! ^";
+async function handleFree(h){const a=await sb.rpc("handle_available",{p_handle:h});if(!a.data)return false;const b=await sb.rpc("handle_free",{p_handle:h});return b.error?true:!!b.data;}
 const PAGES={}, ACCT_OF={};let ACCT=null, pendingH="", visiting=false, editH="";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -770,7 +771,7 @@ $("handle").addEventListener("input",()=>{clearTimeout(timer);const h=$("handle"
  if(!h)return say($("handle-msg"),HANDLE_HINT);
  if(!HANDLE_RE.test(h))return say($("handle-msg"),"Handles can be 1 to 20 characters: letters, numbers, - _ ! ^","bad");
  say($("handle-msg"),"Checking…");
- timer=setTimeout(async()=>{const {data}=await sb.rpc("handle_available",{p_handle:h});if(h!==$("handle").value.toLowerCase())return;if(!data)say($("handle-msg"),"That handle is taken. Try another.","bad");else{handleOk=true;say($("handle-msg"),"That handle is available.","ok");}},450);});
+ timer=setTimeout(async()=>{const data=await handleFree(h);if(h!==$("handle").value.toLowerCase())return;if(!data)say($("handle-msg"),"That handle is taken. Try another.","bad");else{handleOk=true;say($("handle-msg"),"That handle is available.","ok");}},450);});
 $("step-account").onsubmit=async e=>{e.preventDefault();
  if(!handleOk)return say($("handle-msg"),"Pick an available handle first.","bad");
  if($("pw").value.length<8)return say($("pw-msg"),"Passwords need at least 8 characters.","bad");
@@ -873,7 +874,7 @@ function icoHTML(s){const loc=LOCAL[s];
  return `<i class="ico${loc?" ok":""}" data-slug="${s}" style="--ic:url(${loc?svgURI(loc):ICON_URL(s)})"><b>${s[0].toUpperCase()}</b></i>`;}
 function probe(root){root.querySelectorAll(".ico:not(.ok)").forEach(el=>{const im=new Image();im.onload=()=>el.classList.add("ok");im.src=ICON_URL(el.dataset.slug);});}
 const SHAPES=["heart","circle","blob","flower","star","hexagon","diamond","sparkle","cloud","arch","paw","moon","square","octagon","shield","bolt"], HOVERS=["none","lift","nudge","press","wiggle","glow"];
-let S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",note:"",css:"",shape:"heart",theme:"blush",accent:"#f8cfed",op:70,bl:8,hover:"lift",fx:"none",pat:"none",part:"none",bd:"none",font:"quick",rad:24,ent:{on:true,txt:"click to enter",kind:"split",look:"classic",bg:"#f8cfed",auto:0,type:false},pick:-1,layout:"tiles",feat:false,
+let S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",note:"",css:"",shape:"heart",theme:"blush",accent:"#f8cfed",op:70,bl:8,hover:"lift",fx:"none",pat:"none",part:"none",bd:"none",font:"quick",rad:24,ent:{on:true,txt:"click to enter",kind:"split",look:"classic",bg:"#f8cfed",auto:0,type:false},pick:-1,layout:"tiles",feat:false,alts:{},
  sec:{bio:true,loc:true,links:true,stats:true},
  links:[{t:"my playlist",u:"#",on:true,p:"spotify"},{t:"my socials",u:"#",on:true,p:"instagram"}],
  code:{access:"none",on:true,html:"",css:"",js:"",h:160,place:"card",jsPlace:"block",click:false}};
@@ -1236,7 +1237,7 @@ $("l-where").onclick=e=>{const b=e.target.closest("button");if(!b)return;const D
 
 /* ---- multi-handle pages, visitor preview ---- */
 const DEFAULT=structuredClone(S);
-const newPage=h=>{const p=structuredClone(DEFAULT);p.handle=h;p.name=h;return p;};
+const newPage=h=>{const p=structuredClone(DEFAULT);p.handle=h;p.name=h;p.alts={};if(ME)p.pid=ME.id;return p;};
 const acctHandles=()=>ACCT?ACCT.handles.filter(Boolean):[];
 function bindAudio(){AUD.pause();if(S.mus.src)AUD.src=S.mus.src;else{AUD.removeAttribute("src");AUD.load();}}
 function checkHandle(raw){const h=raw.trim().toLowerCase().replace(/^@/,"");
@@ -1247,7 +1248,7 @@ function checkHandle(raw){const h=raw.trim().toLowerCase().replace(/^@/,"");
 function renderHandles(){
  if(!ACCT)return;const cur=S.handle;
  $("hrows").innerHTML=ACCT.handles.map((h,i)=>h
-  ?`<div class="hrow${h===cur?" cur":""}"><button type="button" class="hn" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}<small>${h===cur?" · editing now":" · tap to edit"}</small></button><label class="tog"><input type="checkbox" data-hs="${i}" ${ACCT.shown[i]?"checked":""}>Show on card</label></div>`
+  ?`<div class="hrow${h===cur?" cur":""}"><button type="button" class="hn" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}<small>${h===cur?" · editing now":" · tap to edit"}</small></button>${h===cur?"":`<label class="tog"><input type="checkbox" data-hs="${esc(h)}" ${(S.alts||{})[h]===false?"":"checked"}>Show on @${esc(cur)}'s page</label>`}<a class="pill ghost sm" href="/${esc(h)}" target="_blank" rel="noopener">open ↗</a></div>`
   :`<div class="hrow"><div class="handle-row"><span>@</span><input data-claim="${i}" maxlength="20" autocomplete="off" placeholder="claim handle ${i+1}" aria-label="Claim handle ${i+1}"></div><button type="button" class="pill solid sm" data-do="${i}">Claim</button></div>`).join("");
  const hs=acctHandles();
  $("hsw").classList.toggle("hidden",hs.length<2);
@@ -1272,30 +1273,37 @@ function syncEditor(){
  bindAudio();syncCode();renderChoices();renderLinks();bodyFont(FONTS[S.font]);skins();renderHandles();renderLWhere();renderDecoEd();renderPreview();
  const eb=$("edbar");eb.classList.remove("hidden");eb.textContent="Editing @"+S.handle+" only";
 }
-function editPage(h){if(!PAGES[h]||visiting)return;S=PAGES[h];editH=h;syncEditor();window.scrollTo({top:0,behavior:"smooth"});}
-$("hrows").addEventListener("input",e=>{if(e.target.dataset.claim===undefined)return;const r=checkHandle(e.target.value);say($("h-msg"),r.msg,r.bad?"bad":r.ok?"ok":"");});
+function editPage(h){if(!PAGES[h]||visiting)return;S=PAGES[h];editH=h;try{localStorage.setItem("needy_edit",h);}catch(x){}syncEditor();window.scrollTo({top:0,behavior:"smooth"});}
+let hTimer;
+$("hrows").addEventListener("input",e=>{if(e.target.dataset.claim===undefined)return;const r=checkHandle(e.target.value);say($("h-msg"),r.msg,r.bad?"bad":r.ok?"ok":"");
+ clearTimeout(hTimer);if(!r.ok)return;say($("h-msg"),"Checking…");
+ hTimer=setTimeout(async()=>{const f=await handleFree(r.h);if(checkHandle(e.target.value).h!==r.h)return;say($("h-msg"),f?"That handle is available.":"That handle is taken. Try another.",f?"ok":"bad");},450);});
 $("hrows").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.claim!==undefined){e.preventDefault();e.target.closest(".hrow").querySelector("[data-do]").click();}});
-$("hrows").addEventListener("change",e=>{const i=e.target.dataset.hs;if(i===undefined)return;ACCT.shown[+i]=e.target.checked;renderPreview();});
-$("hrows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+$("hrows").addEventListener("change",e=>{const h=e.target.dataset.hs;if(h===undefined)return;S.alts=S.alts||{};S.alts[h]=e.target.checked;renderPreview();toast(e.target.checked?"@"+h+" shows on @"+S.handle:"@"+h+" hidden on @"+S.handle+". Hit Save ♡");});
+$("hrows").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.edit!==undefined)return editPage(b.dataset.edit);
  if(b.dataset.do!==undefined){const i=+b.dataset.do,r=checkHandle(b.closest(".hrow").querySelector("input").value);
   if(!r.ok)return say($("h-msg"),r.bad?r.msg:"Type a handle to claim first.","bad");
-  ACCT.handles[i]=r.h;ACCT.shown[i]=true;ACCT_OF[r.h]=ACCT;PAGES[r.h]=newPage(r.h);
+  if(!ME)return say($("h-msg"),"Log in first.","bad");
+  b.disabled=true;say($("h-msg"),"Claiming…");
+  const x=await sb.rpc("claim_extra_handle",{p_handle:r.h,p_slot:i});b.disabled=false;
+  if(x.error)return say($("h-msg"),/duplicate|unique|taken/i.test(x.error.message)?"That handle is taken. Try another.":x.error.message,"bad");
+  ACCT.handles[i]=r.h;ACCT_OF[r.h]=ACCT;PAGES[r.h]=newPage(r.h);
   renderHandles();editPage(r.h);say($("h-msg"),"@"+r.h+" is yours. You're now editing it. Changes here only show on @"+r.h+".","ok");toast("Claimed @"+r.h+" — now editing it");}});
 $("hsw").addEventListener("click",e=>{const b=e.target.closest("button");if(b)editPage(b.dataset.edit);});
 function enterVisit(){visiting=true;editH=S.handle;document.body.classList.add("visiting");$("vbar").classList.remove("hidden");$("vbar-h").textContent="@"+S.handle;window.scrollTo(0,0);renderPreview();}
 function exitVisit(){if(!visiting)return;visiting=false;document.body.classList.remove("visiting");$("vbar").classList.add("hidden");S=PAGES[editH];syncEditor();window.scrollTo(0,0);}
 function visitPage(h){if(!PAGES[h])return;S=PAGES[h];bindAudio();$("vbar-h").textContent="@"+h;window.scrollTo(0,0);renderPreview();}
-$("pv").addEventListener("click",e=>{const a=e.target.closest("a[data-go]");if(!a)return;e.preventDefault();
+$("pv").addEventListener("click",e=>{const a=e.target.closest("a[data-go]");if(!a)return;if(document.body.classList.contains("public"))return;e.preventDefault();
  visiting?visitPage(a.dataset.go):toast("Visitors tap this to open @"+a.dataset.go+"'s page. Use your handle tabs to edit it.");});
 $("visit").onclick=enterVisit;$("vback").onclick=exitVisit;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&visiting)exitVisit();});
 function nameHTML(){const n=S.name||S.handle;
  if(!["wave","bounce","confetti"].includes(S.fx))return esc(n);
  return `<span class="nm-sr">${esc(n)}</span><span aria-hidden="true">${[...n].map((ch,i)=>`<span class="lt" style="--i:${i}">${ch===" "?"&nbsp;":esc(ch)}</span>`).join("")}</span>`;}
-function altsHTML(){const A=ACCT_OF[S.handle]||ACCT;if(!A)return"";
- const l=A.handles.filter((h,i)=>h&&h!==S.handle&&A.shown[i]);if(!l.length)return"";
- return `<div class="pvalts">${l.map(h=>`<a class="halt" href="#" data-go="${esc(h)}">@${esc(h)}</a>`).join("")}</div>`;}
+function altsHTML(){const A=ACCT_OF[S.handle];if(!A)return"";const al=S.alts||{};
+ const l=A.handles.filter(h=>h&&h!==S.handle&&al[h]!==false);if(!l.length)return"";
+ return `<div class="pvalts">${l.map(h=>`<a class="halt" href="/${esc(h)}" data-go="${esc(h)}">@${esc(h)}</a>`).join("")}</div>`;}
 
 function syncCode(){
  const k=S.code,on=k.access!=="none",full=k.access==="full";
@@ -1325,11 +1333,17 @@ document.querySelector(".bnav").onclick=e=>{const b=e.target.closest("button");i
 
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
 $("save").onclick=async()=>{if(!ME||visiting)return toast("Log in first");
- try{await offload(S,ME.id);}catch(x){return toast("Upload failed: "+x.message);}
- const {error}=await sb.from("profiles").update({display_name:S.name||ME.handle,featured:!!S.feat,pfp_url:S.pfp||null,page:S}).eq("id",ME.id);
- toast(error?"Couldn't save: "+error.message:"Saved ♡");if(!error)loadFeatured();};
+ const A=ACCT_OF[ME.handle]||ACCT,hs=A?A.handles.filter(Boolean):[ME.handle];let err=null;
+ for(const h of hs){const pg=PAGES[h];if(!pg)continue;
+  try{await offload(pg,ME.id);}catch(x){return toast("Upload failed: "+x.message);}
+  const r=h===ME.handle
+   ?await sb.from("profiles").update({display_name:pg.name||ME.handle,featured:!!pg.feat,pfp_url:pg.pfp||null,page:pg}).eq("id",ME.id)
+   :await sb.from("handles").update({display_name:pg.name||h,pfp_url:pg.pfp||null,page:pg}).eq("handle",h).eq("user_id",ME.id);
+  if(r.error){err=r.error;break;}}
+ toast(err?"Couldn't save: "+err.message:hs.length>1?"Saved all "+hs.length+" pages ♡":"Saved ♡");if(!err)loadFeatured();};
 function openDash(){
- dlg.close();const h=pendingH;
+ dlg.close();let h=pendingH;
+ try{const l=localStorage.getItem("needy_edit");if(l&&PAGES[l]&&ACCT_OF[l]&&ACCT_OF[l]===ACCT_OF[h])h=l;}catch(x){}
  if(!PAGES[h]){PAGES[h]=newPage(h);ACCT=ACCT_OF[h]={handles:[h,null,null],shown:[true,true,true]};}
  else ACCT=ACCT_OF[h];
  S=PAGES[h];editH=h;
@@ -1354,17 +1368,18 @@ async function openAdmin(){let d=$("adm");if(!d){d=document.createElement("dialo
  d.addEventListener("click",async e=>{if(e.target===d)return d.close();const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
   if(a==="gen"){const {data,error}=await sb.rpc("gen_invites",{n:+$("adm-n").value,p_note:$("adm-note").value||null});if(error)return toast(error.message);d.dataset.new=data.join("  ");}
   else if(a==="tk"){const {error}=await sb.from("tickets").update({status:b.dataset.s}).eq("id",b.dataset.id);if(error)return toast(error.message);}
+  else if(a==="hdel"){if(!confirm("Remove @"+b.dataset.h+"? Its page is deleted."))return;const {error}=await sb.from("handles").delete().eq("handle",b.dataset.h);if(error)return toast(error.message);toast("Removed @"+b.dataset.h);}
   else if(a==="tkdel"){const {error}=await sb.from("guestbook_comments").delete().eq("id",b.dataset.cid);if(error)return toast(error.message);toast("Comment deleted");}
   else{const P=d._p.find(x=>x.id===b.dataset.id);let bd=new Set(P.badges||[]);if(a==="rm")bd.delete(b.dataset.b);else{const v=d.querySelector(`[data-sel="${P.id}"]`).value;bd.add(v);}
    const {error}=await sb.from("profiles").update({badges:[...bd]}).eq("id",P.id);if(error)return toast(error.message);}
   openAdmin();});}
- const [P,I,L,V,K,T]=await Promise.all([sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured").order("claimed_at",{ascending:false}),sb.from("invites").select("*").order("created_at",{ascending:false}),sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300),sb.from("page_views").select("page,viewer,visitor,device,referrer,domain,at").order("at",{ascending:false}).limit(40),sb.from("page_likes").select("voter,page,created_at").order("created_at",{ascending:false}).limit(40),sb.from("tickets").select("*").order("created_at",{ascending:false}).limit(50)]);
+ const [P,I,L,V,K,T,HX]=await Promise.all([sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured").order("claimed_at",{ascending:false}),sb.from("invites").select("*").order("created_at",{ascending:false}),sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300),sb.from("page_views").select("page,viewer,visitor,device,referrer,domain,at").order("at",{ascending:false}).limit(40),sb.from("page_likes").select("voter,page,created_at").order("created_at",{ascending:false}).limit(40),sb.from("tickets").select("*").order("created_at",{ascending:false}).limit(50),sb.from("handles").select("handle,user_id,slot").order("slot")]);
  const ps=P.data||[];d._p=ps;const hm=Object.fromEntries(ps.map(p=>[p.id,p.handle])),dv={};(L.data||[]).forEach(l=>(dv[l.user_id]=dv[l.user_id]||new Set()).add(l.device));
- const dt=t=>t?new Date(t).toLocaleDateString():"";const tk=(T&&T.data)||[];
+ const xh={};((HX&&HX.data)||[]).forEach(r=>(xh[r.user_id]=xh[r.user_id]||[]).push(r.handle));const dt=t=>t?new Date(t).toLocaleDateString():"";const tk=(T&&T.data)||[];
  d.innerHTML=`<button class="close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button><h2 class="modal-title">★ Admin</h2>
  <div class="scard"><b>Make invite codes</b><div class="lbtns"><select id="adm-n"><option>1</option><option>5</option><option>10</option></select><input id="adm-note" type="text" placeholder="who is it for? (optional)"><button class="pill solid sm" data-a="gen">Generate</button></div>${d.dataset.new?`<p style="word-break:break-all;font-weight:700">${esc(d.dataset.new)}</p>`:""}</div>
  <h3>Tickets (${tk.filter(t=>t.status==="open").length} open)</h3>${tk.map(t=>`<div class="scard"><b>${esc(t.kind)}</b> <small>from @${esc(hm[t.reporter]||"?")}${t.target_handle?` about @${esc(t.target_handle)}`:""} · ${dt(t.created_at)} · ${esc(t.status)}</small>${t.comment_text?`<small>comment: ${esc(t.comment_text)}</small>`:""}<div>${esc(t.body)}</div>${t.status==="open"?`<div class="lbtns">${t.comment_id?`<button class="pill sm" data-a="tkdel" data-cid="${t.comment_id}">delete comment</button>`:""}<button class="pill solid sm" data-a="tk" data-s="resolved" data-id="${t.id}">resolve</button><button class="pill ghost sm" data-a="tk" data-s="dismissed" data-id="${t.id}">dismiss</button></div>`:""}</div>`).join("")||'<div class="dnote">no tickets</div>'}
- <h3>Members (${ps.length})</h3>${ps.map(p=>`<div class="scard"><b>@${esc(p.handle)}</b> <small>${esc(p.display_name||"")} · ${esc(p.domain||"")} · claimed ${dt(p.claimed_at)} · invite ${esc(p.invite_code||"-")}</small><small>views ${p.views} · likes ${p.likes}${p.featured?" · featured":""} · devices: ${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</small><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${BADGES.map(x=>`<option>${x}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>`).join("")}
+ <h3>Members (${ps.length})</h3>${ps.map(p=>`<div class="scard"><b>@${esc(p.handle)}</b> <small>${esc(p.display_name||"")} · ${esc(p.domain||"")} · claimed ${dt(p.claimed_at)} · invite ${esc(p.invite_code||"-")}</small>${(xh[p.id]||[]).length?`<small>other handles: ${xh[p.id].map(x=>`@${esc(x)} <button type="button" class="pill sm" data-a="hdel" data-h="${esc(x)}" title="remove this handle">✕</button>`).join(" · ")}</small>`:""}<small>views ${p.views} · likes ${p.likes}${p.featured?" · featured":""} · devices: ${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</small><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${BADGES.map(x=>`<option>${x}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>`).join("")}
  <h3>Invites</h3>${(I.data||[]).map(i=>`<div class="dnote"><b>${esc(i.code)}</b> ${i.used_by?`used by @${esc(hm[i.used_by]||"?")} on ${dt(i.used_at)}`:"unused"}${i.note?` · ${esc(i.note)}`:""}</div>`).join("")}
  <h3>Recent views</h3>${(V.data||[]).map(v=>`<div class="dnote">@${esc(hm[v.page]||"?")} ← ${v.viewer?"@"+esc(hm[v.viewer]||"?"):"guest "+esc((v.visitor||"").slice(0,6))} · ${esc(v.device||"")} · ${esc(v.domain||"")}${v.referrer?" · from "+esc(v.referrer):""} · ${new Date(v.at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}
  <h3>Recent likes</h3>${(K.data||[]).map(k=>`<div class="dnote">@${esc(hm[k.voter]||"?")} liked @${esc(hm[k.page]||"?")} · ${new Date(k.created_at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}`;
@@ -1383,7 +1398,13 @@ async function offload(o,uid){for(const k in o){const v=o[k];
 function addFont(f){if(!f||FOPT.includes(f.name))return;let st=document.getElementById("cfonts");if(!st){st=document.createElement("style");st.id="cfonts";document.head.appendChild(st);}
  st.textContent+=`@font-face{font-family:"${f.name}";src:url("${f.url}");font-display:swap}`;FONTS["c_"+f.name]=f.name;FOPT.push(f.name);
  document.querySelectorAll("#fonts-card select").forEach(x=>x.insertAdjacentHTML("beforeend",`<option>${esc(f.name)}</option>`));}
-function rowPage(d){const p=Object.assign(structuredClone(DEFAULT),d.page||{});Object.assign(p,{pid:d.id,handle:d.handle,name:d.display_name||d.handle,feat:d.featured,views:d.views,likes:d.likes,pfp:d.pfp_url||""});(p.cfonts||[]).forEach(addFont);return p;}
+function rowPage(d,o){const p=Object.assign(structuredClone(DEFAULT),d.page||{});const w=o||d;Object.assign(p,{pid:w.id,handle:d.handle,name:d.display_name||d.handle,feat:o?false:d.featured,views:w.views,likes:w.likes,pfp:d.pfp_url||"",alts:(d.page&&d.page.alts)||{}});(p.cfonts||[]).forEach(addFont);return p;}
+async function loadAccount(owner){
+ PAGES[owner.handle]=rowPage(owner);
+ const A={handles:[owner.handle,null,null],owner:owner.id};ACCT_OF[owner.handle]=A;
+ const {data:rows}=await sb.from("handles").select("*").eq("user_id",owner.id).order("slot");
+ (rows||[]).forEach(r=>{if(r.slot>=1&&r.slot<=2){A.handles[r.slot]=r.handle;PAGES[r.handle]=rowPage(r,owner);ACCT_OF[r.handle]=A;}});
+ return A;}
 $("font-f").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!ME)return toast("Log in first");if(f.size>3e6)return toast("3MB max");
  const ext=(f.name.split(".").pop()||"").toLowerCase();if(!["ttf","otf","woff","woff2"].includes(ext))return toast("Use .ttf .otf .woff or .woff2");
  const name=f.name.replace(/\.[^.]+$/,"").replace(/[^\w -]/g,"").slice(0,30)||"MyFont",path=`${ME.id}/fonts/${Date.now()}.${ext}`;
@@ -1394,16 +1415,20 @@ $("n-chat").onchange=async e=>{if(ME){await sb.from("profiles").update({chat_ope
 function vid(){try{let v=localStorage.getItem("needy_vid");if(!v){v=crypto.randomUUID();localStorage.setItem("needy_vid",v);}return v;}catch(x){return "anon-"+Math.random().toString(36).slice(2);}}
 async function route(){const h=decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g,"").toLowerCase();if(!h||!HANDLE_RE.test(h))return;
  const {data:{session}}=await sb.auth.getSession();if(session)await loadMe();
- const {data}=await sb.from("profiles").select("*").eq("handle",h).maybeSingle();
- if(!data)return toast("No page called @"+h+" yet");
- PAGES[h]=rowPage(data);S=PAGES[h];editH=h;visiting=true;
+ let owner=(await sb.from("profiles").select("*").eq("handle",h).maybeSingle()).data;
+ if(!owner){const x=(await sb.from("handles").select("user_id").eq("handle",h).maybeSingle()).data;
+  if(x)owner=(await sb.from("profiles").select("*").eq("id",x.user_id).maybeSingle()).data;}
+ if(!owner)return toast("No page called @"+h+" yet");
+ const A=await loadAccount(owner);if(!PAGES[h])return toast("No page called @"+h+" yet");
+ const data=owner;S=PAGES[h];editH=h;visiting=true;
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");document.body.classList.add("visiting","public");
- bindAudio();renderPreview();document.title=(data.display_name||h)+" · needy";
- sb.rpc("add_view",{p_handle:h,p_visitor:vid(),p_referrer:document.referrer||null,p_device:dev(),p_domain:location.hostname});
+ bindAudio();renderPreview();document.title=(S.name||h)+" · needy";
+ sb.rpc("add_view",{p_handle:owner.handle,p_visitor:vid(),p_referrer:document.referrer||null,p_device:dev(),p_domain:location.hostname});
  try{if(S.ent&&S.ent.on)playEntrance();}catch(x){}
  const b=document.createElement("div");b.id="pubbar";document.body.appendChild(b);let liked=false,n=data.likes||0;
+ const mine=!!(ME&&ME.id===owner.id);
  if(ME){const r=await sb.from("page_likes").select("page").eq("page",data.id);liked=!!(r.data&&r.data.length);}
- const paint=()=>b.innerHTML=`<button type="button" id="pub-like" aria-pressed="${liked}">${liked?"♥":"♡"} ${n}</button><a href="/">make your own ♡</a>`;paint();
+ const paint=()=>b.innerHTML=`<button type="button" id="pub-like" aria-pressed="${liked}">${liked?"♥":"♡"} ${n}</button>${mine?`<a href="/#edit=${esc(h)}">edit @${esc(h)} ✎</a>`:""}<a href="/">make your own ♡</a>`;paint();
  b.onclick=async e=>{if(!e.target.closest("#pub-like"))return;if(!ME)return toast("Log in on the home page to like ♡");
   const r=await sb.rpc("toggle_like",{p_handle:h});if(r.error)return toast(r.error.message);liked=r.data;n+=liked?1:-1;paint();};}
 
@@ -1418,6 +1443,7 @@ async function openChat(handle){if(!ME)await loadMe();
    else if(c==="send"){const i=d.querySelector("#chat-in"),t=i.value.trim();if(!t)return;i.value="";const {error}=await sb.from("messages").insert({sender:ME.id,recipient:CH.peer,body:t});if(error)toast(/row-level/.test(error.message)?"They have messages turned off":error.message);}
    await chatRender();});}
  CH.peer=null;
+ if(handle&&ACCT_OF[handle.toLowerCase()])handle=ACCT_OF[handle.toLowerCase()].handles[0];
  if(handle&&handle.toLowerCase()!==ME.handle){const {data}=await sb.from("profiles").select("id,chat_open").eq("handle",handle.toLowerCase()).maybeSingle();
   if(!data)return toast("Page not found");if(!data.chat_open)return toast("They have messages turned off");CH.peer=data.id;}
  await chatRender();if(!d.open)d.showModal();clearInterval(CH.t);CH.t=setInterval(chatRender,4000);}
@@ -1467,6 +1493,7 @@ async function renderTix(){const d=$("tix");
  <h3 style="margin:18px 0 8px">Your tickets</h3>${(data||[]).map(t=>`<div class="dnote"><b>${esc(K[t.kind]||t.kind)}</b>${t.target_handle?" · @"+esc(t.target_handle):""} · ${esc(t.status)} · ${new Date(t.created_at).toLocaleDateString()}<br>${esc(t.body.slice(0,120))}</div>`).join("")||'<div class="dnote">none yet</div>'}`;
  if(!d.open)d.showModal();}
 route();
+(async()=>{const m=/^#edit=(.+)$/.exec(location.hash);if(!m)return;const {data:{session}}=await sb.auth.getSession();if(!session)return;await loadMe();const h=decodeURIComponent(m[1]).toLowerCase();if(ME&&ACCT_OF[h]&&PAGES[h]){pendingH=h;try{localStorage.setItem("needy_edit",h);}catch(x){}openDash();history.replaceState(null,"","/");}})();
 </script>
 </body>
 </html>
