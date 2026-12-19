@@ -36,7 +36,7 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 .mascot{width:200px;height:200px;border-radius:50%;border:3px solid var(--line);background:repeating-linear-gradient(45deg,var(--p2) 0 12px,var(--p3) 12px 24px);display:grid;place-items:center;color:var(--mist);justify-self:center}
 .socials{display:flex;gap:10px;justify-content:center;margin-top:16px}
 .socials a{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;text-decoration:none;background:var(--p3)}
-.socials a span{filter:saturate(.6)}
+.socials a span{filter:saturate(.6)}.socials a{color:var(--rosed);transition:transform .15s,background .15s}.socials a:hover{background:var(--p1);transform:translateY(-2px)}.socials a .ico{width:24px;height:24px}
 .intro{text-align:center}
 .intro h1{font-size:clamp(3rem,8vw,4.6rem);line-height:1;color:var(--rosed);font-weight:700;margin-bottom:10px}
 .intro p{max-width:34ch;margin:0 auto}
@@ -426,6 +426,7 @@ body.visiting .edbar{display:none!important}
 .mini{display:grid;gap:6px;border:2px solid var(--p1);border-radius:14px;padding:8px;background:#fff}
 .mini input,.mini textarea{border-radius:12px!important}
 #gmenu{position:fixed;z-index:60;background:#fff;border:3px solid var(--line);border-radius:22px;padding:8px;display:grid;gap:4px;box-shadow:0 8px 24px rgba(116,80,106,.18)}#gmenu button{border:0;background:transparent;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;text-align:left}#gmenu button:hover{background:var(--p1)}.fempty{grid-column:1/-1;text-align:center;color:var(--mist)}
+body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:10px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:999px;padding:6px 8px}#pubbar button,#pubbar a{border:2px solid var(--line);background:var(--p1);border-radius:999px;padding:6px 14px;font-weight:700;color:var(--ink);text-decoration:none;cursor:pointer}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -619,13 +620,13 @@ body.visiting .edbar{display:none!important}
   <div class="sg" data-t="skins"><h3>Skins</h3><div class="scard"><input id="sk-q" type="text" placeholder="search skins..." aria-label="Search skins"><div class="chips" id="sk-f"></div></div><div class="skins" id="sk-grid"></div>
    <div class="scard"><b>My skin</b><label>Background<input type="color" id="my-bg" value="#fde6ef"></label><label>Text<input type="color" id="my-t" value="#5d5663"></label><label>Accent<input type="color" id="my-a" value="#fbd3e4"></label><button class="pill sbtn solid" id="my-go" type="button">Wear my skin</button></div></div>
   <div class="sg" data-t="skins"><h3>Your desk</h3><div class="scard"><p>What the whole dashboard is made of.</p><div class="chips" id="desk"></div></div></div>
-  <div class="sg" data-t="fonts"><h3>Fonts</h3><div class="scard" id="fonts-card"></div><p class="note">Community and custom fonts need your backend, so they're not here yet.</p></div>
+  <div class="sg" data-t="fonts"><h3>Fonts</h3><div class="scard" id="fonts-card"></div><label class="sbtn pill">upload a font<input type="file" id="font-f" accept=".ttf,.otf,.woff,.woff2" hidden></label><p class="note">.ttf .otf .woff .woff2, 3MB max. Pick it in the dropdowns above, then Save.</p></div>
   <div class="sg" data-t="desktop"><h3>Sounds &amp; particles</h3><div class="scard"><label class="srow"><span><b>Interface sounds</b><small>Soft clicks as you tap things.</small></span><input type="checkbox" class="sw" role="switch" id="d-snd" ></label><label class="srow"><span><b>Dashboard particles</b><small>Small sparkles that drift across the screen.</small></span><input type="checkbox" class="sw" role="switch" id="d-part" ></label></div></div>
   <div class="sg" data-t="desktop"><h3>Saving</h3><div class="scard"><label class="srow"><span><b>Autosave</b><small>Saves 2.5 seconds after your last change.</small></span><input type="checkbox" class="sw" role="switch" id="d-auto" ></label></div></div>
   <div class="sg" data-t="desktop"><h3>Status</h3><div class="scard"><input id="st-in" type="text" maxlength="40" placeholder="write your own status..."><div class="chips" id="st-q"></div></div></div>
   <div class="sg" data-t="badges"><h3>Your badges</h3><div class="scard"><p>Tap a badge to show or hide it on your page. These are examples until badges are connected.</p><div class="chips" id="bd-list"></div></div>
    <div class="scard"><b>Your own badge</b><p>A little image only your page has (1MB max).</p><label class="sbtn pill">upload image<input type="file" accept="image/*" id="bd-up" hidden></label><img id="bd-prev" alt="Your badge preview" hidden width="48" height="48"></div></div>
-  <div class="sg" data-t="social"><h3>Messages</h3><div class="scard"><label class="srow"><span><b>Allow private messages</b><small>Accounts can message you from your guestbook header.</small></span><input type="checkbox" class="sw" role="switch" checked></label></div></div>
+  <div class="sg" data-t="social"><h3>Messages</h3><div class="scard"><label class="srow"><span><b>Allow private messages</b><small>Accounts can message you from your guestbook header.</small></span><input type="checkbox" class="sw" role="switch" id="n-chat" checked></label></div></div>
   <div class="sg" data-t="social"><h3>Notifications</h3><div class="scard"><label class="srow"><span><b>Guestbook comments</b><small>Tell me when someone signs my guestbook.</small></span><input type="checkbox" class="sw" role="switch" id="n-gb" checked></label><label class="srow"><span><b>New chats</b><small>Tell me when someone messages me.</small></span><input type="checkbox" class="sw" role="switch" id="n-ch" checked></label><label class="srow"><span><b>Friend requests</b><small>Tell me when someone adds me.</small></span><input type="checkbox" class="sw" role="switch" id="n-fr" ></label></div></div>
   <div class="sg" data-t="account"><h3>Your handle</h3><div class="scard"><label>Change handle<span class="eye"><input id="h-in" type="text" placeholder="@yourhandle" autocomplete="off"><button type="button" class="pill" data-toast="Handle changes need your backend">change</button></span></label><small>Your links, chats and guestbook move with you.</small></div>
    <div class="scard"><b>Your page link</b><div class="eye"><span class="plink2" id="pagelink"></span><button type="button" id="copy-link" aria-label="Copy page link">copy</button></div></div></div>
@@ -734,7 +735,7 @@ const hex=h=>[...h].map(c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join(""
 const dev=()=>{const u=navigator.userAgent;return(/iPhone|iPad/.test(u)?"iOS":/Android/.test(u)?"Android":/Mac/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Other")+" · "+(/Edg\//.test(u)?"Edge":/Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":/Firefox/.test(u)?"Firefox":"browser");};
 async function loadMe(){const {data:{user}}=await sb.auth.getUser();if(!user)return ME=null;
  const {data}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();ME=data;
- if(data){const p=Object.assign(structuredClone(DEFAULT),data.page||{});Object.assign(p,{handle:data.handle,name:data.display_name||data.handle,feat:data.featured,views:data.views,likes:data.likes,pfp:data.pfp_url||""});PAGES[data.handle]=p;}
+ if(data){PAGES[data.handle]=rowPage(data);$("n-chat").checked=data.chat_open!==false;}
  return ME;}
 async function loadFeatured(){const {data}=await sb.from("profiles").select("handle,display_name,pfp_url,views,likes,accent:page->>accent").eq("featured",true).order("views",{ascending:false}).limit(30);
  FEAT=(data||[]).map(r=>({handle:r.handle,name:r.display_name,pfp:r.pfp_url,accent:r.accent,views:r.views,likes:r.likes}));renderFeatured();}
@@ -747,7 +748,7 @@ const dlg=$("auth"), forms=["step-code","step-account","step-done","login"];
 let handleOk=false, timer;
 
 function show(id){forms.forEach(f=>$(f).classList.toggle("hidden",f!==id));}
-function authTab(su){$("tab-signup").setAttribute("aria-selected",su);$("tab-login").setAttribute("aria-selected",!su);show(su?"step-code":"login");}
+function authTab(su){$("auth-title").textContent=su?"Make your page":"Great to see you again! ♡";$("tab-signup").setAttribute("aria-selected",su);$("tab-login").setAttribute("aria-selected",!su);show(su?"step-code":"login");}
 function say(el,t,c){el.textContent=t;el.className="msg "+(c||"");}
 $("open-auth").onclick=()=>{authTab(true);dlg.showModal();};
 $("close-auth").onclick=()=>dlg.close();
@@ -770,7 +771,7 @@ $("step-account").onsubmit=async e=>{e.preventDefault();
  let r=await sb.auth.signUp({email:hex(h),password:pw});
  if(r.error&&/registered/i.test(r.error.message))r=await sb.auth.signInWithPassword({email:hex(h),password:pw});
  if(r.error)return say($("pw-msg"),r.error.message,"bad");
- const c=await sb.rpc("claim_handle",{p_handle:h,p_code:$("code").value,p_display:h});
+ const c=await sb.rpc("claim_handle",{p_handle:h,p_code:$("code").value,p_display:h,p_domain:location.hostname});
  if(c.error){await sb.auth.signOut();return say($("pw-msg"),/duplicate|unique/i.test(c.error.message)?"That handle was just taken. Try another.":c.error.message,"bad");}
  pendingH=h;$("done-url").textContent=location.host+"/"+h;show("step-done");};
 $("to-dash").onclick=async()=>{await loadMe();openDash();};
@@ -778,7 +779,7 @@ $("login").onsubmit=async e=>{e.preventDefault();const h=$("l-handle").value.toL
  if(!HANDLE_RE.test(h))return say($("login-msg"),"Enter your handle (1 to 20 letters, numbers, or - _ ! ^).","bad");
  const r=await sb.auth.signInWithPassword({email:hex(h),password:$("l-pw").value});
  if(r.error)return say($("login-msg"),"Wrong handle or password.","bad");
- await loadMe();if(!ME)return say($("login-msg"),"No page found for that account.","bad");
+ await loadMe();if(!ME){await sb.auth.signOut();return say($("login-msg"),"That login has no handle yet. Sign up with an invite code, using the same handle and password.","bad");}
  sb.from("login_logs").insert({user_id:ME.id,device:dev()});pendingH=ME.handle;openDash();};
 
 /* ---------- dashboard ---------- */
@@ -1012,7 +1013,7 @@ $("s-open").onclick=e=>{e.stopPropagation();const adm=ME&&(ME.badges||[]).includ
  gm.innerHTML=`<button data-g="set">&#9881; Settings</button><button data-g="chat">&#9993; Chat</button>${adm?'<button data-g="adm">&#9733; Admin</button>':""}`;
  const r=$("s-open").getBoundingClientRect();gm.style.top=r.bottom+8+"px";gm.style.right=Math.max(8,innerWidth-r.right)+"px";gm.hidden=!gm.hidden;};
 gm.onclick=e=>{const b=e.target.closest("button");if(!b)return;gm.hidden=true;
- if(b.dataset.g==="set")openSettings();else if(b.dataset.g==="adm")openAdmin();else toast("Chat is coming next ♡");};
+ if(b.dataset.g==="set")openSettings();else if(b.dataset.g==="adm")openAdmin();else openChat();};
 document.addEventListener("click",()=>{gm.hidden=true;});
 const sClose=()=>{$("p-settings").classList.add("hidden");$("p-settings").classList.remove("sheet");};
 $("s-close").onclick=sClose;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("p-settings").classList.contains("sheet")&&!$("s-dlg").open)sClose();});
@@ -1114,7 +1115,7 @@ function decoHTML(){
  const T=THEMES[S.theme],D=S.deco,rgb=S.col.card?hexRGB(S.col.card):T.c;
  return D.items.filter(it=>it.on&&(it.type!=="links"||(D.apart&&S.sec.links))).map(it=>{
   const o=it.o,st=`--db:${it.c.bg||`rgba(${rgb},${S.op/100})`};--dt:${it.c.text||S.col.text||T.t};--da:${it.c.acc||S.accent}`;
-  const head=(n,btn)=>`<div class="dhead"><span class="dlab">${it.type==="guestbook"&&o.msgs?`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><rect x="3" y="5" width="18" height="14" rx="5"/><path d="m5 8.5 7 5 7-5"/></svg>`:""}${esc(it.title)}${n===undefined?"":` (${n})`}</span><i class="dline"></i>${btn?`<button type="button" class="dbtn" data-demo="${it.type==="chat"?"Chat needs your backend":"Chats need your backend"}">${esc(btn)}</button>`:""}</div>`;
+  const head=(n,btn)=>`<div class="dhead"><span class="dlab">${it.type==="guestbook"&&o.msgs?`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><rect x="3" y="5" width="18" height="14" rx="5"/><path d="m5 8.5 7 5 7-5"/></svg>`:""}${esc(it.title)}${n===undefined?"":` (${n})`}</span><i class="dline"></i>${btn?`<button type="button" class="dbtn" data-msg="${esc(S.handle)}">${esc(btn)}</button>`:""}</div>`;
   let b="";
   if(it.type==="guestbook"){const av=it.c.av||S.accent,
     A=n=>o.avatar==="pfp"?`<span class="dav pic"><i class="pfp" data-shape="circle" style="--pa:${S.accent}"></i></span>`:o.avatar==="initial"?`<span class="dav" style="--av:${av};--avt:${ink(av)}">${esc((n||"?")[0].toUpperCase())}</span>`:"";
@@ -1130,7 +1131,7 @@ function decoHTML(){
   return `<section class="dsec" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
 function renderDeco(){const d=$("pvdeco");d.innerHTML=decoHTML();d.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;probe(d);}
 $("pvdeco").addEventListener("click",e=>{
- const dm=e.target.closest("[data-demo]");if(dm)return toast(dm.dataset.demo);
+ const mg=e.target.closest("[data-msg]");if(mg)return visiting?openChat(mg.dataset.msg):toast("Visitors tap this to message you ♡");const dm=e.target.closest("[data-demo]");if(dm)return toast(dm.dataset.demo);
  const g=e.target.closest("[data-gbsign]");if(!g)return;
  const it=S.deco.items.find(x=>x.id===g.dataset.gbsign),inp=g.previousElementSibling,t=inp.value.trim();
  if(!t)return toast("Write something first.");
@@ -1292,6 +1293,7 @@ document.querySelector(".bnav").onclick=e=>{const b=e.target.closest("button");i
 
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
 $("save").onclick=async()=>{if(!ME||visiting)return toast("Log in first");
+ try{await offload(S,ME.id);}catch(x){return toast("Upload failed: "+x.message);}
  const {error}=await sb.from("profiles").update({display_name:S.name||ME.handle,featured:!!S.feat,pfp_url:S.pfp||null,page:S}).eq("id",ME.id);
  toast(error?"Couldn't save: "+error.message:"Saved ♡");if(!error)loadFeatured();};
 function openDash(){
@@ -1322,15 +1324,80 @@ async function openAdmin(){let d=$("adm");if(!d){d=document.createElement("dialo
   else{const P=d._p.find(x=>x.id===b.dataset.id);let bd=new Set(P.badges||[]);if(a==="rm")bd.delete(b.dataset.b);else{const v=d.querySelector(`[data-sel="${P.id}"]`).value;bd.add(v);}
    const {error}=await sb.from("profiles").update({badges:[...bd]}).eq("id",P.id);if(error)return toast(error.message);}
   openAdmin();});}
- const [P,I,L]=await Promise.all([sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured").order("claimed_at",{ascending:false}),sb.from("invites").select("*").order("created_at",{ascending:false}),sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300)]);
+ const [P,I,L,V,K]=await Promise.all([sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured").order("claimed_at",{ascending:false}),sb.from("invites").select("*").order("created_at",{ascending:false}),sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300),sb.from("page_views").select("page,viewer,visitor,device,referrer,domain,at").order("at",{ascending:false}).limit(40),sb.from("page_likes").select("voter,page,created_at").order("created_at",{ascending:false}).limit(40)]);
  const ps=P.data||[];d._p=ps;const hm=Object.fromEntries(ps.map(p=>[p.id,p.handle])),dv={};(L.data||[]).forEach(l=>(dv[l.user_id]=dv[l.user_id]||new Set()).add(l.device));
  const dt=t=>t?new Date(t).toLocaleDateString():"";
  d.innerHTML=`<button class="close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button><h2 class="modal-title">★ Admin</h2>
  <div class="scard"><b>Make invite codes</b><div class="lbtns"><select id="adm-n"><option>1</option><option>5</option><option>10</option></select><input id="adm-note" type="text" placeholder="who is it for? (optional)"><button class="pill solid sm" data-a="gen">Generate</button></div>${d.dataset.new?`<p style="word-break:break-all;font-weight:700">${esc(d.dataset.new)}</p>`:""}</div>
  <h3>Members (${ps.length})</h3>${ps.map(p=>`<div class="scard"><b>@${esc(p.handle)}</b> <small>${esc(p.display_name||"")} · ${esc(p.domain||"")} · claimed ${dt(p.claimed_at)} · invite ${esc(p.invite_code||"-")}</small><small>views ${p.views} · likes ${p.likes}${p.featured?" · featured":""} · devices: ${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</small><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${BADGES.map(x=>`<option>${x}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>`).join("")}
- <h3>Invites</h3>${(I.data||[]).map(i=>`<div class="dnote"><b>${esc(i.code)}</b> ${i.used_by?`used by @${esc(hm[i.used_by]||"?")} on ${dt(i.used_at)}`:"unused"}${i.note?` · ${esc(i.note)}`:""}</div>`).join("")}`;
+ <h3>Invites</h3>${(I.data||[]).map(i=>`<div class="dnote"><b>${esc(i.code)}</b> ${i.used_by?`used by @${esc(hm[i.used_by]||"?")} on ${dt(i.used_at)}`:"unused"}${i.note?` · ${esc(i.note)}`:""}</div>`).join("")}
+ <h3>Recent views</h3>${(V.data||[]).map(v=>`<div class="dnote">@${esc(hm[v.page]||"?")} ← ${v.viewer?"@"+esc(hm[v.viewer]||"?"):"guest "+esc((v.visitor||"").slice(0,6))} · ${esc(v.device||"")} · ${esc(v.domain||"")}${v.referrer?" · from "+esc(v.referrer):""} · ${new Date(v.at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}
+ <h3>Recent likes</h3>${(K.data||[]).map(k=>`<div class="dnote">@${esc(hm[k.voter]||"?")} liked @${esc(hm[k.page]||"?")} · ${new Date(k.created_at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}`;
  if(!d.open)d.showModal();}
 
+
+/* ===== uploads, fonts, public pages, chat ===== */
+let upN=0;
+async function offload(o,uid){for(const k in o){const v=o[k];
+ if(typeof v==="string"&&v.startsWith("data:")&&v.length>3000&&v.slice(0,v.indexOf(",")).endsWith(";base64")){
+  const mime=v.slice(5,v.indexOf(";")),ext=(mime.split("/")[1]||"bin").replace("jpeg","jpg").replace("mpeg","mp3").split("+")[0],bin=atob(v.slice(v.indexOf(",")+1)),u8=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const path=`${uid}/${Date.now()}-${upN++}.${ext}`,{error}=await sb.storage.from("assets").upload(path,u8,{contentType:mime,upsert:true});if(error)throw error;
+  o[k]=sb.storage.from("assets").getPublicUrl(path).data.publicUrl;}
+ else if(v&&typeof v==="object")await offload(v,uid);}}
+function addFont(f){if(!f||FOPT.includes(f.name))return;let st=document.getElementById("cfonts");if(!st){st=document.createElement("style");st.id="cfonts";document.head.appendChild(st);}
+ st.textContent+=`@font-face{font-family:"${f.name}";src:url("${f.url}");font-display:swap}`;FONTS["c_"+f.name]=f.name;FOPT.push(f.name);
+ document.querySelectorAll("#fonts-card select").forEach(x=>x.insertAdjacentHTML("beforeend",`<option>${esc(f.name)}</option>`));}
+function rowPage(d){const p=Object.assign(structuredClone(DEFAULT),d.page||{});Object.assign(p,{handle:d.handle,name:d.display_name||d.handle,feat:d.featured,views:d.views,likes:d.likes,pfp:d.pfp_url||""});(p.cfonts||[]).forEach(addFont);return p;}
+$("font-f").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!ME)return toast("Log in first");if(f.size>3e6)return toast("3MB max");
+ const ext=(f.name.split(".").pop()||"").toLowerCase();if(!["ttf","otf","woff","woff2"].includes(ext))return toast("Use .ttf .otf .woff or .woff2");
+ const name=f.name.replace(/\.[^.]+$/,"").replace(/[^\w -]/g,"").slice(0,30)||"MyFont",path=`${ME.id}/fonts/${Date.now()}.${ext}`;
+ const {error}=await sb.storage.from("assets").upload(path,f,{contentType:f.type||"font/"+ext});if(error)return toast(error.message);
+ const fo={name,url:sb.storage.from("assets").getPublicUrl(path).data.publicUrl};S.cfonts=(S.cfonts||[]).concat(fo);addFont(fo);toast(name+" added. Pick it above, then Save ♡");};
+$("n-chat").onchange=async e=>{if(ME){await sb.from("profiles").update({chat_open:e.target.checked}).eq("id",ME.id);ME.chat_open=e.target.checked;}};
+
+function vid(){try{let v=localStorage.getItem("needy_vid");if(!v){v=crypto.randomUUID();localStorage.setItem("needy_vid",v);}return v;}catch(x){return "anon-"+Math.random().toString(36).slice(2);}}
+async function route(){const h=decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g,"").toLowerCase();if(!h||!HANDLE_RE.test(h))return;
+ const {data:{session}}=await sb.auth.getSession();if(session)await loadMe();
+ const {data}=await sb.from("profiles").select("*").eq("handle",h).maybeSingle();
+ if(!data)return toast("No page called @"+h+" yet");
+ PAGES[h]=rowPage(data);S=PAGES[h];editH=h;visiting=true;
+ $("site").classList.add("hidden");$("dash").classList.remove("hidden");document.body.classList.add("visiting","public");
+ bindAudio();renderPreview();document.title=(data.display_name||h)+" · needy";
+ sb.rpc("add_view",{p_handle:h,p_visitor:vid(),p_referrer:document.referrer||null,p_device:dev(),p_domain:location.hostname});
+ try{if(S.ent&&S.ent.on)playEntrance();}catch(x){}
+ const b=document.createElement("div");b.id="pubbar";document.body.appendChild(b);let liked=false,n=data.likes||0;
+ if(ME){const r=await sb.from("page_likes").select("page").eq("page",data.id);liked=!!(r.data&&r.data.length);}
+ const paint=()=>b.innerHTML=`<button type="button" id="pub-like" aria-pressed="${liked}">${liked?"♥":"♡"} ${n}</button><a href="/">make your own ♡</a>`;paint();
+ b.onclick=async e=>{if(!e.target.closest("#pub-like"))return;if(!ME)return toast("Log in on the home page to like ♡");
+  const r=await sb.rpc("toggle_like",{p_handle:h});if(r.error)return toast(r.error.message);liked=r.data;n+=liked?1:-1;paint();};}
+
+let CH={peer:null,t:null};
+async function openChat(handle){if(!ME)await loadMe();
+ if(!ME){toast("Log in to message ♡");return;}
+ let d=$("chat");if(!d){d=document.createElement("dialog");d.id="chat";d.style.cssText="width:min(94vw,520px);height:min(80vh,640px);padding:0;overflow:hidden";document.body.appendChild(d);
+  d.addEventListener("close",()=>clearInterval(CH.t));
+  d.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="chat-in")d.querySelector("[data-c=send]").click();});
+  d.addEventListener("click",async e=>{if(e.target===d)return d.close();const b=e.target.closest("[data-c]");if(!b)return;const c=b.dataset.c;
+   if(c==="peer"){CH.peer=b.dataset.id;}else if(c==="back"){CH.peer=null;}
+   else if(c==="send"){const i=d.querySelector("#chat-in"),t=i.value.trim();if(!t)return;i.value="";const {error}=await sb.from("messages").insert({sender:ME.id,recipient:CH.peer,body:t});if(error)toast(/row-level/.test(error.message)?"They have messages turned off":error.message);}
+   await chatRender();});}
+ CH.peer=null;
+ if(handle&&handle.toLowerCase()!==ME.handle){const {data}=await sb.from("profiles").select("id,chat_open").eq("handle",handle.toLowerCase()).maybeSingle();
+  if(!data)return toast("Page not found");if(!data.chat_open)return toast("They have messages turned off");CH.peer=data.id;}
+ await chatRender();if(!d.open)d.showModal();clearInterval(CH.t);CH.t=setInterval(chatRender,4000);}
+async function chatRender(){const d=$("chat");if(!d||!ME)return;
+ const {data}=await sb.from("messages").select("id,sender,recipient,body,created_at,read_at").order("created_at").limit(500),M=data||[];
+ const peerOf=m=>m.sender===ME.id?m.recipient:m.sender,ids=[...new Set(M.map(peerOf).concat(CH.peer?[CH.peer]:[]))];
+ const pr=ids.length?(await sb.from("profiles").select("id,handle,display_name").in("id",ids)).data||[]:[],hm=Object.fromEntries(pr.map(p=>[p.id,p]));
+ const X='<button class="close" style="position:static" onclick="this.closest(\'dialog\').close()" aria-label="Close">&times;</button>',bar="padding:12px 16px;border-bottom:2px solid var(--line)";
+ if(CH.peer){const p=hm[CH.peer]||{handle:"?"},th=M.filter(m=>peerOf(m)===CH.peer),old=d.querySelector("#chat-in"),draft=old?old.value:"",foc=old&&document.activeElement===old,keep=d.querySelector("#chat-th"),atEnd=!keep||keep.scrollHeight-keep.scrollTop-keep.clientHeight<60;
+  d.innerHTML=`<div style="display:grid;grid-template-rows:auto 1fr auto;height:100%"><div class="srow" style="${bar}"><button class="pill sm" data-c="back" aria-label="Back">‹</button><b>@${esc(p.handle)}</b>${X}</div><div id="chat-th" class="dchat" style="--da:#fbd3e4;--dt:#5d5663;padding:14px;overflow:auto;align-content:start">${th.map(m=>`<div class="dmsg" style="${m.sender===ME.id?"justify-self:end;background:#fbd3e4":""}">${esc(m.body)}</div>`).join("")||'<p class="note">say hi ♡</p>'}</div><div class="dsign" style="padding:12px"><input id="chat-in" maxlength="1000" placeholder="say something..." autocomplete="off" aria-label="Message"><button class="pill solid sm" data-c="send">send</button></div></div>`;
+  const ni=d.querySelector("#chat-in");ni.value=draft;if(foc)ni.focus();const t=d.querySelector("#chat-th");if(atEnd)t.scrollTop=t.scrollHeight;
+  const un=th.filter(m=>m.recipient===ME.id&&!m.read_at);if(un.length)sb.from("messages").update({read_at:new Date().toISOString()}).in("id",un.map(m=>m.id));}
+ else{const last={};M.forEach(m=>last[peerOf(m)]=m);const rows=Object.entries(last).reverse();
+  d.innerHTML=`<div style="height:100%;overflow:auto"><div class="srow" style="${bar}"><h2 style="margin:0">&#9993; Messages</h2>${X}</div><div style="padding:12px;display:grid;gap:8px">${rows.map(([id,m])=>{const p=hm[id]||{handle:"?"},un=m.recipient===ME.id&&!m.read_at;return `<button type="button" class="scard" data-c="peer" data-id="${id}" style="text-align:left;cursor:pointer"><b>@${esc(p.handle)}${un?" •":""}</b><small>${esc(m.body.slice(0,60))}</small></button>`;}).join("")||'<p class="note">no messages yet. Tap the mail icon on someone\'s guestbook to start one ♡</p>'}</div></div>`;}}
+route();
 </script>
 </body>
 </html>
