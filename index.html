@@ -13,6 +13,7 @@
  --m-heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 80C44 76 6 54 6 29 6 14 17 6 29 6c9 0 17 5 21 13C54 11 62 6 71 6c12 0 23 8 23 23 0 25-38 47-44 51z'/%3E%3C/svg%3E");
  --m-circle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/svg%3E");
  --m-blob:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='4' y='4' width='92' height='92' rx='32'/%3E%3C/svg%3E");
+ --m-link:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cellipse cx='12' cy='12' rx='4' ry='9'/%3E%3Cpath d='M3 12h18'/%3E%3C/svg%3E");
  --m-flower:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg%3E%3Ccircle cx='50' cy='50' r='24'/%3E%3Ccircle cx='50' cy='24' r='20'/%3E%3Ccircle cx='75' cy='42' r='20'/%3E%3Ccircle cx='66' cy='73' r='20'/%3E%3Ccircle cx='34' cy='73' r='20'/%3E%3Ccircle cx='25' cy='42' r='20'/%3E%3C/g%3E%3C/svg%3E")}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg) radial-gradient(circle at 15% 0,var(--p1) 0,transparent 40%);color:var(--ink);font-family:var(--body);line-height:1.55;padding:clamp(12px,3vw,32px)}
@@ -112,6 +113,28 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
 .bnav button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 4px;font-weight:700;color:var(--mist);cursor:pointer}
 .bnav button[aria-selected=true]{background:var(--rose);color:#74506a}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;z-index:50}
+.ico{width:22px;height:22px;display:inline-grid;place-items:center;position:relative;flex:none;font-size:.8rem}
+.ico::after{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;opacity:0}
+.ico.ok::after{opacity:1}.ico.ok b{opacity:0}
+.plink{display:flex;align-items:center;justify-content:center;gap:10px}
+.fx-glow{text-shadow:0 0 14px var(--pa),0 0 4px var(--pa)}
+.fx-rainbow{background:linear-gradient(90deg,#ffb3c6,#ffd6a5,#fdffb6,#caffbf,#9bf6ff,#bdb2ff,#ffc6ff,#ffb3c6);background-size:320px 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(116,80,106,.35));animation:rb 5s linear infinite}
+@keyframes rb{to{background-position:320px 0}}
+.fx-shimmer{background:linear-gradient(110deg,var(--pt) 40%,var(--pa) 50%,var(--pt) 60%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:sh 2.6s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.fx-float{display:inline-block;animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.fx-rainbow,.fx-shimmer,.fx-float{animation:none}}
+.lay-grid .plinks{grid-template-columns:1fr 1fr}
+.lay-left{text-align:left}.lay-left .pfp{margin-left:0}.lay-left .pvstats{justify-content:flex-start}
+.lay-banner{padding-top:0!important;overflow:hidden}
+.lay-banner::before{content:"";display:block;height:72px;margin:0 -18px 16px;background:linear-gradient(135deg,var(--pa),rgba(255,255,255,.6))}
+.lay-icons .plinks{display:flex;flex-wrap:wrap;justify-content:center}
+.lay-icons .plink{width:48px;height:48px;padding:0;border-radius:50%;justify-content:center}
+.lay-icons .plink .t{display:none}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;min-height:110px;border-radius:16px!important;white-space:pre;overflow:auto;line-height:1.4}
+.note{color:var(--mist);font-size:.9rem}
+.bnav button{font-size:.9rem}
 @media (max-width:760px){
  .hero{grid-template-columns:1fr}
  .art-side{height:90px;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%)}
@@ -179,6 +202,7 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
  <section class="panel" id="p-profile">
   <h2>Profile</h2>
   <label>Display name<input id="f-name" maxlength="30"></label>
+  <div><div style="font-weight:700;margin-bottom:8px">Name effect</div><div class="chips" id="fxs"></div></div>
   <label>Bio<textarea id="f-bio" maxlength="160"></textarea></label>
   <label>Location<input id="f-loc" maxlength="30" placeholder="somewhere quiet"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Profile picture shape</div><div class="shapes" id="shapes"></div></div>
@@ -198,12 +222,13 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
   <label>Card opacity<input type="range" id="f-op" min="20" max="100"></label>
   <label>Card blur<input type="range" id="f-bl" min="0" max="30"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Link hover</div><div class="chips" id="hovers"></div></div>
-  <label class="tog"><input type="checkbox" id="f-glow">Glow on my name</label>
  </section>
 
  <section class="panel hidden" id="p-sections">
-  <h2>Sections</h2>
-  <p style="color:var(--mist)">Turn parts of your page on or off.</p>
+  <h2>Layout</h2>
+  <div class="chips" id="layouts"></div>
+  <p class="note" id="lay-desc"></p>
+  <div style="font-weight:700">Show or hide parts</div>
   <label class="tog"><input type="checkbox" data-sec="bio">Bio</label>
   <label class="tog"><input type="checkbox" data-sec="loc">Location</label>
   <label class="tog"><input type="checkbox" data-sec="links">Links</label>
@@ -211,11 +236,29 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
   <label class="tog"><input type="checkbox" id="f-feat">Show me in featured pages</label>
  </section>
 
+ <section class="panel hidden" id="p-code">
+  <h2>Code</h2>
+  <div id="code-lock" style="display:grid;gap:12px">
+   <p>Custom code is invite-only. Ask for access to add your own HTML and CSS, and (for trusted pages) JavaScript.</p>
+   <p class="note">Demo only: these buttons pretend access was granted. On the real site, only you would be able to grant it.</p>
+   <div class="lbtns"><button class="pill ghost sm" id="u-css" type="button">Unlock HTML + CSS (demo)</button><button class="pill ghost sm" id="u-full" type="button">Unlock everything (demo)</button></div>
+  </div>
+  <div id="code-ed" class="hidden" style="display:grid;gap:14px">
+   <label class="tog"><input type="checkbox" id="c-on" checked>Show my code block on my page</label>
+   <label>HTML<textarea id="c-html" class="code" spellcheck="false"></textarea></label>
+   <label>CSS<textarea id="c-css" class="code" spellcheck="false"></textarea></label>
+   <label id="c-jsw">JavaScript<textarea id="c-js" class="code" spellcheck="false"></textarea></label>
+   <label>Block height<input type="range" id="c-h" min="80" max="400"></label>
+   <p class="note">Your code runs inside a sealed box on your page. It can’t touch other parts of the site, accounts, or other people’s pages.</p>
+  </div>
+ </section>
+
  <nav class="bnav" role="tablist" aria-label="Dashboard sections">
   <button role="tab" data-p="profile" aria-selected="true">Profile</button>
   <button role="tab" data-p="links" aria-selected="false">Links</button>
   <button role="tab" data-p="looks" aria-selected="false">Looks</button>
-  <button role="tab" data-p="sections" aria-selected="false">Sections</button>
+  <button role="tab" data-p="sections" aria-selected="false">Layout</button>
+  <button role="tab" data-p="code" aria-selected="false">Code</button>
  </nav>
 </main>
 
@@ -290,27 +333,44 @@ const THEMES={
  blush:{n:"Blush",bg:"linear-gradient(160deg,#fde0ee,#fffafd)",t:"#74506a",a:"#f8cfe3",c:"255,255,255"},
  petal:{n:"Petal",bg:"linear-gradient(160deg,#fdeaf4,#fde0ee)",t:"#74506a",a:"#f3c0da",c:"255,255,255"},
  cloud:{n:"Cloud",bg:"linear-gradient(160deg,#fffafd,#fff5fa)",t:"#74506a",a:"#fde0ee",c:"255,255,255"}};
+const PLAT=[["link","Website"],["instagram","Instagram"],["tiktok","TikTok"],["discord","Discord"],["youtube","YouTube"],["snapchat","Snapchat"],["x","X"],["pinterest","Pinterest"],["spotify","Spotify"],["twitch","Twitch"],["github","GitHub"],["reddit","Reddit"],["soundcloud","SoundCloud"],["tumblr","Tumblr"]];
+const ICON_URL=s=>"https://cdn.jsdelivr.net/npm/simple-icons@9.21.0/icons/"+s+".svg";
+const FX=[["none","None"],["glow","Glow"],["rainbow","Pastel rainbow"],["shimmer","Shimmer"],["float","Floaty"]];
+const LAYS={classic:["Classic","Centered, with links stacked in a column."],grid:["Grid","Links sit side by side in two columns."],left:["Left","Everything lines up on the left."],banner:["Banner","A soft color strip across the top of your card."],icons:["Icon row","Links become a row of round icon buttons, great for socials."]};
+function icoHTML(s){return `<i class="ico${s==="link"?" ok":""}" data-slug="${s}" style="--ic:${s==="link"?"var(--m-link)":"url("+ICON_URL(s)+")"}"><b>${s[0].toUpperCase()}</b></i>`;}
+function probe(root){root.querySelectorAll(".ico:not(.ok)").forEach(el=>{const im=new Image();im.onload=()=>el.classList.add("ok");im.src=ICON_URL(el.dataset.slug);});}
 const SHAPES=["heart","circle","blob","flower"], HOVERS=["none","lift","nudge","press"];
-const S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",shape:"heart",theme:"blush",accent:"#f8cfe3",op:70,bl:8,hover:"lift",glow:false,feat:false,
+const S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",shape:"heart",theme:"blush",accent:"#f8cfe3",op:70,bl:8,hover:"lift",fx:"none",layout:"classic",feat:false,
  sec:{bio:true,loc:true,links:true,stats:true},
- links:[{t:"my playlist",u:"#",on:true},{t:"my socials",u:"#",on:true}]};
+ links:[{t:"my playlist",u:"#",on:true,p:"spotify"},{t:"my socials",u:"#",on:true,p:"instagram"}],
+ code:{access:"none",on:true,html:"",css:"",js:"",h:160}};
 
+function codeBlock(){
+ const k=S.code;if(k.access==="none"||!k.on||!(k.html||k.css||k.js))return"";
+ const full=k.access==="full",T=THEMES[S.theme];
+ const js=full&&k.js?"<"+"script>"+k.js+"<"+"/script>":"";
+ const doc='<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:8px;font-family:Quicksand,Trebuchet MS,sans-serif;color:'+T.t+'}'+k.css+'</style>'+k.html+js;
+ return `<iframe title="My code block" sandbox="${full?"allow-scripts":""}" srcdoc="${esc(doc)}" style="width:100%;height:${k.h}px;border:0;border-radius:16px;margin-top:12px"></iframe>`;
+}
 function renderPreview(){
  const T=THEMES[S.theme],pv=$("pv"),c=$("pvcard");
  pv.style.background=T.bg;pv.style.setProperty("--pa",S.accent);pv.style.setProperty("--pt",T.t);
- pv.className="pv hv-"+S.hover;
+ pv.className="pv hv-"+S.hover;c.className="pvcard lay-"+S.layout;
  c.style.background=`rgba(${T.c},${S.op/100})`;c.style.backdropFilter=c.style.webkitBackdropFilter=`blur(${S.bl}px)`;
- const links=S.links.filter(l=>l.on&&l.t.trim()).map(l=>`<a class="plink" href="#" onclick="return false">${esc(l.t)}</a>`).join("");
+ const links=S.links.filter(l=>l.on&&l.t.trim()).map(l=>`<a class="plink" href="#" onclick="return false" aria-label="${esc(l.t)}">${icoHTML(l.p||"link")}<span class="t">${esc(l.t)}</span></a>`).join("");
  c.innerHTML=`<div class="pfp" data-shape="${S.shape}"></div>
- <div class="pvname${S.glow?" glow":""}">${esc(S.name||S.handle)}</div>
+ <div class="pvname fx-${S.fx}">${esc(S.name||S.handle)}</div>
  <div class="pvhandle">@${esc(S.handle)}</div>
  ${S.sec.loc&&S.loc?`<div class="pvloc">${esc(S.loc)}</div>`:""}
  ${S.sec.bio&&S.bio?`<p class="pvbio">${esc(S.bio)}</p>`:""}
  ${S.sec.links?`<div class="plinks">${links}</div>`:""}
+ ${codeBlock()}
  ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> 12</span><span><svg><use href="#love"/></svg> 3</span></div>`:""}`;
+ probe(c);
 }
 function renderLinks(){
  $("lrows").innerHTML=S.links.map((l,i)=>`<div class="lrow">
+  <select aria-label="Platform icon" data-i="${i}" data-k="p">${PLAT.map(([v,n])=>`<option value="${v}"${(l.p||"link")===v?" selected":""}>${n}</option>`).join("")}</select>
   <input aria-label="Link title" data-i="${i}" data-k="t" value="${esc(l.t)}" placeholder="Link title">
   <input aria-label="Link address" data-i="${i}" data-k="u" value="${esc(l.u)}" placeholder="https://">
   <div class="lbtns"><label class="tog"><input type="checkbox" data-i="${i}" data-k="on" ${l.on?"checked":""}>Show</label>
@@ -323,28 +383,48 @@ $("lrows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
  if(b.dataset.del!==undefined)S.links.splice(+b.dataset.del,1);
  else if(b.dataset.mv!==undefined){const i=+b.dataset.mv,j=i+ +b.dataset.d;if(j<0||j>=S.links.length)return;[S.links[i],S.links[j]]=[S.links[j],S.links[i]];}
  renderLinks();renderPreview();});
-$("addlink").onclick=()=>{if(S.links.length>=12)return;S.links.push({t:"new link",u:"#",on:true});renderLinks();renderPreview();};
+$("addlink").onclick=()=>{if(S.links.length>=12)return;S.links.push({t:"new link",u:"#",on:true,p:"link"});renderLinks();renderPreview();};
 
 function renderChoices(){
  $("shapes").innerHTML=SHAPES.map(s=>`<button type="button" data-shape="${s}" aria-label="${s} shape" aria-pressed="${S.shape===s}"><i class="pfp" data-shape="${s}" style="--pa:${S.accent}"></i></button>`).join("");
  $("themes").innerHTML=Object.keys(THEMES).map(k=>`<button type="button" data-th="${k}" aria-pressed="${S.theme===k}">${THEMES[k].n}</button>`).join("");
+ $("fxs").innerHTML=FX.map(([k,n])=>`<button type="button" data-fx="${k}" aria-pressed="${S.fx===k}">${n}</button>`).join("");
+ $("layouts").innerHTML=Object.keys(LAYS).map(k=>`<button type="button" data-lay="${k}" aria-pressed="${S.layout===k}">${LAYS[k][0]}</button>`).join("");
+ $("lay-desc").textContent=LAYS[S.layout][1];
  $("hovers").innerHTML=HOVERS.map(h=>`<button type="button" data-hv="${h}" aria-pressed="${S.hover===h}">${h}</button>`).join("");
 }
 $("shapes").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.shape=b.dataset.shape;renderChoices();renderPreview();};
 $("themes").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.theme=b.dataset.th;S.accent=THEMES[S.theme].a;$("f-acc").value=S.accent;renderChoices();renderPreview();};
+$("fxs").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.fx=b.dataset.fx;renderChoices();renderPreview();};
+$("layouts").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.layout=b.dataset.lay;renderChoices();renderPreview();};
 $("hovers").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.hover=b.dataset.hv;renderChoices();renderPreview();};
 
 [["f-name","name"],["f-bio","bio"],["f-loc","loc"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{S[k]=e.target.value;renderPreview();}));
 $("f-acc").addEventListener("input",e=>{S.accent=e.target.value;renderChoices();renderPreview();});
 $("f-op").addEventListener("input",e=>{S.op=+e.target.value;renderPreview();});
 $("f-bl").addEventListener("input",e=>{S.bl=+e.target.value;renderPreview();});
-$("f-glow").addEventListener("change",e=>{S.glow=e.target.checked;renderPreview();});
 $("f-feat").addEventListener("change",e=>{S.feat=e.target.checked;});
 document.querySelectorAll("[data-sec]").forEach(c=>c.addEventListener("change",e=>{S.sec[c.dataset.sec]=c.checked;renderPreview();}));
 
+function syncCode(){
+ const k=S.code,on=k.access!=="none";
+ $("code-lock").classList.toggle("hidden",on);$("code-ed").classList.toggle("hidden",!on);
+ $("c-jsw").classList.toggle("hidden",k.access!=="full");
+ $("c-on").checked=k.on;$("c-html").value=k.html;$("c-css").value=k.css;$("c-js").value=k.js;$("c-h").value=k.h;
+}
+function unlock(level){
+ const k=S.code;k.access=level;
+ if(!k.html&&!k.css&&!k.js){k.html='<p class="hi">hello from my code block ♡</p>';k.css='.hi{text-align:center;font-weight:700;margin:0}';
+  if(level==="full")k.js="document.querySelector('.hi').onclick=function(){this.textContent='you clicked me ♡'}";}
+ syncCode();renderPreview();
+}
+$("u-css").onclick=()=>unlock("css");$("u-full").onclick=()=>unlock("full");
+let ct;[["c-html","html"],["c-css","css"],["c-js","js"]].forEach(([id,key])=>$(id).addEventListener("input",e=>{S.code[key]=e.target.value;clearTimeout(ct);ct=setTimeout(renderPreview,400);}));
+$("c-on").addEventListener("change",e=>{S.code.on=e.target.checked;renderPreview();});
+$("c-h").addEventListener("input",e=>{S.code.h=+e.target.value;renderPreview();});
 document.querySelector(".bnav").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  document.querySelectorAll(".bnav button").forEach(x=>x.setAttribute("aria-selected",x===b));
- ["profile","links","looks","sections"].forEach(p=>$("p-"+p).classList.toggle("hidden",p!==b.dataset.p));};
+ ["profile","links","looks","sections","code"].forEach(p=>$("p-"+p).classList.toggle("hidden",p!==b.dataset.p));};
 
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
 $("save").onclick=()=>toast("Saved. (Prototype: nothing is stored yet.)");
@@ -353,9 +433,9 @@ function openDash(){
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");
  $("d-url").textContent="needy.cc/"+S.handle;
  $("f-name").value=S.name;$("f-bio").value=S.bio;$("f-loc").value=S.loc;
- $("f-acc").value=S.accent;$("f-op").value=S.op;$("f-bl").value=S.bl;$("f-glow").checked=S.glow;$("f-feat").checked=S.feat;
+ $("f-acc").value=S.accent;$("f-op").value=S.op;$("f-bl").value=S.bl;$("f-feat").checked=S.feat;
  document.querySelectorAll("[data-sec]").forEach(c=>c.checked=S.sec[c.dataset.sec]);
- renderChoices();renderLinks();renderPreview();window.scrollTo(0,0);
+ renderChoices();renderLinks();probe($("lrows"));syncCode();renderPreview();window.scrollTo(0,0);
 }
 $("logout").onclick=()=>{$("dash").classList.add("hidden");$("site").classList.remove("hidden");window.scrollTo(0,0);};
 </script>
