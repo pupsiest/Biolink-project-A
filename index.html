@@ -427,6 +427,7 @@ body.visiting .edbar{display:none!important}
 .mini input,.mini textarea{border-radius:12px!important}
 #gmenu{position:fixed;z-index:60;background:#fff;border:3px solid var(--line);border-radius:22px;padding:8px;display:grid;gap:4px;box-shadow:0 8px 24px rgba(116,80,106,.18)}#gmenu button{border:0;background:transparent;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;text-align:left}#gmenu button:hover{background:var(--p1)}.fempty{grid-column:1/-1;text-align:center;color:var(--mist)}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -703,7 +704,7 @@ body.visiting .edbar{display:none!important}
  </div>
  <form id="step-code" novalidate>
   <label>Invite code<input id="code" autocomplete="off" placeholder="Enter your invite code"></label>
-  <p class="msg" id="code-msg" aria-live="polite">Prototype code: NEEDY-123</p>
+  <p class="msg" id="code-msg" aria-live="polite">Enter the invite code you were given.</p>
   <button class="pill solid" type="submit">Check code</button>
  </form>
  <form id="step-account" class="hidden" novalidate>
@@ -720,13 +721,23 @@ body.visiting .edbar{display:none!important}
  <form id="login" class="hidden" novalidate>
   <label>Handle<div class="handle-row"><span>needy.cc/</span><input id="l-handle" autocomplete="username" placeholder="yourname"></div></label>
   <label>Password<input id="l-pw" type="password" autocomplete="current-password"></label>
-  <p class="msg" id="login-msg" aria-live="polite">Prototype: any handle and an 8+ character password works.</p>
+  <p class="msg" id="login-msg" aria-live="polite">Log in with your handle and password.</p>
   <button class="pill solid" type="submit">Log in</button>
  </form>
 </dialog>
 
 <script>
 /* PROTOTYPE ONLY: fake data. Real checks and storage need a backend. */
+const sb=window.supabase.createClient("https://ohtshoxzivfpkesbrskk.supabase.co","sb_publishable_LHRWzyujm1TkfiAS9z60wA_fAqYefzh");
+let ME=null,FEAT=[];
+const hex=h=>[...h].map(c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join("")+"@users.needy.cc";
+const dev=()=>{const u=navigator.userAgent;return(/iPhone|iPad/.test(u)?"iOS":/Android/.test(u)?"Android":/Mac/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Other")+" · "+(/Edg\//.test(u)?"Edge":/Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":/Firefox/.test(u)?"Firefox":"browser");};
+async function loadMe(){const {data:{user}}=await sb.auth.getUser();if(!user)return ME=null;
+ const {data}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();ME=data;
+ if(data){const p=Object.assign(structuredClone(DEFAULT),data.page||{});Object.assign(p,{handle:data.handle,name:data.display_name||data.handle,feat:data.featured,views:data.views,likes:data.likes,pfp:data.pfp_url||""});PAGES[data.handle]=p;}
+ return ME;}
+async function loadFeatured(){const {data}=await sb.from("profiles").select("handle,display_name,pfp_url,views,likes,accent:page->>accent").eq("featured",true).order("views",{ascending:false}).limit(30);
+ FEAT=(data||[]).map(r=>({handle:r.handle,name:r.display_name,pfp:r.pfp_url,accent:r.accent,views:r.views,likes:r.likes}));renderFeatured();}
 const FAKE_CODES=["NEEDY-123"], TAKEN=["needy","admin","nyx","ivy","mox"];
 const HANDLE_RE=/^[a-z0-9_!^-]{1,20}$/, HANDLE_HINT="Use 1 to 20 letters, numbers, or - _ ! ^";
 const PAGES={}, ACCT_OF={};let ACCT=null, pendingH="", visiting=false, editH="";
@@ -743,24 +754,32 @@ $("close-auth").onclick=()=>dlg.close();
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});
 $("tab-signup").onclick=()=>authTab(true);$("tab-login").onclick=()=>authTab(false);
 
-$("step-code").onsubmit=e=>{e.preventDefault();
- if(FAKE_CODES.includes($("code").value.trim().toUpperCase())){show("step-account");$("handle").focus();}
- else say($("code-msg"),"That code isn’t valid. Check for typos or ask a friend for one.","bad");};
+$("step-code").onsubmit=async e=>{e.preventDefault();
+ const {data}=await sb.rpc("invite_valid",{p_code:$("code").value});
+ if(data){show("step-account");$("handle").focus();}
+ else say($("code-msg"),"That code isn’t valid or was already used. Ask a friend for one.","bad");};
 $("handle").addEventListener("input",()=>{clearTimeout(timer);const h=$("handle").value.toLowerCase();handleOk=false;
  if(!h)return say($("handle-msg"),HANDLE_HINT);
  if(!HANDLE_RE.test(h))return say($("handle-msg"),"Handles can be 1 to 20 characters: letters, numbers, - _ ! ^","bad");
  say($("handle-msg"),"Checking…");
- timer=setTimeout(()=>{if(TAKEN.includes(h)||PAGES[h])say($("handle-msg"),"That handle is taken. Try another.","bad");
-  else{handleOk=true;say($("handle-msg"),"That handle is available.","ok");}},450);});
-$("step-account").onsubmit=e=>{e.preventDefault();
+ timer=setTimeout(async()=>{const {data}=await sb.rpc("handle_available",{p_handle:h});if(h!==$("handle").value.toLowerCase())return;if(!data)say($("handle-msg"),"That handle is taken. Try another.","bad");else{handleOk=true;say($("handle-msg"),"That handle is available.","ok");}},450);});
+$("step-account").onsubmit=async e=>{e.preventDefault();
  if(!handleOk)return say($("handle-msg"),"Pick an available handle first.","bad");
  if($("pw").value.length<8)return say($("pw-msg"),"Passwords need at least 8 characters.","bad");
- pendingH=$("handle").value.toLowerCase();$("done-url").textContent="needy.cc/"+pendingH;show("step-done");};
-$("to-dash").onclick=()=>openDash();
-$("login").onsubmit=e=>{e.preventDefault();const h=$("l-handle").value.toLowerCase();
+ const h=$("handle").value.toLowerCase(),pw=$("pw").value;say($("pw-msg"),"Making your page…");
+ let r=await sb.auth.signUp({email:hex(h),password:pw});
+ if(r.error&&/registered/i.test(r.error.message))r=await sb.auth.signInWithPassword({email:hex(h),password:pw});
+ if(r.error)return say($("pw-msg"),r.error.message,"bad");
+ const c=await sb.rpc("claim_handle",{p_handle:h,p_code:$("code").value,p_display:h});
+ if(c.error){await sb.auth.signOut();return say($("pw-msg"),/duplicate|unique/i.test(c.error.message)?"That handle was just taken. Try another.":c.error.message,"bad");}
+ pendingH=h;$("done-url").textContent=location.host+"/"+h;show("step-done");};
+$("to-dash").onclick=async()=>{await loadMe();openDash();};
+$("login").onsubmit=async e=>{e.preventDefault();const h=$("l-handle").value.toLowerCase();
  if(!HANDLE_RE.test(h))return say($("login-msg"),"Enter your handle (1 to 20 letters, numbers, or - _ ! ^).","bad");
- if($("l-pw").value.length<8)return say($("login-msg"),"Passwords have at least 8 characters.","bad");
- pendingH=h;openDash();};
+ const r=await sb.auth.signInWithPassword({email:hex(h),password:$("l-pw").value});
+ if(r.error)return say($("login-msg"),"Wrong handle or password.","bad");
+ await loadMe();if(!ME)return say($("login-msg"),"No page found for that account.","bad");
+ sb.from("login_logs").insert({user_id:ME.id,device:dev()});pendingH=ME.handle;openDash();};
 
 /* ---------- dashboard ---------- */
 const THEMES={
@@ -989,11 +1008,11 @@ $("fonts-card").addEventListener("change",e=>{if(e.target.dataset.v==="--body"){
 const ADMIN_HANDLE="needy"; // <- change to YOUR handle
 const gm=document.createElement("div");gm.id="gmenu";gm.hidden=true;document.body.appendChild(gm);
 function openSettings(){const p=$("p-settings");p.classList.remove("hidden");p.classList.add("sheet");p.scrollTop=0;}
-$("s-open").onclick=e=>{e.stopPropagation();const adm=ACCT&&ACCT.handles.includes(ADMIN_HANDLE);
+$("s-open").onclick=e=>{e.stopPropagation();const adm=ME&&(ME.badges||[]).includes("admin");
  gm.innerHTML=`<button data-g="set">&#9881; Settings</button><button data-g="chat">&#9993; Chat</button>${adm?'<button data-g="adm">&#9733; Admin</button>':""}`;
  const r=$("s-open").getBoundingClientRect();gm.style.top=r.bottom+8+"px";gm.style.right=Math.max(8,innerWidth-r.right)+"px";gm.hidden=!gm.hidden;};
 gm.onclick=e=>{const b=e.target.closest("button");if(!b)return;gm.hidden=true;
- if(b.dataset.g==="set")openSettings();else toast(b.dataset.g==="chat"?"Chat needs the backend (next step)":"Admin panel needs the backend (next step)");};
+ if(b.dataset.g==="set")openSettings();else if(b.dataset.g==="adm")openAdmin();else toast("Chat is coming next ♡");};
 document.addEventListener("click",()=>{gm.hidden=true;});
 const sClose=()=>{$("p-settings").classList.add("hidden");$("p-settings").classList.remove("sheet");};
 $("s-close").onclick=sClose;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("p-settings").classList.contains("sheet")&&!$("s-dlg").open)sClose();});
@@ -1272,7 +1291,9 @@ document.querySelector(".bnav").onclick=e=>{const b=e.target.closest("button");i
  ["profile","links","looks","sections","decor","entrance","music","code"].forEach(p=>$("p-"+p).classList.toggle("hidden",p!==b.dataset.p));};
 
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
-$("save").onclick=()=>toast("Saved. (Prototype: nothing is stored yet.)");
+$("save").onclick=async()=>{if(!ME||visiting)return toast("Log in first");
+ const {error}=await sb.from("profiles").update({display_name:S.name||ME.handle,featured:!!S.feat,pfp_url:S.pfp||null,page:S}).eq("id",ME.id);
+ toast(error?"Couldn't save: "+error.message:"Saved ♡");if(!error)loadFeatured();};
 function openDash(){
  dlg.close();const h=pendingH;
  if(!PAGES[h]){PAGES[h]=newPage(h);ACCT=ACCT_OF[h]={handles:[h,null,null],shown:[true,true,true]};}
@@ -1281,17 +1302,35 @@ function openDash(){
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");
  syncEditor();window.scrollTo(0,0);
 }
-$("logout").onclick=()=>{renderFeatured();exitVisit();$("dash").classList.add("hidden");$("site").classList.remove("hidden");window.scrollTo(0,0);};
+$("logout").onclick=()=>{sb.auth.signOut();ME=null;loadFeatured();exitVisit();$("dash").classList.add("hidden");$("site").classList.remove("hidden");window.scrollTo(0,0);};
 
 /* landing socials */
 $("socials").innerHTML=[["discord","Discord"],["tiktok","TikTok"],["pinterest","Pinterest"]].map(([n,l])=>`<a href="#" aria-label="${l}">${icoHTML(n)}</a>`).join("");probe($("socials"));
 /* featured: most views + likes first */
 const fmt=n=>(n||0).toLocaleString("en-US");
-function renderFeatured(){const L=Object.values(PAGES).filter(p=>p.feat).sort((a,b)=>((b.views||0)+(b.likes||0))-((a.views||0)+(a.likes||0))).slice(0,6);
+function renderFeatured(){const L=[...FEAT].sort((a,b)=>((b.views||0)+(b.likes||0))-((a.views||0)+(a.likes||0))).slice(0,6);
  $("fcards").innerHTML=L.length?L.map(p=>`<article class="card"><svg class="heart" viewBox="0 0 100 90" role="img" aria-label="${esc(p.handle)} profile picture">${p.pfp?`<image href="${p.pfp}" width="100" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#hclip)"/>`:`<use href="#hs" fill="${p.accent||"#fbd3e4"}"/>`}<use href="#hs" fill="none" stroke="#f8cfe3" stroke-width="5" stroke-linejoin="round"/></svg><div class="tag">${esc(p.name||p.handle)}</div><div class="stats"><span><svg><use href="#person"/></svg>${fmt(p.views)}</span><span><svg><use href="#love"/></svg>${fmt(p.likes)}</span></div><a class="pill ghost" href="#" data-visit="${esc(p.handle)}">Visit page</a></article>`).join(""):`<p class="fempty">no featured pages yet ♡ turn on "Show me in featured pages" in your Layout tab</p>`;}
-renderFeatured();
+loadFeatured();
 $("fcards").onclick=e=>{const a=e.target.closest("[data-visit]");if(a){e.preventDefault();toast("Public page links come with the backend");}};
-$("pfp-f").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1048576)return toast("1MB max please ♡");const r=new FileReader();r.onload=()=>{S.pfp=r.result;renderPreview();renderFeatured();};r.readAsDataURL(f);};
+$("pfp-f").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1048576)return toast("1MB max please ♡");const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);S.pfp=c.toDataURL("image/jpeg",.85);renderPreview();};im.src=r.result;};r.readAsDataURL(f);};
+
+/* admin panel (data is protected by the database, not just this button) */
+const BADGES=["admin","friend","cute","vip","early"];
+async function openAdmin(){let d=$("adm");if(!d){d=document.createElement("dialog");d.id="adm";d.style.cssText="width:min(94vw,720px);max-height:88vh;overflow:auto";document.body.appendChild(d);
+ d.addEventListener("click",async e=>{if(e.target===d)return d.close();const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+  if(a==="gen"){const {data,error}=await sb.rpc("gen_invites",{n:+$("adm-n").value,p_note:$("adm-note").value||null});if(error)return toast(error.message);d.dataset.new=data.join("  ");}
+  else{const P=d._p.find(x=>x.id===b.dataset.id);let bd=new Set(P.badges||[]);if(a==="rm")bd.delete(b.dataset.b);else{const v=d.querySelector(`[data-sel="${P.id}"]`).value;bd.add(v);}
+   const {error}=await sb.from("profiles").update({badges:[...bd]}).eq("id",P.id);if(error)return toast(error.message);}
+  openAdmin();});}
+ const [P,I,L]=await Promise.all([sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured").order("claimed_at",{ascending:false}),sb.from("invites").select("*").order("created_at",{ascending:false}),sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300)]);
+ const ps=P.data||[];d._p=ps;const hm=Object.fromEntries(ps.map(p=>[p.id,p.handle])),dv={};(L.data||[]).forEach(l=>(dv[l.user_id]=dv[l.user_id]||new Set()).add(l.device));
+ const dt=t=>t?new Date(t).toLocaleDateString():"";
+ d.innerHTML=`<button class="close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button><h2 class="modal-title">★ Admin</h2>
+ <div class="scard"><b>Make invite codes</b><div class="lbtns"><select id="adm-n"><option>1</option><option>5</option><option>10</option></select><input id="adm-note" type="text" placeholder="who is it for? (optional)"><button class="pill solid sm" data-a="gen">Generate</button></div>${d.dataset.new?`<p style="word-break:break-all;font-weight:700">${esc(d.dataset.new)}</p>`:""}</div>
+ <h3>Members (${ps.length})</h3>${ps.map(p=>`<div class="scard"><b>@${esc(p.handle)}</b> <small>${esc(p.display_name||"")} · ${esc(p.domain||"")} · claimed ${dt(p.claimed_at)} · invite ${esc(p.invite_code||"-")}</small><small>views ${p.views} · likes ${p.likes}${p.featured?" · featured":""} · devices: ${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</small><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${BADGES.map(x=>`<option>${x}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>`).join("")}
+ <h3>Invites</h3>${(I.data||[]).map(i=>`<div class="dnote"><b>${esc(i.code)}</b> ${i.used_by?`used by @${esc(hm[i.used_by]||"?")} on ${dt(i.used_at)}`:"unused"}${i.note?` · ${esc(i.note)}`:""}</div>`).join("")}`;
+ if(!d.open)d.showModal();}
+
 </script>
 </body>
 </html>
