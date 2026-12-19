@@ -427,6 +427,7 @@ body.visiting .edbar{display:none!important}
 .mini input,.mini textarea{border-radius:12px!important}
 #gmenu{position:fixed;z-index:60;background:#fff;border:3px solid var(--line);border-radius:22px;padding:8px;display:grid;gap:4px;box-shadow:0 8px 24px rgba(116,80,106,.18)}#gmenu button{border:0;background:transparent;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;text-align:left}#gmenu button:hover{background:var(--p1)}.fempty{grid-column:1/-1;text-align:center;color:var(--mist)}
 body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:10px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:999px;padding:6px 8px}#pubbar button,#pubbar a{border:2px solid var(--line);background:var(--p1);border-radius:999px;padding:6px 14px;font-weight:700;color:var(--ink);text-decoration:none;cursor:pointer}
+.gbx{border:0;background:none;color:inherit;opacity:.55;font-size:.75rem;cursor:pointer;text-decoration:underline;margin-left:8px;padding:0}.gbx:first-of-type{margin-left:auto}.gbx:hover{opacity:1}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -730,7 +731,7 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
 <script>
 /* PROTOTYPE ONLY: fake data. Real checks and storage need a backend. */
 const sb=window.supabase.createClient("https://uwrsexlsvnpsinalrmhh.supabase.co","sb_publishable_fm3p224QeKuKU6tj9a1ncw_tteGTgCp");
-let ME=null,FEAT=[];
+let ME=null,FEAT=[];var GBC={},GBL={};
 const hex=h=>[...h].map(c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join("")+"@users.needy.cc";
 const dev=()=>{const u=navigator.userAgent;return(/iPhone|iPad/.test(u)?"iOS":/Android/.test(u)?"Android":/Mac/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Other")+" · "+(/Edg\//.test(u)?"Edge":/Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":/Firefox/.test(u)?"Firefox":"browser");};
 async function loadMe(){const {data:{user}}=await sb.auth.getUser();if(!user)return ME=null;
@@ -1011,10 +1012,10 @@ const ADMIN_HANDLE="needy"; // <- change to YOUR handle
 const gm=document.createElement("div");gm.id="gmenu";gm.hidden=true;document.body.appendChild(gm);
 function openSettings(){const p=$("p-settings");p.classList.remove("hidden");p.classList.add("sheet");p.scrollTop=0;}
 $("s-open").onclick=e=>{e.stopPropagation();const adm=ME&&(ME.badges||[]).includes("admin");
- gm.innerHTML=`<button data-g="set">&#9881; Settings</button><button data-g="chat">&#9993; Chat</button>${adm?'<button data-g="adm">&#9733; Admin</button>':""}`;
+ gm.innerHTML=`<button data-g="set">&#9881; Settings</button><button data-g="chat">&#9993; Chat</button><button data-g="tix">&#9873; Tickets</button>${adm?'<button data-g="adm">&#9733; Admin</button>':""}`;
  const r=$("s-open").getBoundingClientRect();gm.style.top=r.bottom+8+"px";gm.style.right=Math.max(8,innerWidth-r.right)+"px";gm.hidden=!gm.hidden;};
 gm.onclick=e=>{const b=e.target.closest("button");if(!b)return;gm.hidden=true;
- if(b.dataset.g==="set")openSettings();else if(b.dataset.g==="adm")openAdmin();else openChat();};
+ if(b.dataset.g==="set")openSettings();else if(b.dataset.g==="adm")openAdmin();else if(b.dataset.g==="tix")openTickets();else openChat();};
 document.addEventListener("click",()=>{gm.hidden=true;});
 const sClose=()=>{$("p-settings").classList.add("hidden");$("p-settings").classList.remove("sheet");};
 $("s-close").onclick=sClose;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("p-settings").classList.contains("sheet")&&!$("s-dlg").open)sClose();});
@@ -1118,9 +1119,9 @@ function decoHTML(){
   const o=it.o,st=`--db:${it.c.bg||`rgba(${rgb},${S.op/100})`};--dt:${it.c.text||S.col.text||T.t};--da:${it.c.acc||S.accent}`;
   const head=(n,btn)=>`<div class="dhead"><span class="dlab">${it.type==="guestbook"&&o.msgs?`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><rect x="3" y="5" width="18" height="14" rx="5"/><path d="m5 8.5 7 5 7-5"/></svg>`:""}${esc(it.title)}${n===undefined?"":` (${n})`}</span><i class="dline"></i>${btn?`<button type="button" class="dbtn" data-msg="${esc(S.handle)}">${esc(btn)}</button>`:""}</div>`;
   let b="";
-  if(it.type==="guestbook"){const av=it.c.av||S.accent,
+  if(it.type==="guestbook"){const ents=S.pid?(GBC[S.pid]||[]):o.entries,av=it.c.av||S.accent,
     A=n=>o.avatar==="pfp"?`<span class="dav pic"><i class="pfp" data-shape="circle" style="--pa:${S.accent}"></i></span>`:o.avatar==="initial"?`<span class="dav" style="--av:${av};--avt:${ink(av)}">${esc((n||"?")[0].toUpperCase())}</span>`:"";
-   b=head(o.count?o.entries.length:undefined,o.btn)+(o.visible?o.entries.map(e=>`<div class="dent"><div class="who">${A(e.n)}${esc(e.n)}<small>${esc(e.d)}</small></div><div>${esc(e.t)}</div></div>`).join("")||`<div class="dnote">no comments yet</div>`:`<div class="dnote">comments are hidden</div>`)
+   b=head(o.count?ents.length:undefined,o.btn)+(o.visible?ents.map(e=>`<div class="dent"><div class="who">${A(e.n)}${esc(e.n)}<small>${esc(e.d)}</small>${e.id&&ME&&e.aid!==ME.id?`<button type="button" class="gbx" data-gbrep="${e.id}">report</button>`:""}${e.id&&ME&&(ME.id===S.pid||e.aid===ME.id)?`<button type="button" class="gbx" data-gbdel="${e.id}">delete</button>`:""}</div><div>${esc(e.t)}</div></div>`).join("")||`<div class="dnote">no comments yet</div>`:`<div class="dnote">comments are hidden</div>`)
     +`<div class="dsign"><input data-gbin="${it.id}" maxlength="80" placeholder="sign the guestbook ♡" aria-label="Your comment"><button type="button" class="dbtn" data-gbsign="${it.id}">sign</button></div>`;}
   else if(it.type==="chat")b=head(undefined,o.btn)+`<div class="dchat">${o.msgs.map(m=>`<div class="dmsg${m.me?" me":""}">${esc(m.t)}</div>`).join("")}</div><div class="dsign"><input disabled placeholder="type a message..." aria-label="Message"><button type="button" class="dbtn" data-demo="Chat needs your backend">send</button></div>`;
   else if(it.type==="gallery"){const n=o.imgs.length;b=head(o.count?n:undefined)+`<div class="dgal">${(n?o.imgs:["","",""]).map(u=>`<i${u?` style="background-image:url('${u}')"`:""}></i>`).join("")}</div>`;}
@@ -1130,13 +1131,15 @@ function decoHTML(){
   else if(it.type==="currently"){const r=o.rows.filter(x=>x.v.trim());b=head()+(r.length?`<div class="dcur">${r.map(x=>`<div><b>${esc(x.k)}</b><span>${esc(x.v)}</span></div>`).join("")}</div>`:`<div class="dnote">nothing here yet</div>`);}
   else if(it.type==="favorites")b=head()+`<div class="dchips">${o.tags.split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
   return `<section class="dsec" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
-function renderDeco(){const d=$("pvdeco");d.innerHTML=decoHTML();d.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;probe(d);}
+function renderDeco(){const d=$("pvdeco");d.innerHTML=decoHTML();if(S.pid&&!GBL[S.pid]){GBL[S.pid]=1;loadGB(S.pid);}d.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;probe(d);}
 $("pvdeco").addEventListener("click",e=>{
  const mg=e.target.closest("[data-msg]");if(mg)return visiting?openChat(mg.dataset.msg):toast("Visitors tap this to message you ♡");const dm=e.target.closest("[data-demo]");if(dm)return toast(dm.dataset.demo);
  const g=e.target.closest("[data-gbsign]");if(!g)return;
  const it=S.deco.items.find(x=>x.id===g.dataset.gbsign),inp=g.previousElementSibling,t=inp.value.trim();
  if(!t)return toast("Write something first.");
- it.o.entries.unshift({n:"guest",t,d:today()});renderDeco();renderDecoEd();toast("Signed! (Prototype: stays until you reload.)");});
+ if(!S.pid){it.o.entries.unshift({n:"guest",t,d:today()});renderDeco();renderDecoEd();return toast("Signed! (Preview only)");}
+ if(!ME)return toast("Log in on the home page to sign ♡");
+ inp.value="";sb.from("guestbook_comments").insert({page:S.pid,author:ME.id,body:t}).then(async r=>{if(r.error)return toast(/slow/i.test(r.error.message)?"Slow down a little ♡":r.error.message);await loadGB(S.pid);toast("Signed ♡");});});
 
 /* decor editor */
 const decOpen=new Set(),FACT={gb:()=>({n:"guest",t:"hi ♡",d:today()}),msg:()=>({me:0,t:"hi"}),entry:()=>({d:today(),t:"new entry",b:""})};
@@ -1150,7 +1153,7 @@ function typeEd(it){
   +`<div><div class="lbl">Who shows next to a comment</div><div class="chips">${[["initial","Initial of their handle"],["pfp","Their picture"],["none","Nothing"]].map(([v,n])=>`<button type="button" data-set="o.avatar" data-v="${v}" data-did="${id}" aria-pressed="${o.avatar===v}">${n}</button>`).join("")}</div>
   <small>Initials use a color from the page being signed (change it with “Initial color” below).</small></div>`
   +`<label>Button text (blank hides it)${pin(id,"o.btn",o.btn,"chat")}</label><div class="lbl">Comments</div>`
-  +o.entries.map((e,i)=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(e.n)}</b> ${esc(e.t)}</span>${rm("o.entries",i)}</div>`).join("")||`<p class="note">No comments yet.</p>`;
+  +(S.pid?((GBC[S.pid]||[]).map(e=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(e.n)}</b> ${esc(e.t)}</span>${ME&&e.aid!==ME.id?`<button type="button" class="ibtn" data-gbrep="${e.id}" aria-label="Report" title="Report">&#9873;</button>`:""}<button type="button" class="ibtn" data-gbdel="${e.id}" aria-label="Delete" title="Delete">&#10005;</button></div>`).join("")||`<p class="note">No comments yet.</p>`):(o.entries.map((e,i)=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(e.n)}</b> ${esc(e.t)}</span>${rm("o.entries",i)}</div>`).join("")||`<p class="note">No comments yet.</p>`));
  if(it.type==="chat")return `<label>Button text (blank hides it)${pin(id,"o.btn",o.btn,"chat")}</label>`
   +o.msgs.map((m,i)=>`<div class="mini"><div class="lbtns" style="flex-wrap:nowrap">${pin(id,`o.msgs.${i}.t`,m.t,"message")}<label class="tog"><input type="checkbox" data-did="${id}" data-p="o.msgs.${i}.me" ${m.me?"checked":""}>mine</label>${rm("o.msgs",i)}</div></div>`).join("")+add("o.msgs","msg","+ message");
  if(it.type==="gallery")return tg("o.count","Show the picture count")+`<label class="sbtn pill">add pictures<input type="file" accept="image/*" multiple data-gal="${id}" hidden></label><small>1MB each, up to 12. Empty frames show until you add some.</small>`
@@ -1322,14 +1325,17 @@ const BADGES=["admin","friend","cute","vip","early"];
 async function openAdmin(){let d=$("adm");if(!d){d=document.createElement("dialog");d.id="adm";d.style.cssText="width:min(94vw,720px);max-height:88vh;overflow:auto";document.body.appendChild(d);
  d.addEventListener("click",async e=>{if(e.target===d)return d.close();const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
   if(a==="gen"){const {data,error}=await sb.rpc("gen_invites",{n:+$("adm-n").value,p_note:$("adm-note").value||null});if(error)return toast(error.message);d.dataset.new=data.join("  ");}
+  else if(a==="tk"){const {error}=await sb.from("tickets").update({status:b.dataset.s}).eq("id",b.dataset.id);if(error)return toast(error.message);}
+  else if(a==="tkdel"){const {error}=await sb.from("guestbook_comments").delete().eq("id",b.dataset.cid);if(error)return toast(error.message);toast("Comment deleted");}
   else{const P=d._p.find(x=>x.id===b.dataset.id);let bd=new Set(P.badges||[]);if(a==="rm")bd.delete(b.dataset.b);else{const v=d.querySelector(`[data-sel="${P.id}"]`).value;bd.add(v);}
    const {error}=await sb.from("profiles").update({badges:[...bd]}).eq("id",P.id);if(error)return toast(error.message);}
   openAdmin();});}
- const [P,I,L,V,K]=await Promise.all([sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured").order("claimed_at",{ascending:false}),sb.from("invites").select("*").order("created_at",{ascending:false}),sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300),sb.from("page_views").select("page,viewer,visitor,device,referrer,domain,at").order("at",{ascending:false}).limit(40),sb.from("page_likes").select("voter,page,created_at").order("created_at",{ascending:false}).limit(40)]);
+ const [P,I,L,V,K,T]=await Promise.all([sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured").order("claimed_at",{ascending:false}),sb.from("invites").select("*").order("created_at",{ascending:false}),sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300),sb.from("page_views").select("page,viewer,visitor,device,referrer,domain,at").order("at",{ascending:false}).limit(40),sb.from("page_likes").select("voter,page,created_at").order("created_at",{ascending:false}).limit(40),sb.from("tickets").select("*").order("created_at",{ascending:false}).limit(50)]);
  const ps=P.data||[];d._p=ps;const hm=Object.fromEntries(ps.map(p=>[p.id,p.handle])),dv={};(L.data||[]).forEach(l=>(dv[l.user_id]=dv[l.user_id]||new Set()).add(l.device));
- const dt=t=>t?new Date(t).toLocaleDateString():"";
+ const dt=t=>t?new Date(t).toLocaleDateString():"";const tk=(T&&T.data)||[];
  d.innerHTML=`<button class="close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button><h2 class="modal-title">★ Admin</h2>
  <div class="scard"><b>Make invite codes</b><div class="lbtns"><select id="adm-n"><option>1</option><option>5</option><option>10</option></select><input id="adm-note" type="text" placeholder="who is it for? (optional)"><button class="pill solid sm" data-a="gen">Generate</button></div>${d.dataset.new?`<p style="word-break:break-all;font-weight:700">${esc(d.dataset.new)}</p>`:""}</div>
+ <h3>Tickets (${tk.filter(t=>t.status==="open").length} open)</h3>${tk.map(t=>`<div class="scard"><b>${esc(t.kind)}</b> <small>from @${esc(hm[t.reporter]||"?")}${t.target_handle?` about @${esc(t.target_handle)}`:""} · ${dt(t.created_at)} · ${esc(t.status)}</small>${t.comment_text?`<small>comment: ${esc(t.comment_text)}</small>`:""}<div>${esc(t.body)}</div>${t.status==="open"?`<div class="lbtns">${t.comment_id?`<button class="pill sm" data-a="tkdel" data-cid="${t.comment_id}">delete comment</button>`:""}<button class="pill solid sm" data-a="tk" data-s="resolved" data-id="${t.id}">resolve</button><button class="pill ghost sm" data-a="tk" data-s="dismissed" data-id="${t.id}">dismiss</button></div>`:""}</div>`).join("")||'<div class="dnote">no tickets</div>'}
  <h3>Members (${ps.length})</h3>${ps.map(p=>`<div class="scard"><b>@${esc(p.handle)}</b> <small>${esc(p.display_name||"")} · ${esc(p.domain||"")} · claimed ${dt(p.claimed_at)} · invite ${esc(p.invite_code||"-")}</small><small>views ${p.views} · likes ${p.likes}${p.featured?" · featured":""} · devices: ${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</small><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${BADGES.map(x=>`<option>${x}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>`).join("")}
  <h3>Invites</h3>${(I.data||[]).map(i=>`<div class="dnote"><b>${esc(i.code)}</b> ${i.used_by?`used by @${esc(hm[i.used_by]||"?")} on ${dt(i.used_at)}`:"unused"}${i.note?` · ${esc(i.note)}`:""}</div>`).join("")}
  <h3>Recent views</h3>${(V.data||[]).map(v=>`<div class="dnote">@${esc(hm[v.page]||"?")} ← ${v.viewer?"@"+esc(hm[v.viewer]||"?"):"guest "+esc((v.visitor||"").slice(0,6))} · ${esc(v.device||"")} · ${esc(v.domain||"")}${v.referrer?" · from "+esc(v.referrer):""} · ${new Date(v.at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}
@@ -1349,7 +1355,7 @@ async function offload(o,uid){for(const k in o){const v=o[k];
 function addFont(f){if(!f||FOPT.includes(f.name))return;let st=document.getElementById("cfonts");if(!st){st=document.createElement("style");st.id="cfonts";document.head.appendChild(st);}
  st.textContent+=`@font-face{font-family:"${f.name}";src:url("${f.url}");font-display:swap}`;FONTS["c_"+f.name]=f.name;FOPT.push(f.name);
  document.querySelectorAll("#fonts-card select").forEach(x=>x.insertAdjacentHTML("beforeend",`<option>${esc(f.name)}</option>`));}
-function rowPage(d){const p=Object.assign(structuredClone(DEFAULT),d.page||{});Object.assign(p,{handle:d.handle,name:d.display_name||d.handle,feat:d.featured,views:d.views,likes:d.likes,pfp:d.pfp_url||""});(p.cfonts||[]).forEach(addFont);return p;}
+function rowPage(d){const p=Object.assign(structuredClone(DEFAULT),d.page||{});Object.assign(p,{pid:d.id,handle:d.handle,name:d.display_name||d.handle,feat:d.featured,views:d.views,likes:d.likes,pfp:d.pfp_url||""});(p.cfonts||[]).forEach(addFont);return p;}
 $("font-f").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!ME)return toast("Log in first");if(f.size>3e6)return toast("3MB max");
  const ext=(f.name.split(".").pop()||"").toLowerCase();if(!["ttf","otf","woff","woff2"].includes(ext))return toast("Use .ttf .otf .woff or .woff2");
  const name=f.name.replace(/\.[^.]+$/,"").replace(/[^\w -]/g,"").slice(0,30)||"MyFont",path=`${ME.id}/fonts/${Date.now()}.${ext}`;
@@ -1398,6 +1404,40 @@ async function chatRender(){const d=$("chat");if(!d||!ME)return;
   const un=th.filter(m=>m.recipient===ME.id&&!m.read_at);if(un.length)sb.from("messages").update({read_at:new Date().toISOString()}).in("id",un.map(m=>m.id));}
  else{const last={};M.forEach(m=>last[peerOf(m)]=m);const rows=Object.entries(last).reverse();
   d.innerHTML=`<div style="height:100%;overflow:auto"><div class="srow" style="${bar}"><h2 style="margin:0">&#9993; Messages</h2>${X}</div><div style="padding:12px;display:grid;gap:8px">${rows.map(([id,m])=>{const p=hm[id]||{handle:"?"},un=m.recipient===ME.id&&!m.read_at;return `<button type="button" class="scard" data-c="peer" data-id="${id}" style="text-align:left;cursor:pointer"><b>@${esc(p.handle)}${un?" •":""}</b><small>${esc(m.body.slice(0,60))}</small></button>`;}).join("")||'<p class="note">no messages yet. Tap the mail icon on someone\'s guestbook to start one ♡</p>'}</div></div>`;}}
+/* ===== guestbook comments + tickets ===== */
+async function loadGB(pid){
+ const {data}=await sb.from("guestbook_comments").select("id,author,body,created_at").eq("page",pid).order("created_at",{ascending:false}).limit(100),rows=data||[],ids=[...new Set(rows.map(r=>r.author))];
+ const pr=ids.length?(await sb.from("profiles").select("id,handle").in("id",ids)).data||[]:[],hm=Object.fromEntries(pr.map(p=>[p.id,p.handle]));
+ GBC[pid]=rows.map(r=>({id:r.id,aid:r.author,n:hm[r.author]||"?",t:r.body,d:new Date(r.created_at).toLocaleDateString("en-US")}));
+ if(S&&S.pid===pid){renderDeco();try{renderDecoEd();}catch(x){}}}
+document.addEventListener("click",async e=>{
+ const del=e.target.closest("[data-gbdel]"),rep=e.target.closest("[data-gbrep]");if(!del&&!rep)return;
+ if(!ME)await loadMe();if(!ME)return toast("Log in first ♡");
+ if(del){if(!confirm("Delete this comment?"))return;
+  const {error}=await sb.from("guestbook_comments").delete().eq("id",del.dataset.gbdel);if(error)return toast(error.message);await loadGB(S.pid);toast("Deleted");}
+ else{const c=(GBC[S.pid]||[]).find(x=>x.id===rep.dataset.gbrep);if(c)openTickets(c);}},true);
+let TXP=null;
+async function openTickets(comment){
+ if(!ME)await loadMe();if(!ME)return toast("Log in to send a ticket ♡");
+ TXP=comment&&comment.id?comment:null;
+ let d=$("tix");if(!d){d=document.createElement("dialog");d.id="tix";document.body.appendChild(d);
+  d.addEventListener("click",e=>{if(e.target===d)d.close();});
+  d.addEventListener("submit",async e=>{e.preventDefault();
+   const kind=$("tix-k").value,body=$("tix-m").value.trim();if(!body)return toast("Tell us what happened first.");
+   const w=$("tix-w"),row={reporter:ME.id,kind,body,target_handle:w?(w.value.replace(/^@/,"").trim().toLowerCase()||null):null};
+   if(TXP&&kind==="comment"){row.comment_id=TXP.id;row.comment_text=TXP.t.slice(0,200);row.target_handle=TXP.n;}
+   const {error}=await sb.from("tickets").insert(row);if(error)return toast(/slow/i.test(error.message)?"Slow down a little ♡":error.message);
+   toast("Ticket sent ♡");TXP=null;renderTix();});}
+ await renderTix();}
+async function renderTix(){const d=$("tix");
+ const {data}=await sb.from("tickets").select("id,kind,target_handle,body,status,created_at").eq("reporter",ME.id).order("created_at",{ascending:false}).limit(20);
+ const K={user:"Report a page",comment:"Report a comment",bug:"Bug / problem",other:"Something else"};
+ d.innerHTML=`<button class="close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button><h2 class="modal-title">&#9873; Tickets</h2>
+ <form><label>What is this about?<select id="tix-k">${Object.entries(K).map(([v,n])=>`<option value="${v}"${(TXP?"comment":"user")===v?" selected":""}>${n}</option>`).join("")}</select></label>
+ ${TXP?`<div class="dnote">Comment by @${esc(TXP.n)}: ${esc(TXP.t)}</div>`:`<label>Page handle (if it's about someone)<input id="tix-w" type="text" placeholder="@handle" autocomplete="off"></label>`}
+ <label>Details<textarea id="tix-m" maxlength="1000" placeholder="what happened?"></textarea></label><button class="pill solid" type="submit">Send ticket</button></form>
+ <h3 style="margin:18px 0 8px">Your tickets</h3>${(data||[]).map(t=>`<div class="dnote"><b>${esc(K[t.kind]||t.kind)}</b>${t.target_handle?" · @"+esc(t.target_handle):""} · ${esc(t.status)} · ${new Date(t.created_at).toLocaleDateString()}<br>${esc(t.body.slice(0,120))}</div>`).join("")||'<div class="dnote">none yet</div>'}`;
+ if(!d.open)d.showModal();}
 route();
 </script>
 </body>
