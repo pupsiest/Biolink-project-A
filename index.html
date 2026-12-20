@@ -906,7 +906,7 @@ $("to-dash").onclick=async()=>{await loadMe();openDash();};
 $("login").onsubmit=async e=>{e.preventDefault();const h=$("l-handle").value.toLowerCase();
  if(!HANDLE_RE.test(h))return say($("login-msg"),"Enter your handle (1 to 20 letters, numbers, or - _ ! ^).","bad");
  const r=await sb.auth.signInWithPassword({email:hex(h),password:$("l-pw").value});
- if(r.error)return say($("login-msg"),"Wrong handle or password.","bad");
+ if(r.error)return say($("login-msg"),/banned/i.test(r.error.message)?"This account has been banned.":"Wrong handle or password.","bad");
  await loadMe();if(!ME){await sb.auth.signOut();return say($("login-msg"),"That login has no handle yet. Sign up with an invite code, using the same handle and password."+(window.LOADERR?" ("+window.LOADERR+")":""),"bad");}
  sb.from("login_logs").insert({user_id:ME.id,device:dev()});pendingH=ME.handle;openDash();};
 
@@ -1631,29 +1631,119 @@ $("pfp-f").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return
 
 /* admin panel (data is protected by the database, not just this button) */
 const BADGES=["admin","staff","founder","verified","friend","vip","early","supporter"];
-async function openAdmin(){let d=$("adm");if(!d){d=document.createElement("dialog");d.id="adm";d.style.cssText="width:min(94vw,720px);max-height:88vh;overflow:auto";document.body.appendChild(d);
- d.addEventListener("click",async e=>{if(e.target===d)return d.close();const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
-  if(a==="gen"){const {data,error}=await sb.rpc("gen_invites",{n:+$("adm-n").value,p_note:$("adm-note").value||null});if(error)return toast(error.message);d.dataset.new=data.join("  ");}
-  else if(a==="tk"){const {error}=await sb.from("tickets").update({status:b.dataset.s}).eq("id",b.dataset.id);if(error)return toast(error.message);}
-  else if(a==="hdel"){if(!confirm("Remove @"+b.dataset.h+"? Its page is deleted."))return;const {error}=await sb.from("handles").delete().eq("handle",b.dataset.h);if(error)return toast(error.message);toast("Removed @"+b.dataset.h);}
-  else if(a==="tkdel"){const {error}=await sb.from("guestbook_comments").delete().eq("id",b.dataset.cid);if(error)return toast(error.message);toast("Comment deleted");}
-  else if(a==="slot"){const P=d._p.find(x=>x.id===b.dataset.id),n=Math.min(10,Math.max(3,(P.handle_slots||3)+ +b.dataset.d));const {error}=await sb.from("profiles").update({handle_slots:n}).eq("id",P.id);if(error)return toast(error.message);toast("@"+P.handle+" now has "+n+" handle slots");}
-  else if(a==="cgrant"){const P=d._p.find(x=>x.id===b.dataset.id),inp=d.querySelector(`[data-cin="${P.id}"]`),h=normH(inp.value.trim());if(!h)return toast("Type a handle first");
-   if(!confirm("Grant @"+h+" to @"+P.handle+"?\n\n"+DOMAINS.map(x=>x+"/"+h).join("\n")))return;
-   const {error}=await sb.rpc("admin_grant_custom_handle",{p_user:P.id,p_handle:h});if(error)return toast(error.message);toast("Granted @"+h+" to @"+P.handle);}
-  else{const P=d._p.find(x=>x.id===b.dataset.id);let bd=new Set(P.badges||[]);if(a==="rm")bd.delete(b.dataset.b);else{const v=d.querySelector(`[data-sel="${P.id}"]`).value;bd.add(v);}
-   const {error}=await sb.from("profiles").update({badges:[...bd]}).eq("id",P.id);if(error)return toast(error.message);}
-  openAdmin();});}
- const [P,I,L,V,K,T,HX]=await Promise.all([sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured,handle_slots").order("claimed_at",{ascending:false}),sb.from("invites").select("*").order("created_at",{ascending:false}),sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300),sb.from("page_views").select("page,viewer,visitor,device,referrer,domain,at,handle").order("at",{ascending:false}).limit(40),sb.from("page_likes").select("voter,page,created_at").order("created_at",{ascending:false}).limit(40),sb.from("tickets").select("*").order("created_at",{ascending:false}).limit(50),sb.from("handles").select("handle,user_id,slot,is_custom").order("slot")]);
- const ps=P.data||[];d._p=ps;const rk=Object.fromEntries([...ps].sort((a,b)=>new Date(a.claimed_at||0)-new Date(b.claimed_at||0)).map((p,i)=>[p.id,i+1]));const hm=Object.fromEntries(ps.map(p=>[p.id,p.handle])),dv={};(L.data||[]).forEach(l=>(dv[l.user_id]=dv[l.user_id]||new Set()).add(l.device));
- const xh={},CH=new Set();((HX&&HX.data)||[]).forEach(r=>{(xh[r.user_id]=xh[r.user_id]||[]).push(r.handle);if(r.is_custom)CH.add(r.handle);});const dt=t=>t?new Date(t).toLocaleDateString():"";const tk=(T&&T.data)||[];
- d.innerHTML=`<button class="close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button><h2 class="modal-title">★ Admin</h2>
- <div class="scard"><b>Make invite codes</b><div class="lbtns"><select id="adm-n"><option>1</option><option>5</option><option>10</option></select><input id="adm-note" type="text" placeholder="who is it for? (optional)"><button class="pill solid sm" data-a="gen">Generate</button></div>${d.dataset.new?`<p style="word-break:break-all;font-weight:700">${esc(d.dataset.new)}</p>`:""}</div>
- <h3>Tickets (${tk.filter(t=>t.status==="open").length} open)</h3>${tk.map(t=>`<div class="scard"><b>${esc(t.kind)}</b> <small>from @${esc(hm[t.reporter]||"?")}${t.target_handle?` about @${esc(t.target_handle)}`:""} · ${dt(t.created_at)} · ${esc(t.status)}</small>${t.comment_text?`<small>comment: ${esc(t.comment_text)}</small>`:""}<div>${esc(t.body)}</div>${t.status==="open"?`<div class="lbtns">${t.comment_id?`<button class="pill sm" data-a="tkdel" data-cid="${t.comment_id}">delete comment</button>`:""}<button class="pill solid sm" data-a="tk" data-s="resolved" data-id="${t.id}">resolve</button><button class="pill ghost sm" data-a="tk" data-s="dismissed" data-id="${t.id}">dismiss</button></div>`:""}</div>`).join("")||'<div class="dnote">no tickets</div>'}
- <h3>Members (${ps.length})</h3>${ps.map(p=>`<div class="scard"><b>@${esc(p.handle)}</b> <small>member #${rk[p.id]} · ${esc(p.display_name||"")} · ${esc(p.domain||"")} · claimed ${dt(p.claimed_at)} · invite ${esc(p.invite_code||"-")}</small>${(xh[p.id]||[]).length?`<small>other handles: ${xh[p.id].map(x=>`@${esc(x)}${CH.has(x)?" ★":""} <button type="button" class="pill sm" data-a="hdel" data-h="${esc(x)}" title="remove this handle">✕</button>`).join(" · ")}</small>`:""}<small>views ${p.views} · likes ${p.likes}${p.featured?" · featured":""} · devices: ${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</small><div class="lbtns"><small>handle slots: <b>${p.handle_slots||3}</b></small><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="-1" aria-label="Fewer slots">&minus;</button><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="1" aria-label="More slots">+</button></div><div class="lbtns"><small>custom handle:</small><input type="text" data-cin="${p.id}" maxlength="40" placeholder="🐾 or (◕‿◕)" autocomplete="off" aria-label="Custom handle for @${esc(p.handle)}"><button type="button" class="pill solid sm" data-a="cgrant" data-id="${p.id}">Grant</button></div><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${BADGES.map(x=>`<option>${x}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>`).join("")}
- <h3>Invites</h3>${(I.data||[]).map(i=>`<div class="dnote"><b>${esc(i.code)}</b> ${i.used_by?`used by @${esc(hm[i.used_by]||"?")} on ${dt(i.used_at)}`:"unused"}${i.note?` · ${esc(i.note)}`:""}</div>`).join("")}
- <h3>Recent views</h3>${(V.data||[]).map(v=>`<div class="dnote">@${esc(v.handle||hm[v.page]||"?")} ← ${v.viewer?"@"+esc(hm[v.viewer]||"?"):"guest "+esc((v.visitor||"").slice(0,6))} · ${esc(v.device||"")} · ${esc(v.domain||"")}${v.referrer?" · from "+esc(v.referrer):""} · ${new Date(v.at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}
- <h3>Recent likes</h3>${(K.data||[]).map(k=>`<div class="dnote">@${esc(hm[k.voter]||"?")} liked @${esc(hm[k.page]||"?")} · ${new Date(k.created_at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}`;
+const ADM_CSS=`
+#adm{padding:22px}
+#adm .astats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:6px 0 14px}
+#adm .astat{background:var(--p3);border:2px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center}
+#adm .astat b{display:block;font-size:1.35rem;line-height:1.2}
+#adm .astat span{font-size:.78rem;color:var(--mist);font-weight:700}
+#adm .atabs{margin-bottom:14px}
+#adm .apane{display:none}#adm .apane.on{display:block}
+#adm .tchart{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:6px}
+#adm .tcol{border:2px solid var(--line);border-radius:20px;padding:12px;display:grid;gap:8px;align-content:start}
+#adm .tcol h4{margin:0 0 2px;display:flex;justify-content:space-between;align-items:center}
+#adm .tcode{border:2px solid var(--p1);background:var(--p3);border-radius:14px;padding:10px 12px;display:grid;gap:3px}
+#adm .tcode code{font-weight:800;letter-spacing:.03em;word-break:break-all}
+#adm .tcode small{color:var(--mist);font-weight:600}
+#adm details.mcard{border:2px solid var(--line);border-radius:20px;background:#fff;margin-bottom:10px;overflow:hidden}
+#adm details.mcard[open]{border-color:var(--rosed)}
+#adm details.mcard>summary{cursor:pointer;padding:12px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none}
+#adm details.mcard>summary::-webkit-details-marker{display:none}
+#adm .mbody{padding:12px 14px 14px;display:grid;gap:14px;border-top:2px solid var(--p1)}
+#adm .num{background:var(--rose);color:#7d4f6c;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.85rem}
+#adm .tag{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700;background:var(--p1)}
+#adm .tag.bad{background:#fde2e2;color:#a33}
+#adm .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#adm .kv>div{background:var(--p3);border-radius:12px;padding:8px 10px;font-weight:600;word-break:break-word}
+#adm .kv small{display:block;color:var(--mist);font-size:.74rem;font-weight:700}
+#adm .sec{display:grid;gap:8px}
+#adm .sec>h5{margin:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mist)}
+#adm .banbox{background:#fde2e2;color:#a33;border-radius:12px;padding:8px 12px;font-weight:700}
+`;
+function admTabs(d){const t=d.dataset.tab||"members";d.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tab===t));d.querySelectorAll(".apane").forEach(x=>x.classList.toggle("on",x.dataset.pane===t));}
+function admFilter(d){const q=(d.dataset.q||"").trim().toLowerCase();d.querySelectorAll("details.mcard").forEach(x=>{x.hidden=!!q&&!x.dataset.s.includes(q);});}
+const rndPw=()=>{const c="abcdefghjkmnpqrstuvwxyz23456789";return [...crypto.getRandomValues(new Uint32Array(10))].map(x=>c[x%c.length]).join("");};
+async function openAdmin(){let d=$("adm");
+ if(!document.getElementById("adm-css")){const st=document.createElement("style");st.id="adm-css";st.textContent=ADM_CSS;document.head.appendChild(st);}
+ if(!d){d=document.createElement("dialog");d.id="adm";d.style.cssText="width:min(94vw,860px);max-height:88vh;overflow:auto";document.body.appendChild(d);d._open=new Set();
+  d.addEventListener("toggle",e=>{const x=e.target;if(x.classList&&x.classList.contains("mcard")){x.open?d._open.add(x.dataset.id):d._open.delete(x.dataset.id);}},true);
+  d.addEventListener("input",e=>{if(e.target.id!=="adm-q")return;d.dataset.q=e.target.value;admFilter(d);});
+  d.addEventListener("click",async e=>{if(e.target===d)return d.close();
+   const tb=e.target.closest("[data-tab]");if(tb){d.dataset.tab=tb.dataset.tab;return admTabs(d);}
+   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,P=b.dataset.id?d._p.find(x=>x.id===b.dataset.id):null;
+   const fail=r=>{if(r&&r.error){toast(r.error.message);return true;}return false;};
+   if(a==="gen"){const {data,error}=await sb.rpc("gen_invites",{n:+$("adm-n").value,p_note:$("adm-note").value||null});if(error)return toast(error.message);d.dataset.new=data.join("  ");d.dataset.tab="invites";}
+   else if(a==="cpy"){navigator.clipboard?navigator.clipboard.writeText(b.dataset.c).then(()=>toast("Copied!"),()=>toast("Couldn't copy")):toast("Couldn't copy");return;}
+   else if(a==="icdel"){if(!confirm("Delete code "+b.dataset.c+"?"))return;if(fail(await sb.rpc("admin_delete_invite",{p_code:b.dataset.c})))return;toast("Code deleted");}
+   else if(a==="tk"){if(fail(await sb.from("tickets").update({status:b.dataset.s}).eq("id",b.dataset.id)))return;}
+   else if(a==="tkdel"){if(fail(await sb.from("guestbook_comments").delete().eq("id",b.dataset.cid)))return;toast("Comment deleted");}
+   else if(a==="hdel"){if(!confirm("Remove @"+b.dataset.h+"? Its page is deleted."))return;if(fail(await sb.from("handles").delete().eq("handle",b.dataset.h)))return;toast("Removed @"+b.dataset.h);}
+   else if(a==="slot"){const n=Math.min(10,Math.max(3,(P.handle_slots||3)+ +b.dataset.d));if(fail(await sb.from("profiles").update({handle_slots:n}).eq("id",P.id)))return;toast("@"+P.handle+" now has "+n+" handle slots");}
+   else if(a==="cgrant"){const inp=d.querySelector(`[data-cin="${P.id}"]`),h=normH(inp.value.trim());if(!h)return toast("Type a handle first");
+    if(!confirm("Grant @"+h+" to @"+P.handle+"?\n\n"+DOMAINS.map(x=>x+"/"+h).join("\n")))return;
+    if(fail(await sb.rpc("admin_grant_custom_handle",{p_user:P.id,p_handle:h})))return;toast("Granted @"+h+" to @"+P.handle);}
+   else if(a==="feat"){if(fail(await sb.rpc("admin_set_featured",{p_user:P.id,p_value:b.dataset.v==="true"})))return;toast(b.dataset.v==="true"?"Featured @"+P.handle:"Unfeatured @"+P.handle);}
+   else if(a==="pw"){const np=prompt("New password for @"+P.handle+" (8+ characters).\nLeave blank to make a random one.");if(np===null)return;const pw=np||rndPw();if(pw.length<8)return toast("Use at least 8 characters");
+    if(fail(await sb.rpc("admin_set_password",{p_user:P.id,p_password:pw})))return;prompt("Done. @"+P.handle+" was signed out everywhere. Copy their new password and send it to them:",pw);}
+   else if(a==="out"){if(!confirm("Sign @"+P.handle+" out of every device?"))return;if(fail(await sb.rpc("admin_signout_user",{p_user:P.id})))return;toast("Signed @"+P.handle+" out everywhere");}
+   else if(a==="ban"){const r=prompt("Ban @"+P.handle+"?\nThey're signed out, can't log in, and their page is hidden.\nReason (optional):");if(r===null)return;if(fail(await sb.rpc("admin_ban_user",{p_user:P.id,p_reason:r||null})))return;toast("Banned @"+P.handle);}
+   else if(a==="unban"){if(!confirm("Restore @"+P.handle+"?\nThey can log in again and their page comes back."))return;if(fail(await sb.rpc("admin_unban_user",{p_user:P.id})))return;toast("Restored @"+P.handle);}
+   else if(a==="del"){const t=prompt("Permanently delete @"+P.handle+"?\nTheir login, page, handles and comments are erased. This can't be undone.\nType their handle to confirm:");if(t===null)return;if(t.trim().toLowerCase()!==P.handle)return toast("That didn't match, nothing was deleted");
+    if(fail(await sb.rpc("admin_delete_user",{p_user:P.id})))return;d._open.delete(P.id);toast("Deleted @"+P.handle);}
+   else if(a==="rm"||a==="add"){let bd=new Set(P.badges||[]);if(a==="rm")bd.delete(b.dataset.b);else bd.add(d.querySelector(`[data-sel="${P.id}"]`).value);
+    if(fail(await sb.from("profiles").update({badges:[...bd]}).eq("id",P.id)))return;}
+   openAdmin();});}
+ const [P,I,L,V,K,T,HX,AL]=await Promise.all([
+  sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured,handle_slots,banned,ban_reason").order("claimed_at",{ascending:false}),
+  sb.from("invites").select("*").order("created_at",{ascending:false}),
+  sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300),
+  sb.from("page_views").select("page,viewer,visitor,device,referrer,domain,at,handle").order("at",{ascending:false}).limit(40),
+  sb.from("page_likes").select("voter,page,created_at").order("created_at",{ascending:false}).limit(40),
+  sb.from("tickets").select("*").order("created_at",{ascending:false}).limit(50),
+  sb.from("handles").select("handle,user_id,slot,is_custom").order("slot"),
+  sb.from("admin_log").select("at,action,target,detail").order("at",{ascending:false}).limit(30)]);
+ const head=`<button class="close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button><h2 class="modal-title">★ Admin</h2>`;
+ if(P.error){d.innerHTML=head+`<div class="scard"><b>Couldn't load members</b><small>${esc(P.error.message)}</small><small>If this mentions a missing column, run update5.sql in Supabase first.</small></div>`;if(!d.open)d.showModal();return;}
+ const ps=P.data||[];d._p=ps;
+ const rk=Object.fromEntries([...ps].sort((a,b)=>new Date(a.claimed_at||0)-new Date(b.claimed_at||0)).map((p,i)=>[p.id,i+1]));
+ const byId=Object.fromEntries(ps.map(p=>[p.id,p])),hm=Object.fromEntries(ps.map(p=>[p.id,p.handle])),dv={};
+ (L.data||[]).forEach(l=>(dv[l.user_id]=dv[l.user_id]||new Set()).add(l.device));
+ const xh={},CH=new Set();((HX&&HX.data)||[]).forEach(r=>{(xh[r.user_id]=xh[r.user_id]||[]).push(r.handle);if(r.is_custom)CH.add(r.handle);});
+ const dt=t=>t?new Date(t).toLocaleDateString():"",dtl=t=>t?new Date(t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"";
+ const tk=(T&&T.data)||[],inv=(I&&I.data)||[],al=(AL&&AL.data)||[];
+ const unused=inv.filter(i=>!i.used_by&&!i.used_at),used=inv.filter(i=>i.used_by||i.used_at).sort((a,b)=>new Date(b.used_at||0)-new Date(a.used_at||0));
+ const openT=tk.filter(t=>t.status==="open").length,tab=d.dataset.tab||"members",q=(d.dataset.q||"").trim().toLowerCase();
+ const member=p=>{const hs=xh[p.id]||[],isAdm=(p.badges||[]).includes("admin"),s=(p.handle+" "+(p.display_name||"")+" "+hs.join(" ")).toLowerCase();
+  return `<details class="mcard" data-id="${p.id}" data-s="${esc(s)}" ${d._open.has(p.id)?"open":""} ${q&&!s.includes(q)?"hidden":""}>
+  <summary><span class="num">#${rk[p.id]}</span><b>@${esc(p.handle)}</b>${p.banned?'<span class="tag bad">banned</span>':""}${(p.badges||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")}<small style="margin-left:auto;color:var(--mist)">joined ${dt(p.claimed_at)}</small></summary>
+  <div class="mbody">
+   <div class="kv"><div><small>Display name</small>${esc(p.display_name||"-")}</div><div><small>Joined</small>${dtl(p.claimed_at)}</div><div><small>Invite used</small>${esc(p.invite_code||"-")}</div><div><small>Views · likes</small>${p.views||0} · ${p.likes||0}</div><div><small>Signed up on</small>${esc(p.domain||"-")}</div><div><small>Devices</small>${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</div></div>
+   ${p.banned?`<div class="banbox">Banned${p.ban_reason?": "+esc(p.ban_reason):""}</div>`:""}
+   <div class="sec"><h5>Handles</h5>
+    ${hs.length?`<div class="chips">${hs.map(x=>`<span class="tag">@${esc(x)}${CH.has(x)?" ★":""}<button type="button" class="pill sm" data-a="hdel" data-h="${esc(x)}" title="remove this handle">✕</button></span>`).join("")}</div>`:`<small>no extra handles</small>`}
+    <div class="lbtns"><small>handle slots: <b>${p.handle_slots||3}</b></small><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="-1" aria-label="Fewer slots">&minus;</button><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="1" aria-label="More slots">+</button></div>
+    <div class="lbtns"><small>custom handle:</small><input type="text" data-cin="${p.id}" maxlength="40" placeholder="🐾 or (◕‿◕)" autocomplete="off" aria-label="Custom handle for @${esc(p.handle)}"><button type="button" class="pill solid sm" data-a="cgrant" data-id="${p.id}">Grant</button></div></div>
+   <div class="sec"><h5>Badges</h5><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${BADGES.map(x=>`<option>${x}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>
+   <div class="sec"><h5>Account</h5>
+    <div class="lbtns"><button type="button" class="pill ghost sm" data-a="feat" data-id="${p.id}" data-v="${!p.featured}">${p.featured?"Unfeature":"Feature"}</button>${isAdm?"":`<button type="button" class="pill ghost sm" data-a="pw" data-id="${p.id}">Reset password</button>`}<button type="button" class="pill ghost sm" data-a="out" data-id="${p.id}">Sign out everywhere</button>${isAdm?"":(p.banned?`<button type="button" class="pill solid sm" data-a="unban" data-id="${p.id}">Restore</button>`:`<button type="button" class="pill ghost sm" data-a="ban" data-id="${p.id}">Ban</button>`)+`<button type="button" class="pill danger sm" data-a="del" data-id="${p.id}">Delete account</button>`}</div>
+    ${isAdm?`<small>Remove the admin badge first to reset, ban or delete this account.</small>`:""}</div>
+  </div></details>`;};
+ const codeUnused=i=>`<div class="tcode"><code>${esc(i.code)}</code><small>${i.note?"for "+esc(i.note)+" · ":""}made ${dt(i.created_at)}</small><div class="lbtns"><button type="button" class="pill ghost sm" data-a="cpy" data-c="${esc(i.code)}">copy</button><button type="button" class="pill ghost sm" data-a="icdel" data-c="${esc(i.code)}">delete</button></div></div>`;
+ const codeUsed=i=>{const u=byId[i.used_by];return `<div class="tcode"><code>${esc(i.code)}</code><small>${i.note?"invite for "+esc(i.note):"no note"}</small><small>claimed by ${u?`<b>@${esc(u.handle)}</b> (#${rk[u.id]})`:"a deleted account"}${i.used_at?" · "+dtl(i.used_at):""}</small></div>`;};
+ d.innerHTML=head+`
+ <div class="astats"><div class="astat"><b>${ps.length}</b><span>members</span></div><div class="astat"><b>${ps.filter(p=>p.banned).length}</b><span>banned</span></div><div class="astat"><b>${unused.length}</b><span>unused codes</span></div><div class="astat"><b>${openT}</b><span>open tickets</span></div></div>
+ <div class="chips atabs">${[["members","Members"],["invites","Invites"],["tickets","Tickets"+(openT?" ("+openT+")":"")],["activity","Activity"]].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join("")}</div>
+ <div class="apane" data-pane="members"><input type="search" id="adm-q" placeholder="Search members…" value="${esc(d.dataset.q||"")}" style="width:100%;margin-bottom:12px" autocomplete="off">${ps.map(member).join("")||'<div class="dnote">no members yet</div>'}</div>
+ <div class="apane" data-pane="invites">
+  <div class="scard"><b>Make invite codes</b><div class="lbtns"><select id="adm-n"><option>1</option><option>5</option><option>10</option></select><input id="adm-note" type="text" placeholder="who is it for? (optional)"><button class="pill solid sm" data-a="gen">Generate</button></div>${d.dataset.new?`<p style="word-break:break-all;font-weight:700;margin:0">${esc(d.dataset.new)}</p>`:""}</div>
+  <div class="tchart"><div class="tcol"><h4>Unused <span class="tag">${unused.length}</span></h4>${unused.map(codeUnused).join("")||'<div class="dnote">none left. Make some above.</div>'}</div>
+  <div class="tcol"><h4>Used <span class="tag">${used.length}</span></h4>${used.map(codeUsed).join("")||'<div class="dnote">none used yet</div>'}</div></div></div>
+ <div class="apane" data-pane="tickets">${tk.map(t=>`<div class="scard"><b>${esc(t.kind)}</b> <small>from @${esc(hm[t.reporter]||"?")}${t.target_handle?` about @${esc(t.target_handle)}`:""} · ${dt(t.created_at)} · ${esc(t.status)}</small>${t.comment_text?`<small>comment: ${esc(t.comment_text)}</small>`:""}<div>${esc(t.body)}</div>${t.status==="open"?`<div class="lbtns">${t.comment_id?`<button class="pill sm" data-a="tkdel" data-cid="${t.comment_id}">delete comment</button>`:""}<button class="pill solid sm" data-a="tk" data-s="resolved" data-id="${t.id}">resolve</button><button class="pill ghost sm" data-a="tk" data-s="dismissed" data-id="${t.id}">dismiss</button></div>`:""}</div>`).join("")||'<div class="dnote">no tickets</div>'}</div>
+ <div class="apane" data-pane="activity">
+  <h3>Admin log</h3>${al.map(l=>`<div class="dnote">${dtl(l.at)} · <b>${esc(l.action)}</b> @${esc(l.target||"")}${l.detail?" · "+esc(l.detail):""}</div>`).join("")||'<div class="dnote">nothing yet</div>'}
+  <h3>Recent views</h3>${(V.data||[]).map(v=>`<div class="dnote">@${esc(v.handle||hm[v.page]||"?")} ← ${v.viewer?"@"+esc(hm[v.viewer]||"?"):"guest "+esc((v.visitor||"").slice(0,6))} · ${esc(v.device||"")} · ${esc(v.domain||"")}${v.referrer?" · from "+esc(v.referrer):""} · ${new Date(v.at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}
+  <h3>Recent likes</h3>${(K.data||[]).map(k=>`<div class="dnote">@${esc(hm[k.voter]||"?")} liked @${esc(hm[k.page]||"?")} · ${new Date(k.created_at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}</div>`;
+ admTabs(d);admFilter(d);
  if(!d.open)d.showModal();}
 
 
@@ -1692,6 +1782,7 @@ async function route(){const h=pathH();if(!isHandle(h))return;
  if(!owner){const x=(await sb.from("handles").select("user_id").eq("handle",h).maybeSingle()).data;
   if(x)owner=(await sb.from("profiles").select("*").eq("id",x.user_id).maybeSingle()).data;}
  if(!owner)return toast("No page called @"+h+" yet");
+ if(owner.banned)return toast("This page isn't available");
  const A=await loadAccount(owner);if(!PAGES[h])return toast("No page called @"+h+" yet");
  const data=owner;S=PAGES[h];editH=h;visiting=true;
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");document.body.classList.add("visiting","public");
