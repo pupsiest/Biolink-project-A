@@ -193,8 +193,9 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
 #pv::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 calc(var(--vig,0)*1px) calc(var(--vig,0)*.4px) rgba(60,40,70,.4)}
 @media (prefers-reduced-motion:reduce){#pv.fx-rb .pvcard,#pv.fx-rb .pvcard *{animation:none}}
 h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small{font-family:var(--f-lab,inherit)}
-.stabs{display:flex;gap:6px;overflow-x:auto;padding:6px;border:2px solid var(--line);border-radius:999px;background:#fff;margin:12px 0;scrollbar-width:none}
-.stabs button{flex:0 0 auto;border:0;background:transparent;border-radius:999px;padding:8px 14px;font-weight:700;color:var(--mist);cursor:pointer}
+#s-q{min-height:56px;font-size:1.05rem;padding:0 22px;border-radius:999px}
+.stabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:8px;border:2px solid var(--line);border-radius:999px;background:#fff;margin:14px 0;min-height:66px;overflow:visible}
+.stabs button{border:0;background:transparent;border-radius:999px;min-height:50px;padding:0 6px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1;font-size:clamp(.82rem,3.6vw,1.08rem);font-weight:700;color:var(--mist);cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .stabs button[aria-selected=true]{background:var(--rose);color:var(--ink)}
 .skins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .sk{position:relative;background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden}
@@ -447,6 +448,21 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
 .st-hover:hover .alist,.st-hover:focus .alist,.st-hover:focus-within .alist{display:flex}.st-hover:hover .ahint,.st-hover:focus .ahint,.st-hover:focus-within .ahint{display:none}
 .pvbadges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 6px}.lay-left .pvbadges{justify-content:flex-start}
 .pbadge{font-size:.75rem;font-weight:700;padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--pa) 55%,#fff);color:#7d4f6c}
+.pbadge{display:inline-flex;align-items:center;gap:5px;line-height:1.15}.pbadge .bi{width:1.15em;height:1.15em;flex:none;object-fit:cover;border-radius:4px}
+.bz-s .pbadge{font-size:.66rem;padding:2px 9px}.bz-l .pbadge{font-size:.92rem;padding:5px 15px}
+.pbadge.bs-soft{background:color-mix(in srgb,var(--bc,var(--pa)) 55%,#fff);color:var(--bsc,#7d4f6c)}
+.pbadge.bs-solid{background:var(--bc,var(--pa));color:var(--bt,#7d4f6c)}
+.pbadge.bs-outline{background:transparent;box-shadow:inset 0 0 0 2px var(--bc,var(--pa));color:inherit}
+.pbadge.bs-glass{background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 2px 10px color-mix(in srgb,var(--bc,var(--pa)) 40%,transparent);color:inherit}
+.pbadge.bs-neon{background:#0e0b14;color:var(--bc,var(--pa));box-shadow:0 0 0 1px var(--bc,var(--pa)),0 0 10px color-mix(in srgb,var(--bc,var(--pa)) 70%,transparent);text-shadow:0 0 6px var(--bc,var(--pa))}
+.pbadge.bs-chrome{background:linear-gradient(135deg,#fafbfd,#b9c1cd 45%,#f1f3f7 55%,#8e98a6);color:#252a31;box-shadow:inset 0 0 0 1px #fff9,0 1px 4px #0003;text-shadow:0 1px 0 #fff8}
+.bd-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:2px solid var(--p1);border-radius:16px;background:var(--p3);margin:6px 0}.bd-row[aria-selected=true]{border-color:var(--rosed);background:var(--p1)}
+.bd-pick{border:0;background:none;padding:2px;cursor:pointer;flex:1;text-align:left}.bd-act{display:flex;gap:4px}
+.bd-act button{width:36px;height:36px;border-radius:50%;border:2px solid var(--p1);background:#fff;cursor:pointer;font-weight:800;color:var(--rosed)}
+.bd-edit{border:2px solid var(--p1);border-radius:20px;padding:14px;display:grid;gap:10px;background:#fff}
+.bd-sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bd-sw button[data-c]{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;color:var(--ink);font-size:.7rem;font-weight:700}.bd-sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--rosed)}
+.bd-ic{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}.bd-ic button{height:46px;border-radius:14px;border:2px solid var(--p1);background:var(--p3);cursor:pointer;color:var(--ink);display:grid;place-items:center}.bd-ic button[aria-pressed=true]{border-color:var(--rosed);background:var(--p1)}.bd-ic .bi{width:24px;height:24px}
+#bd-list .chips button .bi,#bd-opt .chips button .bi{width:1.1em;height:1.1em;vertical-align:-.15em;margin-right:6px}
 .pbadge.sp{background:linear-gradient(135deg,#ffe7a8,#ffc2e0);color:#7a4a2b;box-shadow:0 0 0 2px #fff8,0 2px 8px #e8a0c080}
 .tr-alts .halt{background:transparent!important;box-shadow:inset 0 0 0 2px var(--pa);color:inherit!important}
 .tr-badges .pbadge{background:transparent!important;box-shadow:inset 0 0 0 2px var(--pa)!important;color:inherit!important}
@@ -521,6 +537,12 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
   <div><div class="lbl">Turn borders off</div><div class="chips" id="nb-list"></div><small>Pick what should have no outline. "Everything" removes them all.</small></div>
   <label>Display name<input id="f-name" maxlength="30"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Name effect</div><div class="chips" id="fxs"></div></div>
+  <div id="bd-sec"><div style="font-weight:700;margin-bottom:4px">Badges</div>
+   <p class="note">Pick up to 6 to show as pills under your handles. Tap one of yours to edit its name, color, style and icon. Special badges (like admin) are given by the team.</p>
+   <div id="bd-mine"></div><div id="bd-edit"></div>
+   <div class="lbl" style="margin-top:14px">Add a badge</div><div id="bd-list"></div>
+   <div class="lbl" style="margin-top:14px">Badge look</div><div id="bd-opt"></div>
+  </div>
   <label>Bio<textarea id="f-bio" maxlength="160"></textarea></label>
   <label>Location<input id="f-loc" maxlength="30" placeholder="somewhere quiet"></label>
   <label>Footnote <small style="font-weight:500;color:var(--mist)">(tiny text under your location)</small><input id="f-note" maxlength="60" placeholder="e.g. replies slow, loves mail"></label>
@@ -655,8 +677,6 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
   <div class="sg" data-t="desktop"><h3>Sounds &amp; particles</h3><div class="scard"><label class="srow"><span><b>Interface sounds</b><small>Soft clicks as you tap things.</small></span><input type="checkbox" class="sw" role="switch" id="d-snd" ></label><label class="srow"><span><b>Dashboard particles</b><small>Small sparkles that drift across the screen.</small></span><input type="checkbox" class="sw" role="switch" id="d-part" ></label></div></div>
   <div class="sg" data-t="desktop"><h3>Saving</h3><div class="scard"><label class="srow"><span><b>Autosave</b><small>Saves 2.5 seconds after your last change.</small></span><input type="checkbox" class="sw" role="switch" id="d-auto" ></label></div></div>
   <div class="sg" data-t="desktop"><h3>Status</h3><div class="scard"><input id="st-in" type="text" maxlength="40" placeholder="write your own status..."><div class="chips" id="st-q"></div></div></div>
-  <div class="sg" data-t="badges"><h3>Your badges</h3><div class="scard"><p>Tap a badge to show or hide it on your page. Pick up to 6 to show as pills under your handles. Special badges (like admin) are given by the team.</p><div class="chips" id="bd-list"></div></div>
-   <div class="scard"><b>Your own badge</b><p>A little image only your page has (1MB max).</p><label class="sbtn pill">upload image<input type="file" accept="image/*" id="bd-up" hidden></label><img id="bd-prev" alt="Your badge preview" hidden width="48" height="48"></div></div>
   <div class="sg" data-t="social"><h3>Messages</h3><div class="scard"><label class="srow"><span><b>Allow private messages</b><small>Accounts can message you from your guestbook header.</small></span><input type="checkbox" class="sw" role="switch" id="n-chat" checked></label></div></div>
   <div class="sg" data-t="social"><h3>Notifications</h3><div class="scard"><label class="srow"><span><b>Guestbook comments</b><small>Tell me when someone signs my guestbook.</small></span><input type="checkbox" class="sw" role="switch" id="n-gb" checked></label><label class="srow"><span><b>New chats</b><small>Tell me when someone messages me.</small></span><input type="checkbox" class="sw" role="switch" id="n-ch" checked></label><label class="srow"><span><b>Friend requests</b><small>Tell me when someone adds me.</small></span><input type="checkbox" class="sw" role="switch" id="n-fr" ></label></div></div>
   <div class="sg" data-t="account"><h3>Your handle</h3><div class="scard"><label>Change handle<span class="eye"><input id="h-in" type="text" placeholder="@yourhandle" autocomplete="off"><button type="button" class="pill" data-toast="Handle changes need your backend">change</button></span></label><small>Your links, chats and guestbook move with you.</small></div>
@@ -1024,7 +1044,7 @@ $("e-txt").oninput=e=>S.ent.txt=e.target.value;$("e-bg").oninput=e=>S.ent.bg=e.t
 $("e-auto").oninput=e=>{S.ent.auto=+e.target.value;$("e-auto-v").textContent=S.ent.auto;};
 $("e-play").onclick=playEntrance;
 $("s-q").oninput=sFilter;
-const STABS=[["skins","Skins"],["fonts","Fonts"],["desktop","Desktop"],["badges","Badges"],["social","Social"],["account","Account"]];let sTab="skins",skF="all",FAV=new Set(),AC;
+const STABS=[["skins","Skins"],["fonts","Fonts"],["desktop","Desktop"],["social","Social"],["account","Account"]];let sTab="skins",skF="all",FAV=new Set(),AC;
 function sFilter(){const q=$("s-q").value.toLowerCase();document.querySelectorAll("#p-settings .sg").forEach(g=>g.hidden=q?!g.textContent.toLowerCase().includes(q):g.dataset.t!==sTab);}
 function setTab(t){sTab=t;$("s-q").value="";$("stabs").innerHTML=STABS.map(([k,n])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===t}">${n}</button>`).join("");$("pagelink").textContent=`${location.host||"yoursite"}/${S.handle||"handle"}`;sFilter();}
 $("stabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t);};
@@ -1048,16 +1068,117 @@ document.addEventListener("input",()=>{if(!auto)return;clearTimeout(at);at=setTi
 $("d-part").onchange=e=>{document.querySelectorAll(".parts.fx").forEach(x=>x.remove());if(!e.target.checked||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const d=document.createElement("div");d.className="parts fx";d.setAttribute("aria-hidden","true");d.innerHTML=Array.from({length:14},(_,i)=>`<i class="p-sparkle" style="left:${(i*41+7)%96}%;animation-delay:${-(i*.9)%11}s;animation-duration:${9+i%5}s;font-size:${14+i%3*5}px">${PSVG.sparkle}</i>`).join("");document.body.appendChild(d);};
 $("st-q").innerHTML=["online","away","do not disturb","busy","sleeping","listening to music"].map(t=>`<button type="button">${t}</button>`).join("");
 $("st-q").onclick=e=>{const b=e.target.closest("button");if(b){$("st-in").value=b.textContent;S.status=b.textContent;}};$("st-in").oninput=e=>S.status=e.target.value;
-const GB={Cute:["softie","cutie","angel","bunny","kitten","puppy","bubbly","sleepy","sparkly","strawberry","cloud","fairy"],Neutral:["chill","artist","gamer","dreamer","night owl","bookworm","music lover","cozy","creative","kind","nerd","introvert"],Masc:["dude","gym rat","sporty","gentleman","big bro","wolf","bear","dragon","skater","chill guy","night driver","grill master"]};
-const SPECIAL={admin:["✦","admin"],staff:["★","staff"],founder:["♛","founder"],verified:["✓","verified"],friend:["♡","friend"],vip:["♦","vip"],early:["☾","early"],supporter:["✿","supporter"]};
-function renderBdList(){const on=new Set(S.pbd||[]);$("bd-list").className="";
- $("bd-list").innerHTML=Object.entries(GB).map(([g,l])=>`<div class="lbl">${g}</div><div class="chips">${l.map(b=>`<button type="button" data-b="${esc(b)}" aria-pressed="${on.has(b)}">${esc(b)}</button>`).join("")}</div>`).join("")+`<small>${on.size}/6 picked. Remember to Save.</small>`;}
-$("bd-list").onclick=e=>{const b=e.target.closest("button[data-b]");if(!b)return;const a=S.pbd=S.pbd||[],k=b.dataset.b,i=a.indexOf(k);
- if(i>=0)a.splice(i,1);else{if(a.length>=6)return toast("6 badges max ♡");a.push(k);}renderBdList();renderPreview();};
-function badgesHTML(){const sp=(S.sbd||[]).filter(k=>SPECIAL[k]).map(k=>`<span class="pbadge sp">${SPECIAL[k][0]} ${SPECIAL[k][1]}</span>`),own=(S.pbd||[]).map(b=>`<span class="pbadge">${esc(b)}</span>`);
- return sp.length+own.length?`<div class="pvbadges">${sp.concat(own).join("")}</div>`:"";}
+const SKA='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const F=d=>`<path d="${d}"/>`,O=d=>`<path d="${d}" ${SKA}/>`,C=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,OC=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" ${SKA}/>`;
+const BG={
+ heart:F("M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"),
+ star:F("M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"),
+ sparkle:F("M12 2c.8 5.5 3.5 8.2 10 10-6.5 1.8-9.2 4.5-10 10-.8-5.5-3.5-8.2-10-10 6.5-1.8 9.2-4.5 10-10z"),
+ halo:`<ellipse cx="12" cy="5.5" rx="6" ry="2.3" ${SKA}/>`+C(12,15,5.5),
+ bunny:`<ellipse cx="9" cy="6" rx="2.2" ry="5"/><ellipse cx="15" cy="6" rx="2.2" ry="5"/>`+C(12,15,6.5),
+ kitten:F("M4.5 3.5 9 7h6l4.5-3.5V13a7.5 7.5 0 0 1-15 0z"),
+ paw:`<ellipse cx="12" cy="16" rx="5" ry="4"/>`+C(5.5,11,2)+C(9.5,6.5,2)+C(14.5,6.5,2)+C(18.5,11,2),
+ bubbles:OC(9,14,6)+OC(17,7,3.5)+C(18,17,2.2),
+ moon:F("M18 15A8 8 0 0 1 9 3a9 9 0 1 0 9 12z"),
+ moonstar:F("M18 15A8 8 0 0 1 9 3a9 9 0 1 0 9 12z")+C(19,6,1.6),
+ strawberry:F("M12 21c-5-3-7-7-6-11 .3-1.6 1.2-3 2.5-3.8L12 8l3.5-1.8c1.3.8 2.2 2.2 2.5 3.8 1 4-1 8-6 11z")+F("M12 8 9.5 3.5h5z"),
+ cloud:F("M7 18a4 4 0 0 1-.7-7.9 5.5 5.5 0 0 1 10.6-1A4.5 4.5 0 0 1 17 18z"),
+ butterfly:`<ellipse cx="7.5" cy="9" rx="4.5" ry="6" transform="rotate(-20 7.5 9)"/><ellipse cx="16.5" cy="9" rx="4.5" ry="6" transform="rotate(20 16.5 9)"/><ellipse cx="9" cy="17" rx="3" ry="4.5" transform="rotate(15 9 17)"/><ellipse cx="15" cy="17" rx="3" ry="4.5" transform="rotate(-15 15 17)"/>`,
+ wave:O("M2 10c2.5-3.5 5-3.5 7.5 0s5 3.5 7.5 0 3-2 5-2")+O("M2 16c2.5-3.5 5-3.5 7.5 0s5 3.5 7.5 0 3-2 5-2"),
+ palette:O("M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.2-.5-1.3.3-2.3 1.7-2.3H18a3 3 0 0 0 3-3c0-5-4-10.5-9-10.5z")+C(8,11,1.3)+C(12,7.5,1.3)+C(16.5,9.5,1.3),
+ gamepad:O("M7 7h10a5 5 0 0 1 4.9 4.2l.8 5.3a2.5 2.5 0 0 1-4.3 2l-2.5-2.8H8.1L5.6 18.5a2.5 2.5 0 0 1-4.3-2l.8-5.3A5 5 0 0 1 7 7z")+O("M7.5 10v4M5.5 12h4")+C(16,11.5,1)+C(18.3,13.5,1),
+ note:O("M9 18V6l11-2v12")+C(6.5,18,3)+C(17.5,16,3),
+ mug:F("M5 8h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z")+O("M16 10h2a2.5 2.5 0 0 1 0 5h-2")+O("M8 2.5c-1 1.5 1 2.5 0 4M12 2.5c-1 1.5 1 2.5 0 4"),
+ bulb:F("M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z")+`<rect x="9" y="18.5" width="6" height="2.5" rx="1"/>`,
+ smile:OC(12,12,9.5)+O("M8 14.5c1 1.8 2.3 2.5 4 2.5s3-.7 4-2.5")+C(9,9.5,1.2)+C(15,9.5,1.2),
+ glasses:OC(6.5,14,4)+OC(17.5,14,4)+O("M10.5 14h3M2.5 12 4 7M21.5 12 20 7"),
+ book:F("M3 5h6.5A2.5 2.5 0 0 1 12 7.5V21a2.5 2.5 0 0 0-2.5-2.5H3z")+F("M21 5h-6.5A2.5 2.5 0 0 0 12 7.5V21a2.5 2.5 0 0 1 2.5-2.5H21z"),
+ shades:`<rect x="2" y="8" width="8.5" height="7" rx="3"/><rect x="13.5" y="8" width="8.5" height="7" rx="3"/><rect x="10" y="9" width="4" height="2" rx="1"/>`,
+ ball:OC(12,12,9)+O("M3 12h18M12 3v18M5.6 5.6c3 2.5 3 10.3 0 12.8M18.4 5.6c-3 2.5-3 10.3 0 12.8"),
+ skate:F("M2.5 8h19c0 3.5-2.2 5-4.5 5H7c-2.3 0-4.5-1.5-4.5-5z")+C(7.5,17.5,2)+C(16.5,17.5,2),
+ bear:C(6,6,3)+C(18,6,3)+C(12,13,8.5),
+ flame:F("M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 1.5.8 2.5 1.8 2.5C10.5 8 11 5 12 2z"),
+ tie:F("M9 3h6l-1.5 4 1.5 12-3 3-3-3 1.5-12z"),
+ case:F("M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5V19a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19z")+O("M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"),
+ chevrons:O("M5 13l7-7 7 7M5 20l7-7 7 7"),
+ question:OC(12,12,9.5)+O("M9.3 9.5a2.8 2.8 0 1 1 4.4 2.3c-1 .6-1.7 1.2-1.7 2.4")+C(12,17.3,1.1),
+ coin:OC(12,12,9.5)+O("M12 6v12")+O("M15 9.5c0-1.5-1.3-2-3-2s-3 .8-3 2.2 1.3 2 3 2.3 3 .8 3 2.3-1.3 2.2-3 2.2-3-.7-3-2"),
+ bill:`<rect x="2.5" y="6" width="19" height="12" rx="2" ${SKA}/>`+C(12,12,2.8),
+ stack:`<rect x="3" y="10" width="18" height="9" rx="2" ${SKA}/>`+O("M5 7h14M7 4h10"),
+ check:OC(12,12,9.5)+O("M7.5 12.5l3 3 6-6.5"),
+ gem:F("M6 3h12l4 6-10 12L2 9z"),
+ medal:C(12,15,6)+F("M7.5 2h3l1.5 5.5-2 1zM16.5 2h-3L12 7.5l2 1z"),
+ crown:F("M3 18 2 7l5.5 4L12 4l4.5 7L22 7l-1 11z"),
+ clover:C(9,9,4)+C(15,9,4)+C(9,15,4)+C(15,15,4)+O("M12 12l4 9"),
+ btc:OC(12,12,9.5)+O("M9.5 7.5v9M9.5 7.5h3.2a2.1 2.1 0 0 1 0 4.2H9.5m3.5 0a2.2 2.2 0 0 1 0 4.5H9.5M11 6v1.5M13 6v1.5M11 16.5V18M13 16.5V18"),
+ sunset:F("M5.5 17a6.5 6.5 0 0 1 13 0z")+O("M2 20.5h20M12 3.5v3M4.5 7.5l2 2M19.5 7.5l-2 2"),
+ swirl:O("M12 12a2 2 0 1 1 3 1.7 4 4 0 1 1-5.5-3.7 6 6 0 1 1 8.3 5.5"),
+ box:F("M3 4h18v5H3z")+O("M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"),
+ orb:OC(12,12,9)+O("M7 12a5 5 0 0 1 5-5")+C(15.5,15.5,1.4),
+ bolt:F("M13 2 4.5 13.5H11L10 22l9-12h-6.5z"),
+ bat:F("M12 8C11 6 9 4.5 6.5 4.5L7.5 8L2 10L5.5 11L5 15L9 12.5L10.5 17L12 14.5L13.5 17L15 12.5L19 15L18.5 11L22 10L16.5 8L17.5 4.5C15 4.5 13 6 12 8Z"),
+ skull:O("M12 3C7.5 3 4.5 6 4.5 10c0 2.5 1.2 4 3 5V19h2.5v-2h1.5v2h2v-2h1.5v2H17v-4c1.8-1 3-2.5 3-5 0-4-3-7-8-7z")+C(9,11,1.7)+C(15,11,1.7),
+ eye:O("M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z")+C(12,12,3),
+ shield:F("M12 2 20 5v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"),
+ flower:C(12,12,3)+C(12,5.5,3)+C(12,18.5,3)+C(5.5,12,3)+C(18.5,12,3)
+};
+const GB={Cute:["softie","cutie","angel","bunny","kitten","puppy","bubbly","sleepy","sparkly","strawberry","cloud","fairy"],Neutral:["chill","artist","gamer","dreamer","music lover","cozy","creative","kind","nerd","introvert"],Masc:["dude","sporty","skater","bear","dragon","dad","boss","ranked","unknown"],Cash:["rich","cash","paid","bands","lavish","royalty","platinum","fortune","bitcoin"],Dark:["vice","chaos","archive","chrome","rage","vamp","opium","dystopia"]};
+const BDI={softie:"heart",cutie:"star",angel:"halo",bunny:"bunny",kitten:"kitten",puppy:"paw",bubbly:"bubbles",sleepy:"moon",sparkly:"sparkle",strawberry:"strawberry",cloud:"cloud",fairy:"butterfly",chill:"wave",artist:"palette",gamer:"gamepad",dreamer:"moonstar","music lover":"note",cozy:"mug",creative:"bulb",kind:"smile",nerd:"glasses",introvert:"book",dude:"shades",sporty:"ball",skater:"skate",bear:"bear",dragon:"flame",dad:"tie",boss:"case",ranked:"chevrons",unknown:"question",rich:"coin",cash:"bill",paid:"check",bands:"stack",lavish:"gem",royalty:"crown",platinum:"medal",fortune:"clover",bitcoin:"btc",vice:"sunset",chaos:"swirl",archive:"box",chrome:"orb",rage:"bolt",vamp:"bat",opium:"skull",dystopia:"eye"};
+const SPECIAL={admin:["shield","admin"],staff:["star","staff"],founder:["crown","founder"],verified:["check","verified"],friend:["heart","friend"],vip:["gem","vip"],early:["sunset","early"],supporter:["flower","supporter"]};
+const BCOL=["#fbd3ee","#f3a6df","#ff6bc2","#b38bff","#7c5cff","#5aa9e6","#5fd0c5","#5fbf8a","#ffd166","#ff8a4c","#e5484d","#d9d9d9","#1c1c1c"];
+const BSTY=[["soft","Soft"],["solid","Solid"],["outline","Outline"],["glass","Glass"],["neon","Neon"],["chrome","Chrome"]];
+let BSEL=-1;
+const bdN=x=>typeof x==="string"?{n:x}:x;
+const bdItem=i=>{if(typeof S.pbd[i]==="string")S.pbd[i]={n:S.pbd[i]};return S.pbd[i];};
+const bdIcon=(k,img)=>img?`<img class="bi" src="${esc(img)}" alt="">`:(BG[k]?`<svg class="bi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${BG[k]}</svg>`:"");
+function bdInk(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||"");if(!m)return "#2b1a26";const n=parseInt(m[1],16),l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;return l>.62?"#2b1a26":"#fff";}
+function bdPill(x){const b=bdN(x),o=S.bdo||{},st=b.s||o.st||"soft",k=b.k||BDI[b.n]||"star",c=b.c||o.cc||"";
+ const sty=c?`--bc:${c};--bt:${bdInk(c)};--bsc:color-mix(in srgb,${c} 35%,#2b1a26);`:"";
+ return `<span class="pbadge bs-${st}" style="${sty}">${o.ic===false?"":bdIcon(k,b.img)}${esc(b.n)}</span>`;}
+function badgesHTML(){const o=S.bdo||{},sp=(S.sbd||[]).filter(k=>SPECIAL[k]).map(k=>`<span class="pbadge sp">${bdIcon(SPECIAL[k][0])}${SPECIAL[k][1]}</span>`),own=(S.pbd||[]).map(bdPill);
+ return sp.length+own.length?`<div class="pvbadges bz-${o.z||"m"}">${sp.concat(own).join("")}</div>`:"";}
+function renderBdMine(){const a=S.pbd=S.pbd||[];
+ $("bd-mine").innerHTML=a.length?a.map((x,i)=>`<div class="bd-row" aria-selected="${i===BSEL}"><button type="button" class="bd-pick" data-e="${i}" aria-label="Edit badge">${bdPill(x)}</button><span class="bd-act"><button type="button" data-u="${i}" aria-label="Move up">&uarr;</button><button type="button" data-dn="${i}" aria-label="Move down">&darr;</button><button type="button" data-x="${i}" aria-label="Remove">&times;</button></span></div>`).join(""):'<p class="note">No badges yet. Add some below.</p>';}
+function renderBdEdit(){const a=S.pbd||[],box=$("bd-edit");if(BSEL<0||BSEL>=a.length){box.innerHTML="";return;}
+ const b=bdN(a[BSEL]),k=b.k||BDI[b.n]||"star",st=b.s||"";
+ box.innerHTML=`<div class="bd-edit"><div class="lbl" style="margin:0">Edit badge</div>
+ <label>Name<input id="bd-n" maxlength="16" value="${esc(b.n)}"></label>
+ <div><div class="lbl">Color</div><div class="bd-sw"><button type="button" data-c="" aria-pressed="${!b.c}" style="background:var(--p1)">auto</button>${BCOL.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${b.c===c}"></button>`).join("")}<input type="color" id="bd-c" value="${b.c||"#fbd3ee"}" aria-label="Custom color"></div></div>
+ <div><div class="lbl">Style</div><div class="chips"><button type="button" data-s="" aria-pressed="${!st}">default</button>${BSTY.map(([v,n])=>`<button type="button" data-s="${v}" aria-pressed="${st===v}">${n}</button>`).join("")}</div></div>
+ <div><div class="lbl">Icon</div><div class="bd-ic">${Object.keys(BG).map(g=>`<button type="button" data-k="${g}" aria-label="${g}" aria-pressed="${k===g&&!b.img}">${bdIcon(g)}</button>`).join("")}</div></div>
+ <label class="sbtn pill">upload your own icon<input type="file" accept="image/*" id="bd-up" hidden></label>
+ <small>${b.img?"Using your own image. Pick an icon above to switch back.":"Your image is shrunk to a tiny square (1MB max)."}</small></div>`;}
+function renderBdAdd(){const have=new Set((S.pbd||[]).map(x=>bdN(x).n));
+ $("bd-list").innerHTML=Object.entries(GB).map(([g,l])=>`<div class="lbl">${g}</div><div class="chips">${l.map(b=>`<button type="button" data-b="${esc(b)}" aria-pressed="${have.has(b)}">${bdIcon(BDI[b])}${esc(b)}</button>`).join("")}</div>`).join("")+`<div class="chips" style="margin-top:10px"><button type="button" id="bd-add">＋ custom badge</button></div><small>${have.size}/6 picked. Remember to Save.</small>`;}
+function renderBdOpt(){const o=S.bdo=S.bdo||{};
+ $("bd-opt").innerHTML=`<div class="lbl">Size</div><div class="chips">${[["s","Small"],["m","Medium"],["l","Large"]].map(([v,n])=>`<button type="button" data-z="${v}" aria-pressed="${(o.z||"m")===v}">${n}</button>`).join("")}</div>
+ <div class="lbl" style="margin-top:10px">Style for all badges</div><div class="chips">${BSTY.map(([v,n])=>`<button type="button" data-gs="${v}" aria-pressed="${(o.st||"soft")===v}">${n}</button>`).join("")}</div>
+ <div class="chips" style="margin-top:10px"><button type="button" data-gi="1" aria-pressed="${o.ic!==false}">Show icons</button></div>
+ <label style="margin-top:10px">One color for all badges<span style="display:flex;gap:8px;align-items:center"><input type="color" id="bd-cc" value="${o.cc||"#fbd3ee"}"><button type="button" class="pill" id="bd-ccx">reset</button></span></label>`;}
+function renderBdList(){S.pbd=S.pbd||[];if(BSEL>=S.pbd.length)BSEL=-1;renderBdMine();renderBdEdit();renderBdAdd();renderBdOpt();}
+const bdAfter=()=>{renderBdMine();renderPreview();};
+$("bd-sec").addEventListener("click",e=>{const t=e.target,a=S.pbd=S.pbd||[],o=S.bdo=S.bdo||{};let b;
+ if(b=t.closest("[data-e]")){const i=+b.dataset.e;BSEL=BSEL===i?-1:i;renderBdMine();renderBdEdit();return;}
+ if(b=t.closest("[data-u]")){const i=+b.dataset.u;if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];if(BSEL===i)BSEL=i-1;else if(BSEL===i-1)BSEL=i;bdAfter();}return;}
+ if(b=t.closest("[data-dn]")){const i=+b.dataset.dn;if(i<a.length-1){[a[i+1],a[i]]=[a[i],a[i+1]];if(BSEL===i)BSEL=i+1;else if(BSEL===i+1)BSEL=i;bdAfter();}return;}
+ if(b=t.closest("[data-x]")){a.splice(+b.dataset.x,1);BSEL=-1;renderBdList();renderPreview();return;}
+ if(b=t.closest("button[data-b]")){const k=b.dataset.b,i=a.findIndex(x=>bdN(x).n===k);if(i>=0)a.splice(i,1);else{if(a.length>=6)return toast("6 badges max ♡");a.push({n:k});}BSEL=-1;renderBdList();renderPreview();return;}
+ if(t.closest("#bd-add")){if(a.length>=6)return toast("6 badges max ♡");a.push({n:"new badge"});BSEL=a.length-1;renderBdList();renderPreview();return;}
+ if(b=t.closest("#bd-edit [data-c]")){const it=bdItem(BSEL);if(b.dataset.c)it.c=b.dataset.c;else delete it.c;renderBdEdit();bdAfter();return;}
+ if(b=t.closest("#bd-edit [data-s]")){const it=bdItem(BSEL);if(b.dataset.s)it.s=b.dataset.s;else delete it.s;renderBdEdit();bdAfter();return;}
+ if(b=t.closest("#bd-edit [data-k]")){const it=bdItem(BSEL);it.k=b.dataset.k;delete it.img;renderBdEdit();bdAfter();return;}
+ if(b=t.closest("[data-z]")){o.z=b.dataset.z;renderBdOpt();renderPreview();return;}
+ if(b=t.closest("[data-gs]")){o.st=b.dataset.gs;renderBdOpt();bdAfter();return;}
+ if(t.closest("[data-gi]")){o.ic=o.ic===false;renderBdOpt();bdAfter();return;}
+ if(t.closest("#bd-ccx")){delete o.cc;renderBdOpt();bdAfter();return;}});
+$("bd-sec").addEventListener("input",e=>{const t=e.target;
+ if(t.id==="bd-n"&&BSEL>=0){const it=bdItem(BSEL);it.n=t.value.trim()||"badge";bdAfter();renderBdAdd();}
+ else if(t.id==="bd-c"&&BSEL>=0){bdItem(BSEL).c=t.value;bdAfter();}
+ else if(t.id==="bd-cc"){(S.bdo=S.bdo||{}).cc=t.value;bdAfter();}});
+$("bd-sec").addEventListener("change",e=>{const t=e.target;if(t.id!=="bd-up")return;const f=t.files[0];if(!f||BSEL<0)return;
+ if(f.size>1048576){toast("That image is over 1MB.");t.value="";return;}
+ const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d"),m=Math.min(img.width,img.height);g.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,64,64);URL.revokeObjectURL(u);bdItem(BSEL).img=c.toDataURL("image/png");renderBdEdit();bdAfter();};img.onerror=()=>toast("Couldn't read that image.");img.src=u;});
 renderBdList();
-$("bd-up").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1048576){toast("That image is over 1MB.");e.target.value="";return;}const p=$("bd-prev");p.src=URL.createObjectURL(f);p.hidden=false;};
 $("copy-link").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("pagelink").textContent).then(()=>toast("Copied!"),()=>toast("Couldn't copy. Select and copy it by hand."));};
 skins();setTab("skins");
 Object.assign(S,{art:{url:"",fit:"cover",op:100,sc:25},col:{bg:"",card:"",text:"",name:"",tile:"",icon:"",bdc:""},pw:0,pc:"#fbd3ee",efx:{rb:0,tilt:0,out:0,scan:0,grade:"none",vig:0},mus:{look:"pill",col:{b:"",a:"",t:"",d:""},style:"under",corner:"left",title:"",vol:45,cover:"auto",coverUrl:"",glass:true,src:""}});
