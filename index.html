@@ -1194,7 +1194,7 @@ function decoHTML(){
 function codeBelow(){const k=S.code;if(k.access==="none"||!k.on||k.place!=="below")return"";
  const full=k.access==="full",jsIn=full&&k.jsPlace!=="page"?k.js:"";if(!(k.html||k.css||jsIn))return"";
  return `<iframe title="My code block" sandbox="${jsIn?"allow-scripts":""}" srcdoc="${esc(codeDoc(k,k.html,k.css,jsIn))}" style="width:100%;height:${k.h}px;border:0;border-radius:16px"></iframe>`;}
-function renderDeco(){const d=$("pvdeco"),c=$("pvcard"),inC=!!(S.deco&&S.deco.inCard),h=decoHTML()+codeBelow();let slot=c.querySelector(".cdeco");
+function renderDeco(){if(!S.deco)return;const d=$("pvdeco"),c=$("pvcard"),inC=!!(S.deco&&S.deco.inCard),h=decoHTML()+codeBelow();let slot=c.querySelector(".cdeco");
  if(inC){if(!slot){slot=document.createElement("div");slot.className="cdeco";c.appendChild(slot);}slot.innerHTML=h;d.innerHTML="";}else{if(slot)slot.remove();d.innerHTML=h;}
  const t=inC?slot:d;if(S.pid&&!GBL[S.pid]){GBL[S.pid]=1;loadGB(S.pid);}t.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;probe(t);}
 $("pv").addEventListener("click",e=>{
