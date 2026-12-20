@@ -1207,6 +1207,13 @@ const BG={
 const GB={Cute:["softie","cutie","angel","bunny","kitten","puppy","bubbly","sleepy","sparkly","strawberry","cloud","fairy"],Neutral:["chill","artist","gamer","dreamer","music lover","cozy","creative","kind","nerd","introvert"],Masc:["dude","sporty","skater","bear","dragon","dad","boss","ranked","unknown"],Cash:["rich","cash","paid","bands","lavish","royalty","platinum","fortune","bitcoin"],Dark:["vice","chaos","archive","chrome","rage","vamp","opium","dystopia"]};
 const BDI={softie:"heart",cutie:"star",angel:"halo",bunny:"bunny",kitten:"kitten",puppy:"paw",bubbly:"bubbles",sleepy:"moon",sparkly:"sparkle",strawberry:"strawberry",cloud:"cloud",fairy:"butterfly",chill:"wave",artist:"palette",gamer:"gamepad",dreamer:"moonstar","music lover":"note",cozy:"mug",creative:"bulb",kind:"smile",nerd:"glasses",introvert:"book",dude:"shades",sporty:"ball",skater:"skate",bear:"bear",dragon:"flame",dad:"tie",boss:"case",ranked:"chevrons",unknown:"question",rich:"coin",cash:"bill",paid:"check",bands:"stack",lavish:"gem",royalty:"crown",platinum:"medal",fortune:"clover",bitcoin:"btc",vice:"sunset",chaos:"swirl",archive:"box",chrome:"orb",rage:"bolt",vamp:"bat",opium:"skull",dystopia:"eye"};
 const SPECIAL={admin:["shield","admin"],staff:["star","staff"],founder:["crown","founder"],verified:["check","verified"],friend:["heart","friend"],vip:["gem","vip"],early:["sunset","early"],supporter:["flower","supporter"]};
+const SPECIAL_BASE=new Set(Object.keys(SPECIAL));
+async function loadBadgeDefs(quiet){try{const {data,error}=await sb.from("badge_defs").select("key,label,icon,color,builtin").order("created_at");if(error||!data)return;
+ data.forEach(r=>{SPECIAL[r.key]=[r.icon||"star",r.label||r.key,r.color||"",!!r.builtin];});
+ Object.keys(SPECIAL).forEach(k=>{if(!SPECIAL_BASE.has(k)&&!data.some(r=>r.key===k))delete SPECIAL[k];});
+ if(!quiet){try{if(ME&&!$("dash").classList.contains("hidden")){renderBdGiven();renderPreview();}}catch(x){}}
+ }catch(x){console.error(x);}}
+const BDEFS=loadBadgeDefs();
 const BCOL=["#fbd3ee","#f3a6df","#ff6bc2","#b38bff","#7c5cff","#5aa9e6","#5fd0c5","#5fbf8a","#ffd166","#ff8a4c","#e5484d","#d9d9d9","#1c1c1c"];
 const BSTY=[["soft","Soft"],["solid","Solid"],["outline","Outline"],["glass","Glass"],["neon","Neon"],["chrome","Chrome"]];
 let BSEL=-1;
@@ -1218,7 +1225,7 @@ function bdPill(x){const b=bdN(x),o=S.bdo||{},st=b.s||o.st||"soft",k=b.k||BDI[b.
  const sty=c?`--bc:${c};--bt:${bdInk(c)};--bsc:color-mix(in srgb,${c} 35%,#2b1a26);`:"";
  return `<span class="pbadge bs-${st}${b.io?" io":""}" style="${sty}"${b.io?` aria-label="${esc(b.n)}" title="${esc(b.n)}"`:""}>${o.ic===false&&!b.io?"":bdIcon(k,b.img)}${b.io?"":esc(b.n)}</span>`;}
 function spPill(k){const v=(S.sbo||{})[k]||{};if(v.off)return"";const d=SPECIAL[k];
- if(v.c||v.s)return bdPill({n:v.n||d[1],k:v.k||d[0],c:v.c,s:v.s,img:v.img,io:v.io});
+ if(v.c||v.s||d[2])return bdPill({n:v.n||d[1],k:v.k||d[0],c:v.c||d[2],s:v.s,img:v.img,io:v.io});
  const n=v.n||d[1];return `<span class="pbadge sp${v.io?" io":""}"${v.io?` aria-label="${esc(n)}" title="${esc(n)}"`:""}>${bdIcon(v.k||d[0],v.img)}${v.io?"":esc(n)}</span>`;}
 function badgesHTML(){const o=S.bdo||{};if(o.hide)return"";
  const sp=(S.sbd||[]).filter(k=>SPECIAL[k]).map(spPill).filter(Boolean),own=(S.pbd||[]).filter(x=>!bdN(x).off).map(bdPill);
@@ -1659,7 +1666,24 @@ const ADM_CSS=`
 #adm .sec{display:grid;gap:8px}
 #adm .sec>h5{margin:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mist)}
 #adm .banbox{background:#fde2e2;color:#a33;border-radius:12px;padding:8px 12px;font-weight:700}
+#adm .bdcard{border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:10px;margin-bottom:10px;background:#fff}
+#adm .bdcard label{display:grid;gap:4px;font-weight:700;font-size:.85rem}
+#adm .bdcard .gvh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#adm .bdgrid{display:flex;flex-wrap:wrap;gap:6px}
+#adm .bdgrid button{width:38px;height:38px;border-radius:12px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;color:#7d4f6c;padding:0}
+#adm .bdgrid button[aria-pressed=true]{border-color:var(--rosed);background:var(--p1)}
+#adm .bdgrid .bi{width:20px;height:20px}
 `;
+function bdPrevHTML(l,ic,c){return c?bdPill({n:l||"badge",k:ic,c}):`<span class="pbadge sp">${bdIcon(ic)}${esc(l||"badge")}</span>`;}
+function bdRefresh(card){const p=card.querySelector(".bdprev"),l=card.querySelector("[data-f=l]");if(p)p.innerHTML=bdPrevHTML(l?l.value.trim():"",card.dataset.ic||"star",card.dataset.c||"");const ci=card.querySelector("[data-f=c]");if(ci&&card.dataset.c)ci.value=card.dataset.c;}
+function bdCardHTML(k,d){const nw=!k,ic=d[0]||"star",c=d[2]||"";
+ return `<div class="bdcard" data-key="${esc(k)}" data-ic="${esc(ic)}" data-c="${esc(c)}">
+ <div class="gvh"><span class="pvbadges bdprev" style="margin:0;justify-content:flex-start">${bdPrevHTML(d[1],ic,c)}</span>${nw?"<small>new badge</small>":`<small>key: ${esc(k)}${d[3]?" · built in":""}</small>`}</div>
+ ${nw?`<label>Key (can't be changed later)<input data-f="k" maxlength="20" placeholder="e.g. bestie" autocomplete="off"></label>`:""}
+ <label>Name<input data-f="l" maxlength="16" value="${esc(d[1]||"")}" autocomplete="off"></label>
+ <label>Color<span style="display:flex;gap:8px;align-items:center"><input type="color" data-f="c" value="${c||"#ffc2e0"}"><button type="button" class="pill sm" data-a="bdnc">default look</button></span></label>
+ <div class="lbl">Icon</div><div class="bdgrid">${Object.keys(BG).map(i=>`<button type="button" data-a="bdico" data-ic="${i}" aria-pressed="${i===ic}" aria-label="${i}" title="${i}">${bdIcon(i)}</button>`).join("")}</div>
+ <div class="lbtns"><button type="button" class="pill solid sm" data-a="bdsave">${nw?"Create badge":"Save"}</button>${nw||d[3]?"":`<button type="button" class="pill danger sm" data-a="bddel">Delete</button>`}</div></div>`;}
 function admTabs(d){const t=d.dataset.tab||"members";d.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tab===t));d.querySelectorAll(".apane").forEach(x=>x.classList.toggle("on",x.dataset.pane===t));}
 function admFilter(d){const q=(d.dataset.q||"").trim().toLowerCase();d.querySelectorAll("details.mcard").forEach(x=>{x.hidden=!!q&&!x.dataset.s.includes(q);});}
 const rndPw=()=>{const c="abcdefghjkmnpqrstuvwxyz23456789";return [...crypto.getRandomValues(new Uint32Array(10))].map(x=>c[x%c.length]).join("");};
@@ -1667,11 +1691,12 @@ async function openAdmin(){let d=$("adm");
  if(!document.getElementById("adm-css")){const st=document.createElement("style");st.id="adm-css";st.textContent=ADM_CSS;document.head.appendChild(st);}
  if(!d){d=document.createElement("dialog");d.id="adm";d.style.cssText="width:min(94vw,860px);max-height:88vh;overflow:auto";document.body.appendChild(d);d._open=new Set();
   d.addEventListener("toggle",e=>{const x=e.target;if(x.classList&&x.classList.contains("mcard")){x.open?d._open.add(x.dataset.id):d._open.delete(x.dataset.id);}},true);
-  d.addEventListener("input",e=>{if(e.target.id!=="adm-q")return;d.dataset.q=e.target.value;admFilter(d);});
+  d.addEventListener("input",e=>{if(e.target.id!=="adm-q"){const c=e.target.closest&&e.target.closest(".bdcard");if(c){if(e.target.dataset.f==="c")c.dataset.c=e.target.value;bdRefresh(c);}return;}d.dataset.q=e.target.value;admFilter(d);});
   d.addEventListener("click",async e=>{if(e.target===d)return d.close();
    const tb=e.target.closest("[data-tab]");if(tb){d.dataset.tab=tb.dataset.tab;return admTabs(d);}
    const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,P=b.dataset.id?d._p.find(x=>x.id===b.dataset.id):null;
    const fail=r=>{if(r&&r.error){toast(r.error.message);return true;}return false;};
+   if(a==="bdico"||a==="bdnc"){const card=b.closest(".bdcard");if(a==="bdico"){card.dataset.ic=b.dataset.ic;card.querySelectorAll("[data-ic]").forEach(x=>x.setAttribute("aria-pressed",x===b));}else card.dataset.c="";bdRefresh(card);return;}
    if(a==="gen"){const {data,error}=await sb.rpc("gen_invites",{n:+$("adm-n").value,p_note:$("adm-note").value||null});if(error)return toast(error.message);d.dataset.new=data.join("  ");d.dataset.tab="invites";}
    else if(a==="cpy"){navigator.clipboard?navigator.clipboard.writeText(b.dataset.c).then(()=>toast("Copied!"),()=>toast("Couldn't copy")):toast("Couldn't copy");return;}
    else if(a==="icdel"){if(!confirm("Delete code "+b.dataset.c+"?"))return;if(fail(await sb.rpc("admin_delete_invite",{p_code:b.dataset.c})))return;toast("Code deleted");}
@@ -1690,9 +1715,14 @@ async function openAdmin(){let d=$("adm");
    else if(a==="unban"){if(!confirm("Restore @"+P.handle+"?\nThey can log in again and their page comes back."))return;if(fail(await sb.rpc("admin_unban_user",{p_user:P.id})))return;toast("Restored @"+P.handle);}
    else if(a==="del"){const t=prompt("Permanently delete @"+P.handle+"?\nTheir login, page, handles and comments are erased. This can't be undone.\nType their handle to confirm:");if(t===null)return;if(t.trim().toLowerCase()!==P.handle)return toast("That didn't match, nothing was deleted");
     if(fail(await sb.rpc("admin_delete_user",{p_user:P.id})))return;d._open.delete(P.id);toast("Deleted @"+P.handle);}
+   else if(a==="bdsave"){const card=b.closest(".bdcard"),kf=card.querySelector("[data-f=k]"),key=(card.dataset.key||(kf?kf.value:"")).trim().toLowerCase(),label=card.querySelector("[data-f=l]").value.trim();
+    if(!/^[a-z0-9-]{1,20}$/.test(key))return toast("Key: 1-20 letters, numbers or dashes");if(!label)return toast("Give it a name first");
+    if(fail(await sb.rpc("admin_save_badge",{p_key:key,p_label:label,p_icon:card.dataset.ic||"star",p_color:card.dataset.c||null})))return;await loadBadgeDefs(true);toast("Saved \""+label+"\"");}
+   else if(a==="bddel"){const k=b.closest(".bdcard").dataset.key;if(!confirm("Delete the \""+k+"\" badge?\nIt is removed from everyone who has it."))return;if(fail(await sb.rpc("admin_delete_badge",{p_key:k})))return;await loadBadgeDefs(true);toast("Badge deleted");}
    else if(a==="rm"||a==="add"){let bd=new Set(P.badges||[]);if(a==="rm")bd.delete(b.dataset.b);else bd.add(d.querySelector(`[data-sel="${P.id}"]`).value);
     if(fail(await sb.from("profiles").update({badges:[...bd]}).eq("id",P.id)))return;}
    openAdmin();});}
+ await loadBadgeDefs(true);
  const [P,I,L,V,K,T,HX,AL]=await Promise.all([
   sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured,handle_slots,banned,ban_reason").order("claimed_at",{ascending:false}),
   sb.from("invites").select("*").order("created_at",{ascending:false}),
@@ -1723,7 +1753,7 @@ async function openAdmin(){let d=$("adm");
     ${hs.length?`<div class="chips">${hs.map(x=>`<span class="tag">@${esc(x)}${CH.has(x)?" ★":""}<button type="button" class="pill sm" data-a="hdel" data-h="${esc(x)}" title="remove this handle">✕</button></span>`).join("")}</div>`:`<small>no extra handles</small>`}
     <div class="lbtns"><small>handle slots: <b>${p.handle_slots||3}</b></small><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="-1" aria-label="Fewer slots">&minus;</button><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="1" aria-label="More slots">+</button></div>
     <div class="lbtns"><small>custom handle:</small><input type="text" data-cin="${p.id}" maxlength="40" placeholder="🐾 or (◕‿◕)" autocomplete="off" aria-label="Custom handle for @${esc(p.handle)}"><button type="button" class="pill solid sm" data-a="cgrant" data-id="${p.id}">Grant</button></div></div>
-   <div class="sec"><h5>Badges</h5><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${BADGES.map(x=>`<option>${x}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>
+   <div class="sec"><h5>Badges</h5><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${Object.keys(SPECIAL).map(x=>`<option value="${esc(x)}">${esc(SPECIAL[x][1])}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>
    <div class="sec"><h5>Account</h5>
     <div class="lbtns"><button type="button" class="pill ghost sm" data-a="feat" data-id="${p.id}" data-v="${!p.featured}">${p.featured?"Unfeature":"Feature"}</button>${isAdm?"":`<button type="button" class="pill ghost sm" data-a="pw" data-id="${p.id}">Reset password</button>`}<button type="button" class="pill ghost sm" data-a="out" data-id="${p.id}">Sign out everywhere</button>${isAdm?"":(p.banned?`<button type="button" class="pill solid sm" data-a="unban" data-id="${p.id}">Restore</button>`:`<button type="button" class="pill ghost sm" data-a="ban" data-id="${p.id}">Ban</button>`)+`<button type="button" class="pill danger sm" data-a="del" data-id="${p.id}">Delete account</button>`}</div>
     ${isAdm?`<small>Remove the admin badge first to reset, ban or delete this account.</small>`:""}</div>
@@ -1732,8 +1762,11 @@ async function openAdmin(){let d=$("adm");
  const codeUsed=i=>{const u=byId[i.used_by];return `<div class="tcode"><code>${esc(i.code)}</code><small>${i.note?"invite for "+esc(i.note):"no note"}</small><small>claimed by ${u?`<b>@${esc(u.handle)}</b> (#${rk[u.id]})`:"a deleted account"}${i.used_at?" · "+dtl(i.used_at):""}</small></div>`;};
  d.innerHTML=head+`
  <div class="astats"><div class="astat"><b>${ps.length}</b><span>members</span></div><div class="astat"><b>${ps.filter(p=>p.banned).length}</b><span>banned</span></div><div class="astat"><b>${unused.length}</b><span>unused codes</span></div><div class="astat"><b>${openT}</b><span>open tickets</span></div></div>
- <div class="chips atabs">${[["members","Members"],["invites","Invites"],["tickets","Tickets"+(openT?" ("+openT+")":"")],["activity","Activity"]].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join("")}</div>
+ <div class="chips atabs">${[["members","Members"],["badges","Badges"],["invites","Invites"],["tickets","Tickets"+(openT?" ("+openT+")":"")],["activity","Activity"]].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join("")}</div>
  <div class="apane" data-pane="members"><input type="search" id="adm-q" placeholder="Search members…" value="${esc(d.dataset.q||"")}" style="width:100%;margin-bottom:12px" autocomplete="off">${ps.map(member).join("")||'<div class="dnote">no members yet</div>'}</div>
+ <div class="apane" data-pane="badges">
+  <p class="note">Badges only admins can give. Make new ones here, then hand them out from a member's card. You can also change the icon, name or color of the built-in ones.</p>
+  ${bdCardHTML("",["star","","",false])}${Object.keys(SPECIAL).map(k=>bdCardHTML(k,SPECIAL[k])).join("")}</div>
  <div class="apane" data-pane="invites">
   <div class="scard"><b>Make invite codes</b><div class="lbtns"><select id="adm-n"><option>1</option><option>5</option><option>10</option></select><input id="adm-note" type="text" placeholder="who is it for? (optional)"><button class="pill solid sm" data-a="gen">Generate</button></div>${d.dataset.new?`<p style="word-break:break-all;font-weight:700;margin:0">${esc(d.dataset.new)}</p>`:""}</div>
   <div class="tchart"><div class="tcol"><h4>Unused <span class="tag">${unused.length}</span></h4>${unused.map(codeUnused).join("")||'<div class="dnote">none left. Make some above.</div>'}</div>
@@ -1776,7 +1809,7 @@ $("font-f").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f
 $("n-chat").onchange=async e=>{if(ME){await sb.from("profiles").update({chat_open:e.target.checked}).eq("id",ME.id);ME.chat_open=e.target.checked;}};
 
 function vid(){try{let v=localStorage.getItem("needy_vid");if(!v){v=crypto.randomUUID();localStorage.setItem("needy_vid",v);}return v;}catch(x){return "anon-"+Math.random().toString(36).slice(2);}}
-async function route(){const h=pathH();if(!isHandle(h))return;
+async function route(){const h=pathH();if(!isHandle(h))return;await BDEFS;
  const {data:{session}}=await sb.auth.getSession();if(session)await loadMe();
  let owner=(await sb.from("profiles").select("*").eq("handle",h).maybeSingle()).data;
  if(!owner){const x=(await sb.from("handles").select("user_id").eq("handle",h).maybeSingle()).data;
