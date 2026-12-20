@@ -857,13 +857,16 @@ async function loadFeatured(){const {data,error}=await sb.from("profiles").selec
 const FAKE_CODES=["NEEDY-123"], TAKEN=["needy","admin","nyx","ivy","mox"];
 const HANDLE_RE=/^[a-z0-9_!^-]{1,20}$/, HANDLE_HINT="Use 1 to 20 letters, numbers, or - _ ! ^";
 /* every domain that serves the same pages. Add a third one here and it shows up everywhere. */
-const DOMAINS=["needy.cc","—.lol"];
+const DOMAINS=["needy.cc"];
 /* custom (admin-granted) handles: emoji, kaomoji, etc. Same cleanup as norm_handle() in the database. */
 const normH=s=>String(s).normalize("NFC").toLowerCase().replace(/[\uFE0E\uFE0F]/g,"");
 const pathH=()=>{let p=location.pathname;try{p=decodeURIComponent(p);}catch(e){}return normH(p.replace(/^\/+|\/+$/g,""));};
 const CUSTOM_RE=/^[^\s\/\\?#%.]+$/u;
 const isHandle=h=>!!h&&(HANDLE_RE.test(h)||([...h].length<=20&&CUSTOM_RE.test(h)));
 const hurl=h=>HANDLE_RE.test(h)?h:encodeURIComponent(h);
+/* guestbook: comments belong to one handle page. The main handle is stored as null. */
+const gbH=h=>{const A=ACCT_OF[h];return A&&A.handles[0]!==h?h:null;};
+const gbk=()=>S.pid+"|"+S.handle;
 async function handleFree(h){const a=await sb.rpc("handle_available",{p_handle:h});if(!a.data)return false;const b=await sb.rpc("handle_free",{p_handle:h});return b.error?true:!!b.data;}
 const PAGES={}, ACCT_OF={};let ACCT=null, pendingH="", visiting=false, editH="";
 const $=id=>document.getElementById(id);
@@ -1392,7 +1395,7 @@ function decoHTML(){
   const o=it.o,st=`--db:${it.c.bg||`rgba(${rgb},${S.op/100})`};--dt:${it.c.text||S.col.text||T.t};--da:${it.c.acc||S.accent}`;
   const head=(n,btn)=>`<div class="dhead"><span class="dlab">${it.type==="guestbook"&&o.msgs?`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><rect x="3" y="5" width="18" height="14" rx="5"/><path d="m5 8.5 7 5 7-5"/></svg>`:""}${esc(it.title)}${n===undefined?"":` (${n})`}</span><i class="dline"></i>${btn?`<button type="button" class="dbtn" data-msg="${esc(S.handle)}">${esc(btn)}</button>`:""}</div>`;
   let b="";
-  if(it.type==="guestbook"){const ents=S.pid?(GBC[S.pid]||[]):o.entries,av=it.c.av||S.accent,
+  if(it.type==="guestbook"){const ents=S.pid?(GBC[gbk()]||[]):o.entries,av=it.c.av||S.accent,
     A=n=>o.avatar==="pfp"?`<span class="dav pic"><i class="pfp" data-shape="circle" style="--pa:${S.accent}"></i></span>`:o.avatar==="initial"?`<span class="dav" style="--av:${av};--avt:${ink(av)}">${esc((n||"?")[0].toUpperCase())}</span>`:"";
    b=head(o.count?ents.length:undefined,o.btn)+(o.visible?ents.map(e=>`<div class="dent"><div class="who">${A(e.n)}${esc(e.n)}<small>${esc(e.d)}</small>${e.id&&ME&&e.aid!==ME.id?`<button type="button" class="gbx" data-gbrep="${e.id}">report</button>`:""}${e.id&&ME&&(ME.id===S.pid||e.aid===ME.id)?`<button type="button" class="gbx" data-gbdel="${e.id}">delete</button>`:""}</div><div>${esc(e.t)}</div></div>`).join("")||`<div class="dnote">no comments yet</div>`:`<div class="dnote">comments are hidden</div>`)
     +`<div class="dsign"><input data-gbin="${it.id}" maxlength="80" placeholder="sign the guestbook ♡" aria-label="Your comment"><button type="button" class="dbtn" data-gbsign="${it.id}">sign</button></div>`;}
@@ -1409,7 +1412,7 @@ function codeBelow(){const k=S.code;if(k.access==="none"||!k.on||k.place!=="belo
  return codeFrame(k,k.html,k.css,jsIn,"");}
 function renderDeco(){if(!S.deco)return;const d=$("pvdeco"),c=$("pvcard"),inC=!!(S.deco&&S.deco.inCard),h=decoHTML()+codeBelow();let slot=c.querySelector(".cdeco");
  if(inC){if(!slot){slot=document.createElement("div");slot.className="cdeco";c.appendChild(slot);}slot.innerHTML=h;d.innerHTML="";}else{if(slot)slot.remove();d.innerHTML=h;}
- const t=inC?slot:d;if(S.pid&&!GBL[S.pid]){GBL[S.pid]=1;loadGB(S.pid);}t.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;probe(t);}
+ const t=inC?slot:d;if(S.pid&&!GBL[gbk()]){GBL[gbk()]=1;loadGB(S.pid,S.handle);}t.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;probe(t);}
 $("pv").addEventListener("click",e=>{
  const mg=e.target.closest("[data-msg]");if(mg)return visiting?openChat(mg.dataset.msg):toast("Visitors tap this to message you ♡");const dm=e.target.closest("[data-demo]");if(dm)return toast(dm.dataset.demo);
  const g=e.target.closest("[data-gbsign]");if(!g)return;
@@ -1417,7 +1420,7 @@ $("pv").addEventListener("click",e=>{
  if(!t)return toast("Write something first.");
  if(!S.pid){it.o.entries.unshift({n:"guest",t,d:today()});renderDeco();renderDecoEd();return toast("Signed! (Preview only)");}
  if(!ME)return toast("Log in on the home page to sign ♡");
- inp.value="";sb.from("guestbook_comments").insert({page:S.pid,author:ME.id,body:t}).then(async r=>{if(r.error)return toast(/slow/i.test(r.error.message)?"Slow down a little ♡":r.error.message);await loadGB(S.pid);toast("Signed ♡");});});
+ inp.value="";const gh=S.handle,gp=S.pid;sb.from("guestbook_comments").insert({page:gp,author:ME.id,body:t,handle:gbH(gh)}).then(async r=>{if(r.error)return toast(/slow/i.test(r.error.message)?"Slow down a little ♡":r.error.message);await loadGB(gp,gh);toast("Signed ♡");});});
 
 /* decor editor */
 const decOpen=new Set(),FACT={gb:()=>({n:"guest",t:"hi ♡",d:today()}),msg:()=>({me:0,t:"hi"}),entry:()=>({d:today(),t:"new entry",b:""})};
@@ -1431,7 +1434,7 @@ function typeEd(it){
   +`<div><div class="lbl">Who shows next to a comment</div><div class="chips">${[["initial","Initial of their handle"],["pfp","Their picture"],["none","Nothing"]].map(([v,n])=>`<button type="button" data-set="o.avatar" data-v="${v}" data-did="${id}" aria-pressed="${o.avatar===v}">${n}</button>`).join("")}</div>
   <small>Initials use a color from the page being signed (change it with “Initial color” below).</small></div>`
   +`<label>Button text (blank hides it)${pin(id,"o.btn",o.btn,"chat")}</label><div class="lbl">Comments</div>`
-  +(S.pid?((GBC[S.pid]||[]).map(e=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(e.n)}</b> ${esc(e.t)}</span>${ME&&e.aid!==ME.id?`<button type="button" class="ibtn" data-gbrep="${e.id}" aria-label="Report" title="Report">&#9873;</button>`:""}<button type="button" class="ibtn" data-gbdel="${e.id}" aria-label="Delete" title="Delete">&#10005;</button></div>`).join("")||`<p class="note">No comments yet.</p>`):(o.entries.map((e,i)=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(e.n)}</b> ${esc(e.t)}</span>${rm("o.entries",i)}</div>`).join("")||`<p class="note">No comments yet.</p>`));
+  +(S.pid?((GBC[gbk()]||[]).map(e=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(e.n)}</b> ${esc(e.t)}</span>${ME&&e.aid!==ME.id?`<button type="button" class="ibtn" data-gbrep="${e.id}" aria-label="Report" title="Report">&#9873;</button>`:""}<button type="button" class="ibtn" data-gbdel="${e.id}" aria-label="Delete" title="Delete">&#10005;</button></div>`).join("")||`<p class="note">No comments yet.</p>`):(o.entries.map((e,i)=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(e.n)}</b> ${esc(e.t)}</span>${rm("o.entries",i)}</div>`).join("")||`<p class="note">No comments yet.</p>`));
  if(it.type==="chat")return `<label>Button text (blank hides it)${pin(id,"o.btn",o.btn,"chat")}</label>`
   +o.msgs.map((m,i)=>`<div class="mini"><div class="lbtns" style="flex-wrap:nowrap">${pin(id,`o.msgs.${i}.t`,m.t,"message")}<label class="tog"><input type="checkbox" data-did="${id}" data-p="o.msgs.${i}.me" ${m.me?"checked":""}>mine</label>${rm("o.msgs",i)}</div></div>`).join("")+add("o.msgs","msg","+ message");
  if(it.type==="gallery")return tg("o.count","Show the picture count")+`<label class="sbtn pill">add pictures<input type="file" accept="image/*" multiple data-gal="${id}" hidden></label><small>1MB each, up to 12. Empty frames show until you add some.</small>`
@@ -1641,7 +1644,7 @@ async function openAdmin(){let d=$("adm");if(!d){d=document.createElement("dialo
   else{const P=d._p.find(x=>x.id===b.dataset.id);let bd=new Set(P.badges||[]);if(a==="rm")bd.delete(b.dataset.b);else{const v=d.querySelector(`[data-sel="${P.id}"]`).value;bd.add(v);}
    const {error}=await sb.from("profiles").update({badges:[...bd]}).eq("id",P.id);if(error)return toast(error.message);}
   openAdmin();});}
- const [P,I,L,V,K,T,HX]=await Promise.all([sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured,handle_slots").order("claimed_at",{ascending:false}),sb.from("invites").select("*").order("created_at",{ascending:false}),sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300),sb.from("page_views").select("page,viewer,visitor,device,referrer,domain,at").order("at",{ascending:false}).limit(40),sb.from("page_likes").select("voter,page,created_at").order("created_at",{ascending:false}).limit(40),sb.from("tickets").select("*").order("created_at",{ascending:false}).limit(50),sb.from("handles").select("handle,user_id,slot,is_custom").order("slot")]);
+ const [P,I,L,V,K,T,HX]=await Promise.all([sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured,handle_slots").order("claimed_at",{ascending:false}),sb.from("invites").select("*").order("created_at",{ascending:false}),sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300),sb.from("page_views").select("page,viewer,visitor,device,referrer,domain,at,handle").order("at",{ascending:false}).limit(40),sb.from("page_likes").select("voter,page,created_at").order("created_at",{ascending:false}).limit(40),sb.from("tickets").select("*").order("created_at",{ascending:false}).limit(50),sb.from("handles").select("handle,user_id,slot,is_custom").order("slot")]);
  const ps=P.data||[];d._p=ps;const hm=Object.fromEntries(ps.map(p=>[p.id,p.handle])),dv={};(L.data||[]).forEach(l=>(dv[l.user_id]=dv[l.user_id]||new Set()).add(l.device));
  const xh={},CH=new Set();((HX&&HX.data)||[]).forEach(r=>{(xh[r.user_id]=xh[r.user_id]||[]).push(r.handle);if(r.is_custom)CH.add(r.handle);});const dt=t=>t?new Date(t).toLocaleDateString():"";const tk=(T&&T.data)||[];
  d.innerHTML=`<button class="close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button><h2 class="modal-title">★ Admin</h2>
@@ -1649,7 +1652,7 @@ async function openAdmin(){let d=$("adm");if(!d){d=document.createElement("dialo
  <h3>Tickets (${tk.filter(t=>t.status==="open").length} open)</h3>${tk.map(t=>`<div class="scard"><b>${esc(t.kind)}</b> <small>from @${esc(hm[t.reporter]||"?")}${t.target_handle?` about @${esc(t.target_handle)}`:""} · ${dt(t.created_at)} · ${esc(t.status)}</small>${t.comment_text?`<small>comment: ${esc(t.comment_text)}</small>`:""}<div>${esc(t.body)}</div>${t.status==="open"?`<div class="lbtns">${t.comment_id?`<button class="pill sm" data-a="tkdel" data-cid="${t.comment_id}">delete comment</button>`:""}<button class="pill solid sm" data-a="tk" data-s="resolved" data-id="${t.id}">resolve</button><button class="pill ghost sm" data-a="tk" data-s="dismissed" data-id="${t.id}">dismiss</button></div>`:""}</div>`).join("")||'<div class="dnote">no tickets</div>'}
  <h3>Members (${ps.length})</h3>${ps.map(p=>`<div class="scard"><b>@${esc(p.handle)}</b> <small>${esc(p.display_name||"")} · ${esc(p.domain||"")} · claimed ${dt(p.claimed_at)} · invite ${esc(p.invite_code||"-")}</small>${(xh[p.id]||[]).length?`<small>other handles: ${xh[p.id].map(x=>`@${esc(x)}${CH.has(x)?" ★":""} <button type="button" class="pill sm" data-a="hdel" data-h="${esc(x)}" title="remove this handle">✕</button>`).join(" · ")}</small>`:""}<small>views ${p.views} · likes ${p.likes}${p.featured?" · featured":""} · devices: ${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</small><div class="lbtns"><small>handle slots: <b>${p.handle_slots||3}</b></small><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="-1" aria-label="Fewer slots">&minus;</button><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="1" aria-label="More slots">+</button></div><div class="lbtns"><small>custom handle:</small><input type="text" data-cin="${p.id}" maxlength="40" placeholder="🐾 or (◕‿◕)" autocomplete="off" aria-label="Custom handle for @${esc(p.handle)}"><button type="button" class="pill solid sm" data-a="cgrant" data-id="${p.id}">Grant</button></div><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${BADGES.map(x=>`<option>${x}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>`).join("")}
  <h3>Invites</h3>${(I.data||[]).map(i=>`<div class="dnote"><b>${esc(i.code)}</b> ${i.used_by?`used by @${esc(hm[i.used_by]||"?")} on ${dt(i.used_at)}`:"unused"}${i.note?` · ${esc(i.note)}`:""}</div>`).join("")}
- <h3>Recent views</h3>${(V.data||[]).map(v=>`<div class="dnote">@${esc(hm[v.page]||"?")} ← ${v.viewer?"@"+esc(hm[v.viewer]||"?"):"guest "+esc((v.visitor||"").slice(0,6))} · ${esc(v.device||"")} · ${esc(v.domain||"")}${v.referrer?" · from "+esc(v.referrer):""} · ${new Date(v.at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}
+ <h3>Recent views</h3>${(V.data||[]).map(v=>`<div class="dnote">@${esc(v.handle||hm[v.page]||"?")} ← ${v.viewer?"@"+esc(hm[v.viewer]||"?"):"guest "+esc((v.visitor||"").slice(0,6))} · ${esc(v.device||"")} · ${esc(v.domain||"")}${v.referrer?" · from "+esc(v.referrer):""} · ${new Date(v.at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}
  <h3>Recent likes</h3>${(K.data||[]).map(k=>`<div class="dnote">@${esc(hm[k.voter]||"?")} liked @${esc(hm[k.page]||"?")} · ${new Date(k.created_at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}`;
  if(!d.open)d.showModal();}
 
@@ -1693,7 +1696,7 @@ async function route(){const h=pathH();if(!isHandle(h))return;
  const data=owner;S=PAGES[h];editH=h;visiting=true;
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");document.body.classList.add("visiting","public");
  bindAudio();renderPreview();document.title=(S.name||h)+" · needy";
- sb.rpc("add_view",{p_handle:owner.handle,p_visitor:vid(),p_referrer:document.referrer||null,p_device:dev(),p_domain:location.hostname});
+ sb.rpc("add_view",{p_handle:owner.handle,p_page_handle:h,p_visitor:vid(),p_referrer:document.referrer||null,p_device:dev(),p_domain:location.hostname}).then(r=>{if(r.error)console.error("add_view:",r.error.message);});
  try{if(S.ent&&S.ent.on)playEntrance();}catch(x){}
  window.PUBH=owner.handle;
  if(ME){const r=await sb.from("page_likes").select("page").eq("page",owner.id);S._liked=!!(r.data&&r.data.length);renderPreview();}
@@ -1731,17 +1734,17 @@ async function chatRender(){const d=$("chat");if(!d||!ME)return;
  else{const last={};M.forEach(m=>last[peerOf(m)]=m);const rows=Object.entries(last).reverse();
   d.innerHTML=`<div style="height:100%;overflow:auto"><div class="srow" style="${bar}"><h2 style="margin:0">&#9993; Messages</h2>${X}</div><div style="padding:12px;display:grid;gap:8px">${rows.map(([id,m])=>{const p=hm[id]||{handle:"?"},un=m.recipient===ME.id&&!m.read_at;return `<button type="button" class="scard" data-c="peer" data-id="${id}" style="text-align:left;cursor:pointer"><b>@${esc(p.handle)}${un?" •":""}</b><small>${esc(m.body.slice(0,60))}</small></button>`;}).join("")||'<p class="note">no messages yet. Tap the mail icon on someone\'s guestbook to start one ♡</p>'}</div></div>`;}}
 /* ===== guestbook comments + tickets ===== */
-async function loadGB(pid){
- const {data}=await sb.from("guestbook_comments").select("id,author,body,created_at").eq("page",pid).order("created_at",{ascending:false}).limit(100),rows=data||[],ids=[...new Set(rows.map(r=>r.author))];
+async function loadGB(pid,h){h=h||S.handle;const mh=gbH(h),q=sb.from("guestbook_comments").select("id,author,body,created_at").eq("page",pid).order("created_at",{ascending:false}).limit(100);
+ const {data}=await (mh?q.eq("handle",mh):q.is("handle",null)),rows=data||[],ids=[...new Set(rows.map(r=>r.author))];
  const pr=ids.length?(await sb.from("profiles").select("id,handle").in("id",ids)).data||[]:[],hm=Object.fromEntries(pr.map(p=>[p.id,p.handle]));
- GBC[pid]=rows.map(r=>({id:r.id,aid:r.author,n:hm[r.author]||"?",t:r.body,d:new Date(r.created_at).toLocaleDateString("en-US")}));
- if(S&&S.pid===pid){renderDeco();try{renderDecoEd();}catch(x){}}}
+ GBC[pid+"|"+h]=rows.map(r=>({id:r.id,aid:r.author,n:hm[r.author]||"?",t:r.body,d:new Date(r.created_at).toLocaleDateString("en-US")}));
+ if(S&&S.pid===pid&&S.handle===h){renderDeco();try{renderDecoEd();}catch(x){}}}
 document.addEventListener("click",async e=>{
  const del=e.target.closest("[data-gbdel]"),rep=e.target.closest("[data-gbrep]");if(!del&&!rep)return;
  if(!ME)await loadMe();if(!ME)return toast("Log in first ♡");
  if(del){if(!confirm("Delete this comment?"))return;
-  const {error}=await sb.from("guestbook_comments").delete().eq("id",del.dataset.gbdel);if(error)return toast(error.message);await loadGB(S.pid);toast("Deleted");}
- else{const c=(GBC[S.pid]||[]).find(x=>x.id===rep.dataset.gbrep);if(c)openTickets(c);}},true);
+  const {error}=await sb.from("guestbook_comments").delete().eq("id",del.dataset.gbdel);if(error)return toast(error.message);await loadGB(S.pid,S.handle);toast("Deleted");}
+ else{const c=(GBC[gbk()]||[]).find(x=>x.id===rep.dataset.gbrep);if(c)openTickets(c);}},true);
 let TXP=null;
 async function openTickets(comment){
  if(!ME)await loadMe();if(!ME)return toast("Log in to send a ticket ♡");
