@@ -452,6 +452,8 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
 .tr-badges .pbadge{background:transparent!important;box-shadow:inset 0 0 0 2px var(--pa)!important;color:inherit!important}
 .tr-links .plink{background:transparent!important;box-shadow:inset 0 0 0 2px var(--pa)!important}
 .tr-deco .dsec{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.nb-links .plink{border:0!important;box-shadow:none!important}.nb-alts .halt{border:0!important;box-shadow:none!important}.nb-badges .pbadge{border:0!important;box-shadow:none!important}.nb-deco .dsec{border:0!important;box-shadow:none!important}
+.nb-all .pvcard,.nb-all .pvcard *,.nb-all .pvdeco *{border:0!important;box-shadow:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -516,6 +518,7 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
   <p class="note" id="h-for"></p>
   <div><div class="lbl">How your other handles look</div><div class="chips" id="alt-st"></div></div>
   <div><div class="lbl">Transparent backgrounds</div><div class="chips" id="tr-list"></div><small>Turns the fill off and keeps a soft outline.</small></div>
+  <div><div class="lbl">Turn borders off</div><div class="chips" id="nb-list"></div><small>Pick what should have no outline. "Everything" removes them all.</small></div>
   <label>Display name<input id="f-name" maxlength="30"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Name effect</div><div class="chips" id="fxs"></div></div>
   <label>Bio<textarea id="f-bio" maxlength="160"></textarea></label>
@@ -926,7 +929,7 @@ function renderPreview(){
  const T=THEMES[S.theme],pv=$("pv"),c=$("pvcard");
  pv.style.setProperty("--pfpbg",S.pfp?`url(${S.pfp}) center/cover no-repeat`:"");
  pv.style.background=(PATS[S.pat]?PATS[S.pat]+",":"")+T.bg;pv.style.setProperty("--pa",S.accent);pv.style.setProperty("--pt",T.t);
- pv.className="pv hv-"+S.hover;c.className="pvcard lay-"+S.layout;["alts","badges","links","deco"].forEach(k=>pv.classList.toggle("tr-"+k,!!(S.tr&&S.tr[k])));
+ pv.className="pv hv-"+S.hover;c.className="pvcard lay-"+S.layout;["alts","badges","links","deco"].forEach(k=>pv.classList.toggle("tr-"+k,!!(S.tr&&S.tr[k])));["links","alts","badges","deco","all"].forEach(k=>pv.classList.toggle("nb-"+k,!!(S.nb&&S.nb[k])));
  c.style.background=`rgba(${T.c},${S.op/100})`;c.style.backdropFilter=c.style.webkitBackdropFilter=`blur(${S.bl}px)`;
  const links=S.links.filter(l=>l.on&&l.t.trim()).map(l=>`<a class="plink" href="#" onclick="return false" aria-label="${esc(l.t)}">${icoHTML(l.p||"link")}<span class="t">${esc(l.t)}</span></a>`).join("");
  c.innerHTML=`<div class="pfpw" style="${pbdStyle()}"><div class="pfp" data-shape="${S.shape}"></div></div>
@@ -941,7 +944,7 @@ function renderPreview(){
  ${codeBlock()}
  ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button></div>`:""}`;
  probe(c);
- c.style.borderRadius=S.rad+"px";c.style.border=S.bd==="none"?"0":`3px ${S.bd} var(--pa)`;c.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;
+ c.style.borderRadius=S.rad+"px";c.style.border=(S.bd==="none"||(S.nb&&(S.nb.card||S.nb.all)))?"0":`3px ${S.bd} var(--pa)`;c.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;
  pv.querySelectorAll(".parts").forEach(x=>x.remove());
  if(S.part!=="none"){const a=PARTS[S.part],d=document.createElement("div");d.className="parts";d.setAttribute("aria-hidden","true");
   d.innerHTML=Array.from({length:16},(_,i)=>`<i class="p-${a[i%a.length]}" style="left:${(i*37+11)%96}%;animation-delay:${-(i*.7)%9}s;animation-duration:${7+i%5}s;font-size:${12+i%4*5}px">${PSVG[a[i%a.length]]}</i>`).join("");pv.appendChild(d);}
@@ -1061,7 +1064,7 @@ Object.assign(S,{art:{url:"",fit:"cover",op:100,sc:25},col:{bg:"",card:"",text:"
 Object.assign(S.ent,{pic:"none",picUrl:"",bgUrl:"",useName:true});
 const NS={star:"<polygon points='50,5 61,38 96,38 68,58 78,92 50,71 22,92 32,58 4,38 39,38'/>",hexagon:"<polygon points='50,4 93,27 93,73 50,96 7,73 7,27'/>",diamond:"<polygon points='50,3 97,50 50,97 3,50'/>",sparkle:"<path d='M50 2C54 30 70 46 98 50 70 54 54 70 50 98 46 70 30 54 2 50 30 46 46 30 50 2Z'/>",cloud:"<circle cx='30' cy='60' r='22'/><circle cx='52' cy='42' r='26'/><circle cx='74' cy='60' r='22'/><rect x='30' y='60' width='44' height='22'/>",arch:"<path d='M10 96V50A40 40 0 0 1 90 50V96Z'/>",paw:"<ellipse cx='50' cy='68' rx='26' ry='22'/><circle cx='22' cy='42' r='10'/><circle cx='40' cy='26' r='11'/><circle cx='60' cy='26' r='11'/><circle cx='78' cy='42' r='10'/>",moon:"<path d='M62 4A46 46 0 1 0 96 70 38 38 0 0 1 62 4Z'/>",octagon:"<polygon points='93,68 68,93 32,93 7,68 7,32 32,7 68,7 93,32'/>",shield:"<path d='M50 4 90 18V50C90 74 70 90 50 97 30 90 10 74 10 50V18Z'/>",bolt:"<path d='M60 3 20 55h24l-6 42 42-58H56Z'/>",square:"<rect x='6' y='6' width='88' height='88' rx='10'/>"};
 {const st=document.createElement("style");st.textContent=Object.entries(NS).map(([k,d])=>`[data-shape=${k}]{--shape:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${d}</svg>`)}")}`).join("");document.head.appendChild(st);}
-function pbdStyle(){const w=S.pw||0,c=S.pc;return w?`filter:drop-shadow(${w}px 0 0 ${c}) drop-shadow(-${w}px 0 0 ${c}) drop-shadow(0 ${w}px 0 ${c}) drop-shadow(0 -${w}px 0 ${c})`:"";}
+function pbdStyle(){if(S.nb&&(S.nb.pfp||S.nb.all))return"";const w=S.pw||0,c=S.pc;return w?`filter:drop-shadow(${w}px 0 0 ${c}) drop-shadow(-${w}px 0 0 ${c}) drop-shadow(0 ${w}px 0 ${c}) drop-shadow(0 -${w}px 0 ${c})`:"";}
 const pbdRows=()=>{$("pbd-w").innerHTML=[[0,"none"],[2,"thin"],[4,"medium"],[7,"thick"]].map(([w,n])=>`<button type="button" data-w="${w}" aria-pressed="${S.pw===w}">${n}</button>`).join("");};
 $("pbd-w").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.pw=+b.dataset.w;pbdRows();renderPreview();};
 $("pbd-c").oninput=e=>{S.pc=e.target.value;renderPreview();};pbdRows();
@@ -1541,9 +1544,11 @@ async function renderTix(){const d=$("tix");
  <h3 style="margin:18px 0 8px">Your tickets</h3>${(data||[]).map(t=>`<div class="dnote"><b>${esc(K[t.kind]||t.kind)}</b>${t.target_handle?" · @"+esc(t.target_handle):""} · ${esc(t.status)} · ${new Date(t.created_at).toLocaleDateString()}<br>${esc(t.body.slice(0,120))}</div>`).join("")||'<div class="dnote">none yet</div>'}`;
  if(!d.open)d.showModal();}
 
-function renderAltUI(){const st=S.altStyle||"pills";$("alt-st").innerHTML=ALTST.map(([v,n,x])=>`<button type="button" data-v="${v}" aria-pressed="${st===v}">${n} <small>${x}</small></button>`).join("");
+function renderAltUI(){renderNbUI();const st=S.altStyle||"pills";$("alt-st").innerHTML=ALTST.map(([v,n,x])=>`<button type="button" data-v="${v}" aria-pressed="${st===v}">${n} <small>${x}</small></button>`).join("");
  const T=[["alts","Handle pills"],["badges","Badges"],["links","Link buttons"],["deco","Extra sections"]];S.tr=S.tr||{};
  $("tr-list").innerHTML=T.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${!!S.tr[k]}">${n}</button>`).join("");}
+function renderNbUI(){S.nb=S.nb||{};$("nb-list").innerHTML=[["card","Card"],["pfp","Profile picture ring"],["links","Link buttons"],["alts","Handle pills"],["badges","Badges"],["deco","Extra sections"],["all","Everything"]].map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${!!S.nb[k]}">${n}</button>`).join("");}
+$("nb-list").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.nb=S.nb||{};S.nb[b.dataset.k]=!S.nb[b.dataset.k];renderNbUI();renderPreview();};
 $("alt-st").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.altStyle=b.dataset.v;renderAltUI();renderPreview();};
 $("tr-list").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.tr=S.tr||{};S.tr[b.dataset.k]=!S.tr[b.dataset.k];renderAltUI();renderPreview();};
 function renderDWhere(){$("d-where").innerHTML=[[false,"Under my card"],[true,"Inside my card"]].map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${!!S.deco.inCard===v}">${n}</button>`).join("");}
