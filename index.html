@@ -504,6 +504,10 @@ body.public .pv,body.visiting .pv{border-radius:0}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1) rotate(20deg)}}
 @media (prefers-reduced-motion:reduce){.esp,.ent-txt{animation:none!important}}
 .art-side,.art-bottom{position:relative;overflow:hidden}.art-side img,.art-bottom img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.art-side{background:var(--p1)}
+.art-side img{object-fit:cover;object-position:center}
+.art-bottom{position:relative;padding:14px;min-height:190px;background:repeating-linear-gradient(135deg,var(--p3) 0 16px,var(--p2) 16px 32px)}
+.art-bottom img{position:static;width:auto;max-width:100%;height:auto;max-height:340px;object-fit:contain;margin:0 auto;display:block;border-radius:18px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -827,15 +831,15 @@ body.public .pv,body.visiting .pv{border-radius:0}
 <script>
 /* PROTOTYPE ONLY: fake data. Real checks and storage need a backend. */
 const sb=window.supabase.createClient("https://uwrsexlsvnpsinalrmhh.supabase.co","sb_publishable_fm3p224QeKuKU6tj9a1ncw_tteGTgCp");
-let ME=null,FEAT=[];var GBC={},GBL={};
+let ME=null,FEAT=[],FEATERR="";var GBC={},GBL={};
 const hex=h=>[...h].map(c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join("")+"@users.needy.cc";
 const dev=()=>{const u=navigator.userAgent;return(/iPhone|iPad/.test(u)?"iOS":/Android/.test(u)?"Android":/Mac/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Other")+" · "+(/Edg\//.test(u)?"Edge":/Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":/Firefox/.test(u)?"Firefox":"browser");};
 async function loadMe(){const {data:{user}}=await sb.auth.getUser();if(!user)return ME=null;
  const {data,error}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();ME=data;window.LOADERR=error?error.message:"";
  if(data){await loadAccount(data);$("n-chat").checked=data.chat_open!==false;}
  return ME;}
-async function loadFeatured(){const {data}=await sb.from("profiles").select("handle,display_name,pfp_url,views,likes,accent:page->>accent").eq("featured",true).order("views",{ascending:false}).limit(200);
- FEAT=(data||[]).map(r=>({handle:r.handle,name:r.display_name,pfp:r.pfp_url,accent:r.accent,views:r.views,likes:r.likes}));renderFeatured();}
+async function loadFeatured(){const {data,error}=await sb.from("profiles").select("handle,display_name,pfp_url,views,likes,accent:page->>accent").eq("featured",true).order("views",{ascending:false}).limit(200);
+ FEATERR=error?error.message:"";if(error)console.error("featured:",error);FEAT=(data||[]).map(r=>({handle:r.handle,name:r.display_name,pfp:r.pfp_url,accent:r.accent,views:r.views,likes:r.likes}));renderFeatured();}
 const FAKE_CODES=["NEEDY-123"], TAKEN=["needy","admin","nyx","ivy","mox"];
 const HANDLE_RE=/^[a-z0-9_!^-]{1,20}$/, HANDLE_HINT="Use 1 to 20 letters, numbers, or - _ ! ^";
 async function handleFree(h){const a=await sb.rpc("handle_available",{p_handle:h});if(!a.data)return false;const b=await sb.rpc("handle_free",{p_handle:h});return b.error?true:!!b.data;}
@@ -1588,7 +1592,7 @@ $("socials").innerHTML=[["discord","Discord"],["tiktok","TikTok"],["pinterest","
 /* featured: most views + likes first */
 const fmt=n=>(n||0).toLocaleString("en-US");
 function renderFeatured(){const L=[...FEAT].sort((a,b)=>((b.views||0)+(b.likes||0))-((a.views||0)+(a.likes||0))).slice(0,6);
- $("fcards").innerHTML=L.length?L.map(p=>`<article class="card"><svg class="heart" viewBox="0 0 100 90" role="img" aria-label="${esc(p.handle)} profile picture">${p.pfp?`<image href="${p.pfp}" width="100" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#hclip)"/>`:`<use href="#hs" fill="${p.accent||"#fbd3ee"}"/><use href="#hs" fill="url(#polka)"/>`}<use href="#hs" fill="none" stroke="#f8cfed" stroke-width="5" stroke-linejoin="round"/></svg><div class="tag">${esc(p.name||p.handle)}</div><div class="stats"><span><svg><use href="#person"/></svg>${fmt(p.views)}</span><span><svg><use href="#love"/></svg>${fmt(p.likes)}</span></div><a class="pill ghost" href="#" data-visit="${esc(p.handle)}">Visit page</a></article>`).join(""):`<p class="fempty">no featured pages yet ♡ turn on "Show me in featured pages" in your Layout tab</p>`;}
+ $("fcards").innerHTML=L.length?L.map(p=>`<article class="card"><svg class="heart" viewBox="0 0 100 90" role="img" aria-label="${esc(p.handle)} profile picture">${p.pfp?`<image href="${p.pfp}" width="100" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#hclip)"/>`:`<use href="#hs" fill="${p.accent||"#fbd3ee"}"/><use href="#hs" fill="url(#polka)"/>`}<use href="#hs" fill="none" stroke="#f8cfed" stroke-width="5" stroke-linejoin="round"/></svg><div class="tag">${esc(p.name||p.handle)}</div><div class="stats"><span><svg><use href="#person"/></svg>${fmt(p.views)}</span><span><svg><use href="#love"/></svg>${fmt(p.likes)}</span></div><a class="pill ghost" href="#" data-visit="${esc(p.handle)}">Visit page</a></article>`).join(""):FEATERR?`<p class="fempty">couldn’t load featured pages: ${esc(FEATERR)}</p>`:`<p class="fempty">no featured pages yet ♡ turn on "Show me in featured pages" in your Layout tab</p>`;}
 loadFeatured();
 $("fcards").onclick=e=>{const a=e.target.closest("[data-visit]");if(a){e.preventDefault();location.href="/"+encodeURIComponent(a.dataset.visit);}};
 $("pfp-f").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>8388608)return toast("8MB max please ♡");
