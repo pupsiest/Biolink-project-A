@@ -114,7 +114,7 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
 .bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(94vw,520px);background:#fff;border:3px solid var(--line);border-radius:999px;display:flex;gap:4px;padding:6px;box-shadow:0 8px 24px rgba(143,106,128,.12)}
 .bnav button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 4px;font-weight:700;color:var(--mist);cursor:pointer}
 .bnav button[aria-selected=true]{background:var(--rose);color:#7d4f6c}
-.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;z-index:50}
+.toast{right:auto;bottom:auto;margin:0;border:0;width:max-content;max-width:90vw;position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;z-index:50}
 .ico{width:22px;height:22px;display:inline-grid;place-items:center;position:relative;flex:none;font-size:.8rem}
 .ico::after{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;opacity:0}
 .ico.ok::after{opacity:1}.ico.ok b{opacity:0}
@@ -433,6 +433,25 @@ body.visiting .edbar{display:none!important}
 body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:10px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:999px;padding:6px 8px}#pubbar button,#pubbar a{border:2px solid var(--line);background:var(--p1);border-radius:999px;padding:6px 14px;font-weight:700;color:var(--ink);text-decoration:none;cursor:pointer}
 .gbx{border:0;background:none;color:inherit;opacity:.55;font-size:.75rem;cursor:pointer;text-decoration:underline;margin-left:8px;padding:0}.gbx:first-of-type{margin-left:auto}.gbx:hover{opacity:1}
 .intro h1,#dash h1{color:var(--pastel)}.socials a{color:var(--pastel)}
+
+.pvlike{background:none;border:0;color:inherit;font:inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center;padding:0}.pvlike.on{color:#e0558f}.pvlike.on svg{fill:#e0558f}
+.cdeco{display:grid;gap:12px;margin-top:14px;text-align:left}
+.pvalts .halt{color:inherit}.pvalts.st-pills .halt{color:#7d4f6c}
+.pvalts:not(.st-pills) .halt{background:transparent;padding:0 2px;opacity:.9}
+.st-spaced{gap:16px}.st-commas{gap:6px}.st-commas .halt:not(:last-child)::after{content:","}
+.st-slashes .halt:not(:last-child)::after{content:" /";margin-left:8px;opacity:.6}.st-dots .halt:not(:last-child)::after{content:" ·";margin-left:8px}
+.st-arrows .halt:not(:last-child)::after{content:" →";margin-left:6px}.st-stars .halt:not(:last-child)::after{content:" ✦";margin-left:6px}.st-hearts .halt:not(:last-child)::after{content:" ♡";margin-left:6px}
+.st-brackets .halt::before{content:"["}.st-brackets .halt::after{content:"]"}
+.st-stacked{flex-direction:column;align-items:center;gap:2px}.lay-left .st-stacked{align-items:flex-start}
+.st-hover .ahint{font-size:.8rem;opacity:.7;font-weight:700;cursor:default}.st-hover .alist{display:none;gap:10px;flex-wrap:wrap;justify-content:center}
+.st-hover:hover .alist,.st-hover:focus .alist,.st-hover:focus-within .alist{display:flex}.st-hover:hover .ahint,.st-hover:focus .ahint,.st-hover:focus-within .ahint{display:none}
+.pvbadges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 6px}.lay-left .pvbadges{justify-content:flex-start}
+.pbadge{font-size:.75rem;font-weight:700;padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--pa) 55%,#fff);color:#7d4f6c}
+.pbadge.sp{background:linear-gradient(135deg,#ffe7a8,#ffc2e0);color:#7a4a2b;box-shadow:0 0 0 2px #fff8,0 2px 8px #e8a0c080}
+.tr-alts .halt{background:transparent!important;box-shadow:inset 0 0 0 2px var(--pa);color:inherit!important}
+.tr-badges .pbadge{background:transparent!important;box-shadow:inset 0 0 0 2px var(--pa)!important;color:inherit!important}
+.tr-links .plink{background:transparent!important;box-shadow:inset 0 0 0 2px var(--pa)!important}
+.tr-deco .dsec{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -495,6 +514,8 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
    <p class="msg" id="h-msg" aria-live="polite">Use 1 to 20 letters, numbers, or - _ ! ^</p>
   </div>
   <p class="note" id="h-for"></p>
+  <div><div class="lbl">How your other handles look</div><div class="chips" id="alt-st"></div></div>
+  <div><div class="lbl">Transparent backgrounds</div><div class="chips" id="tr-list"></div><small>Turns the fill off and keeps a soft outline.</small></div>
   <label>Display name<input id="f-name" maxlength="30"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Name effect</div><div class="chips" id="fxs"></div></div>
   <label>Bio<textarea id="f-bio" maxlength="160"></textarea></label>
@@ -509,6 +530,7 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
   <h2>Links</h2>
   <div><div class="lbl">Where your links show</div><div class="chips" id="l-where"></div>
    <small>Apart = links become their own section under your card (like a list of wide rows). Move or recolor it in the Decor tab.</small></div>
+  <div><div class="lbl">Where extra sections show (guestbook, etc.)</div><div class="chips" id="d-where"></div></div>
   <div id="lrows" style="display:grid;gap:12px"></div>
   <button class="pill ghost" id="addlink" type="button">+ Add a link</button>
  </section>
@@ -630,7 +652,7 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
   <div class="sg" data-t="desktop"><h3>Sounds &amp; particles</h3><div class="scard"><label class="srow"><span><b>Interface sounds</b><small>Soft clicks as you tap things.</small></span><input type="checkbox" class="sw" role="switch" id="d-snd" ></label><label class="srow"><span><b>Dashboard particles</b><small>Small sparkles that drift across the screen.</small></span><input type="checkbox" class="sw" role="switch" id="d-part" ></label></div></div>
   <div class="sg" data-t="desktop"><h3>Saving</h3><div class="scard"><label class="srow"><span><b>Autosave</b><small>Saves 2.5 seconds after your last change.</small></span><input type="checkbox" class="sw" role="switch" id="d-auto" ></label></div></div>
   <div class="sg" data-t="desktop"><h3>Status</h3><div class="scard"><input id="st-in" type="text" maxlength="40" placeholder="write your own status..."><div class="chips" id="st-q"></div></div></div>
-  <div class="sg" data-t="badges"><h3>Your badges</h3><div class="scard"><p>Tap a badge to show or hide it on your page. These are examples until badges are connected.</p><div class="chips" id="bd-list"></div></div>
+  <div class="sg" data-t="badges"><h3>Your badges</h3><div class="scard"><p>Tap a badge to show or hide it on your page. Pick up to 6 to show as pills under your handles. Special badges (like admin) are given by the team.</p><div class="chips" id="bd-list"></div></div>
    <div class="scard"><b>Your own badge</b><p>A little image only your page has (1MB max).</p><label class="sbtn pill">upload image<input type="file" accept="image/*" id="bd-up" hidden></label><img id="bd-prev" alt="Your badge preview" hidden width="48" height="48"></div></div>
   <div class="sg" data-t="social"><h3>Messages</h3><div class="scard"><label class="srow"><span><b>Allow private messages</b><small>Accounts can message you from your guestbook header.</small></span><input type="checkbox" class="sw" role="switch" id="n-chat" checked></label></div></div>
   <div class="sg" data-t="social"><h3>Notifications</h3><div class="scard"><label class="srow"><span><b>Guestbook comments</b><small>Tell me when someone signs my guestbook.</small></span><input type="checkbox" class="sw" role="switch" id="n-gb" checked></label><label class="srow"><span><b>New chats</b><small>Tell me when someone messages me.</small></span><input type="checkbox" class="sw" role="switch" id="n-ch" checked></label><label class="srow"><span><b>Friend requests</b><small>Tell me when someone adds me.</small></span><input type="checkbox" class="sw" role="switch" id="n-fr" ></label></div></div>
@@ -904,24 +926,26 @@ function renderPreview(){
  const T=THEMES[S.theme],pv=$("pv"),c=$("pvcard");
  pv.style.setProperty("--pfpbg",S.pfp?`url(${S.pfp}) center/cover no-repeat`:"");
  pv.style.background=(PATS[S.pat]?PATS[S.pat]+",":"")+T.bg;pv.style.setProperty("--pa",S.accent);pv.style.setProperty("--pt",T.t);
- pv.className="pv hv-"+S.hover;c.className="pvcard lay-"+S.layout;
+ pv.className="pv hv-"+S.hover;c.className="pvcard lay-"+S.layout;["alts","badges","links","deco"].forEach(k=>pv.classList.toggle("tr-"+k,!!(S.tr&&S.tr[k])));
  c.style.background=`rgba(${T.c},${S.op/100})`;c.style.backdropFilter=c.style.webkitBackdropFilter=`blur(${S.bl}px)`;
  const links=S.links.filter(l=>l.on&&l.t.trim()).map(l=>`<a class="plink" href="#" onclick="return false" aria-label="${esc(l.t)}">${icoHTML(l.p||"link")}<span class="t">${esc(l.t)}</span></a>`).join("");
  c.innerHTML=`<div class="pfpw" style="${pbdStyle()}"><div class="pfp" data-shape="${S.shape}"></div></div>
  <div class="pvname fx-${S.fx}">${nameHTML()}</div>
  <div class="pvhandle">@${esc(S.handle)}</div>
  ${altsHTML()}
+ ${badgesHTML()}
  ${S.sec.loc&&S.loc?`<div class="pvloc">${esc(S.loc)}</div>`:""}
  ${S.sec.loc&&S.note?`<div class="pvnote">${esc(S.note)}</div>`:""}
  ${S.sec.bio&&S.bio?`<p class="pvbio">${esc(S.bio)}</p>`:""}
  ${S.sec.links&&!(S.deco&&S.deco.apart)?`<div class="plinks">${links}</div>`:""}
  ${codeBlock()}
- ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> 12</span><span><svg><use href="#love"/></svg> 3</span></div>`:""}`;
+ ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button></div>`:""}`;
  probe(c);
  c.style.borderRadius=S.rad+"px";c.style.border=S.bd==="none"?"0":`3px ${S.bd} var(--pa)`;c.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;
  pv.querySelectorAll(".parts").forEach(x=>x.remove());
  if(S.part!=="none"){const a=PARTS[S.part],d=document.createElement("div");d.className="parts";d.setAttribute("aria-hidden","true");
   d.innerHTML=Array.from({length:16},(_,i)=>`<i class="p-${a[i%a.length]}" style="left:${(i*37+11)%96}%;animation-delay:${-(i*.7)%9}s;animation-duration:${7+i%5}s;font-size:${12+i%4*5}px">${PSVG[a[i%a.length]]}</i>`).join("");pv.appendChild(d);}
+ renderDeco();
 }
 function pickerHTML(i,cur){
  const btn=([v,n])=>`<button type="button" class="itile" data-ic="${i}" data-v="${v}" aria-label="${n}" title="${n}" aria-pressed="${cur===v}">${icoHTML(v)}</button>`;
@@ -1021,8 +1045,15 @@ document.addEventListener("input",()=>{if(!auto)return;clearTimeout(at);at=setTi
 $("d-part").onchange=e=>{document.querySelectorAll(".parts.fx").forEach(x=>x.remove());if(!e.target.checked||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const d=document.createElement("div");d.className="parts fx";d.setAttribute("aria-hidden","true");d.innerHTML=Array.from({length:14},(_,i)=>`<i class="p-sparkle" style="left:${(i*41+7)%96}%;animation-delay:${-(i*.9)%11}s;animation-duration:${9+i%5}s;font-size:${14+i%3*5}px">${PSVG.sparkle}</i>`).join("");document.body.appendChild(d);};
 $("st-q").innerHTML=["online","away","do not disturb","busy","sleeping","listening to music"].map(t=>`<button type="button">${t}</button>`).join("");
 $("st-q").onclick=e=>{const b=e.target.closest("button");if(b){$("st-in").value=b.textContent;S.status=b.textContent;}};$("st-in").oninput=e=>S.status=e.target.value;
-$("bd-list").innerHTML=["early bird","puppy pal","night owl"].map(b=>`<button type="button" aria-pressed="true">${b}</button>`).join("");
-$("bd-list").onclick=e=>{const b=e.target.closest("button");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");};
+const GB={Cute:["softie","cutie","angel","bunny","kitten","puppy","bubbly","sleepy","sparkly","strawberry","cloud","fairy"],Neutral:["chill","artist","gamer","dreamer","night owl","bookworm","music lover","cozy","creative","kind","nerd","introvert"],Masc:["dude","gym rat","sporty","gentleman","big bro","wolf","bear","dragon","skater","chill guy","night driver","grill master"]};
+const SPECIAL={admin:["✦","admin"],staff:["★","staff"],founder:["♛","founder"],verified:["✓","verified"],friend:["♡","friend"],vip:["♦","vip"],early:["☾","early"],supporter:["✿","supporter"]};
+function renderBdList(){const on=new Set(S.pbd||[]);$("bd-list").className="";
+ $("bd-list").innerHTML=Object.entries(GB).map(([g,l])=>`<div class="lbl">${g}</div><div class="chips">${l.map(b=>`<button type="button" data-b="${esc(b)}" aria-pressed="${on.has(b)}">${esc(b)}</button>`).join("")}</div>`).join("")+`<small>${on.size}/6 picked. Remember to Save.</small>`;}
+$("bd-list").onclick=e=>{const b=e.target.closest("button[data-b]");if(!b)return;const a=S.pbd=S.pbd||[],k=b.dataset.b,i=a.indexOf(k);
+ if(i>=0)a.splice(i,1);else{if(a.length>=6)return toast("6 badges max ♡");a.push(k);}renderBdList();renderPreview();};
+function badgesHTML(){const sp=(S.sbd||[]).filter(k=>SPECIAL[k]).map(k=>`<span class="pbadge sp">${SPECIAL[k][0]} ${SPECIAL[k][1]}</span>`),own=(S.pbd||[]).map(b=>`<span class="pbadge">${esc(b)}</span>`);
+ return sp.length+own.length?`<div class="pvbadges">${sp.concat(own).join("")}</div>`:"";}
+renderBdList();
 $("bd-up").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1048576){toast("That image is over 1MB.");e.target.value="";return;}const p=$("bd-prev");p.src=URL.createObjectURL(f);p.hidden=false;};
 $("copy-link").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("pagelink").textContent).then(()=>toast("Copied!"),()=>toast("Couldn't copy. Select and copy it by hand."));};
 skins();setTab("skins");
@@ -1160,8 +1191,13 @@ function decoHTML(){
   else if(it.type==="currently"){const r=o.rows.filter(x=>x.v.trim());b=head()+(r.length?`<div class="dcur">${r.map(x=>`<div><b>${esc(x.k)}</b><span>${esc(x.v)}</span></div>`).join("")}</div>`:`<div class="dnote">nothing here yet</div>`);}
   else if(it.type==="favorites")b=head()+`<div class="dchips">${o.tags.split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
   return `<section class="dsec" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
-function renderDeco(){const d=$("pvdeco");d.innerHTML=decoHTML();if(S.pid&&!GBL[S.pid]){GBL[S.pid]=1;loadGB(S.pid);}d.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;probe(d);}
-$("pvdeco").addEventListener("click",e=>{
+function codeBelow(){const k=S.code;if(k.access==="none"||!k.on||k.place!=="below")return"";
+ const full=k.access==="full",jsIn=full&&k.jsPlace!=="page"?k.js:"";if(!(k.html||k.css||jsIn))return"";
+ return `<iframe title="My code block" sandbox="${jsIn?"allow-scripts":""}" srcdoc="${esc(codeDoc(k,k.html,k.css,jsIn))}" style="width:100%;height:${k.h}px;border:0;border-radius:16px"></iframe>`;}
+function renderDeco(){const d=$("pvdeco"),c=$("pvcard"),inC=!!(S.deco&&S.deco.inCard),h=decoHTML()+codeBelow();let slot=c.querySelector(".cdeco");
+ if(inC){if(!slot){slot=document.createElement("div");slot.className="cdeco";c.appendChild(slot);}slot.innerHTML=h;d.innerHTML="";}else{if(slot)slot.remove();d.innerHTML=h;}
+ const t=inC?slot:d;if(S.pid&&!GBL[S.pid]){GBL[S.pid]=1;loadGB(S.pid);}t.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;probe(t);}
+$("pv").addEventListener("click",e=>{
  const mg=e.target.closest("[data-msg]");if(mg)return visiting?openChat(mg.dataset.msg):toast("Visitors tap this to message you ♡");const dm=e.target.closest("[data-demo]");if(dm)return toast(dm.dataset.demo);
  const g=e.target.closest("[data-gbsign]");if(!g)return;
  const it=S.deco.items.find(x=>x.id===g.dataset.gbsign),inp=g.previousElementSibling,t=inp.value.trim();
@@ -1230,7 +1266,7 @@ $("drows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
  else return;
  renderDecoEd();renderDeco();});
 $("dadd").onclick=e=>{const b=e.target.closest("button");if(!b)return;const it=mkItem(b.dataset.dnew);S.deco.items.push(it);decOpen.add(it.id);renderDecoEd();renderDeco();};
-function renderLWhere(){$("l-where").innerHTML=[[false,"In my card"],[true,"Apart (own section)"]].map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${S.deco.apart===v}">${n}</button>`).join("");}
+function renderLWhere(){renderDWhere();$("l-where").innerHTML=[[false,"In my card"],[true,"Apart (own section)"]].map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${S.deco.apart===v}">${n}</button>`).join("");}
 $("l-where").onclick=e=>{const b=e.target.closest("button");if(!b)return;const D=S.deco;D.apart=b.dataset.v==="true";
  if(D.apart){let l=D.items.find(x=>x.type==="links");if(!l){l=mkItem("links");D.items.unshift(l);}l.on=true;}
  renderLWhere();renderDecoEd();renderPreview();};
@@ -1248,12 +1284,12 @@ function checkHandle(raw){const h=raw.trim().toLowerCase().replace(/^@/,"");
 function renderHandles(){
  if(!ACCT)return;const cur=S.handle;
  $("hrows").innerHTML=ACCT.handles.map((h,i)=>h
-  ?`<div class="hrow${h===cur?" cur":""}"><button type="button" class="hn" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}<small>${h===cur?" · editing now":" · tap to edit"}</small></button>${h===cur?"":`<label class="tog"><input type="checkbox" data-hs="${esc(h)}" ${(S.alts||{})[h]===false?"":"checked"}>Show on @${esc(cur)}'s page</label>`}<a class="pill ghost sm" href="/${esc(h)}" target="_blank" rel="noopener">open ↗</a></div>`
+  ?`<div class="hrow${h===cur?" cur":""}"><button type="button" class="hn" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}<small>${h===cur?" · editing now":" · tap to edit"}</small></button>${h===cur?"":`<label class="tog"><input type="checkbox" data-hs="${esc(h)}" ${(S.alts||{})[h]===false?"":"checked"}>Show on @${esc(cur)}'s page</label>`}<a class="pill ghost sm" href="/${esc(h)}" target="_blank" rel="noopener">open ↗</a>${i>0?`<button type="button" class="pill ghost sm" data-drop="${esc(h)}">Drop</button>`:`<button type="button" class="pill ghost sm" data-chg="1">Change</button>`}</div>`
   :`<div class="hrow"><div class="handle-row"><span>@</span><input data-claim="${i}" maxlength="20" autocomplete="off" placeholder="claim handle ${i+1}" aria-label="Claim handle ${i+1}"></div><button type="button" class="pill solid sm" data-do="${i}">Claim</button></div>`).join("");
  const hs=acctHandles();
  $("hsw").classList.toggle("hidden",hs.length<2);
  $("hsw").innerHTML=hs.map(h=>`<button type="button" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}</button>`).join("");
- $("h-for").textContent="Everything below is for @"+cur+"'s page.";
+ $("h-for").textContent="Everything below is for @"+cur+"'s page.";renderAltUI();
 }
 function syncEditor(){
  $("d-url").textContent="needy.cc/"+S.handle;$("pagelink").textContent=`${location.host||"yoursite"}/${S.handle||"handle"}`;
@@ -1270,7 +1306,7 @@ function syncEditor(){
  const M=S.mus;mRows();$("m-title").value=M.title;$("m-vol").value=M.vol;$("m-vol-v").textContent=M.vol;$("m-glass").checked=M.glass;
  document.querySelectorAll("#m-cols input").forEach(i=>i.value=M.col[i.dataset.mc]||i.defaultValue);
  $("st-in").value=S.status||"";
- bindAudio();syncCode();renderChoices();renderLinks();bodyFont(FONTS[S.font]);skins();renderHandles();renderLWhere();renderDecoEd();renderPreview();
+ bindAudio();syncCode();renderChoices();renderLinks();bodyFont(FONTS[S.font]);skins();renderHandles();renderLWhere();renderBdList();renderDecoEd();renderPreview();
  const eb=$("edbar");eb.classList.remove("hidden");eb.textContent="Editing @"+S.handle+" only";
 }
 function editPage(h){if(!PAGES[h]||visiting)return;S=PAGES[h];editH=h;try{localStorage.setItem("needy_edit",h);}catch(x){}syncEditor();window.scrollTo({top:0,behavior:"smooth"});}
@@ -1282,11 +1318,17 @@ $("hrows").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.c
 $("hrows").addEventListener("change",e=>{const h=e.target.dataset.hs;if(h===undefined)return;S.alts=S.alts||{};S.alts[h]=e.target.checked;renderPreview();toast(e.target.checked?"@"+h+" shows on @"+S.handle:"@"+h+" hidden on @"+S.handle+". Hit Save ♡");});
 $("hrows").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.edit!==undefined)return editPage(b.dataset.edit);
+ if(b.dataset.drop!==undefined){const h=b.dataset.drop;if(!confirm("Drop @"+h+"? Its page is deleted and anyone can claim @"+h+". You can claim it again if nobody takes it first."))return;
+  const x=await sb.rpc("drop_handle",{p_handle:h});if(x.error)return say($("h-msg"),x.error.message,"bad");
+  const i=ACCT.handles.indexOf(h);if(i>0)ACCT.handles[i]=null;delete PAGES[h];delete ACCT_OF[h];if(S.handle===h)editPage(ACCT.handles[0]);renderHandles();return say($("h-msg"),"@"+h+" is free again.","ok");}
+ if(b.dataset.chg!==undefined){const n=prompt("New main handle (1 to 20 letters, numbers, - _ ! ^). Save your edits first. Your old handle becomes free.");if(!n)return;const r=checkHandle(n);if(!r.ok)return say($("h-msg"),r.msg,"bad");
+  const x=await sb.rpc("change_main_handle",{p_new:r.h});if(x.error)return say($("h-msg"),/taken/i.test(x.error.message)?"That handle is taken. Try another.":x.error.message,"bad");
+  toast("Your main handle is now @"+r.h);setTimeout(()=>location.reload(),900);return;}
  if(b.dataset.do!==undefined){const i=+b.dataset.do,r=checkHandle(b.closest(".hrow").querySelector("input").value);
   if(!r.ok)return say($("h-msg"),r.bad?r.msg:"Type a handle to claim first.","bad");
   if(!ME)return say($("h-msg"),"Log in first.","bad");
   b.disabled=true;say($("h-msg"),"Claiming…");
-  const x=await sb.rpc("claim_extra_handle",{p_handle:r.h,p_slot:i});b.disabled=false;
+  const x=await sb.rpc(i>=3?"claim_more_handle":"claim_extra_handle",{p_handle:r.h,p_slot:i});b.disabled=false;
   if(x.error&&/already claimed that slot/i.test(x.error.message)){await loadAccount(ME);ACCT=ACCT_OF[ME.handle];renderHandles();return say($("h-msg"),"You already have a handle in that slot. Your list was refreshed.","bad");}
   if(x.error)return say($("h-msg"),/duplicate|unique|taken/i.test(x.error.message)?"That handle is taken. Try another.":x.error.message,"bad");
   ACCT.handles[i]=r.h;ACCT_OF[r.h]=ACCT;PAGES[r.h]=newPage(r.h);
@@ -1302,9 +1344,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&visiting)exitVisit(
 function nameHTML(){const n=S.name||S.handle;
  if(!["wave","bounce","confetti"].includes(S.fx))return esc(n);
  return `<span class="nm-sr">${esc(n)}</span><span aria-hidden="true">${[...n].map((ch,i)=>`<span class="lt" style="--i:${i}">${ch===" "?"&nbsp;":esc(ch)}</span>`).join("")}</span>`;}
+const ALTST=[["pills","Pills","[@a] [@b]"],["spaced","Spaced","@a @b @c"],["commas","Commas","@a, @b, @c"],["slashes","Slashes","@a / @b / @c"],["dots","Dots","@a · @b · @c"],["hover","On hover","hover your name"],["stacked","Stacked","one per line"],["brackets","Brackets","[@a] [@b]"],["arrows","Arrows","@a → @b → @c"],["stars","Stars","@a ✦ @b ✦ @c"],["hearts","Hearts","@a ♡ @b ♡ @c"]];
 function altsHTML(){const A=ACCT_OF[S.handle];if(!A)return"";const al=S.alts||{};
  const l=A.handles.filter(h=>h&&h!==S.handle&&al[h]!==false);if(!l.length)return"";
- return `<div class="pvalts">${l.map(h=>`<a class="halt" href="/${esc(h)}" data-go="${esc(h)}">@${esc(h)}</a>`).join("")}</div>`;}
+ const st=S.altStyle||"pills",it=l.map(h=>`<a class="halt" href="/${esc(h)}" data-go="${esc(h)}">@${esc(h)}</a>`).join("");
+ return st==="hover"?`<div class="pvalts st-hover" tabindex="0"><span class="ahint">also known as…</span><span class="alist">${it}</span></div>`:`<div class="pvalts st-${st}">${it}</div>`;}
 
 function syncCode(){
  const k=S.code,on=k.access!=="none",full=k.access==="full";
@@ -1312,8 +1356,8 @@ function syncCode(){
  $("c-jsw").classList.toggle("hidden",!full);$("c-jsopt").classList.toggle("hidden",!full);
  $("c-on").checked=k.on;$("c-html").value=k.html;$("c-css").value=k.css;$("c-js").value=k.js;$("c-h").value=k.h;$("c-click").checked=!!k.click;
  const r=(id,l,key)=>$(id).innerHTML=l.map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${k[key]===v}">${n}</button>`).join("");
- r("c-place",[["card","In my card"],["page","On my page"]],"place");r("c-jsplace",[["block","With my block"],["page","On my page"]],"jsPlace");
- const layer=k.place==="page"||(full&&k.jsPlace==="page"),blk=k.place==="card"||(full&&k.jsPlace!=="page");
+ r("c-place",[["card","In my card"],["below","Under my card"],["page","Over my whole page"]],"place");r("c-jsplace",[["block","With my block"],["page","On my page"]],"jsPlace");
+ const layer=k.place==="page"||(full&&k.jsPlace==="page"),blk=k.place==="card"||k.place==="below"||(full&&k.jsPlace!=="page");
  $("c-clickw").classList.toggle("hidden",!layer);$("c-hw").classList.toggle("hidden",!blk);
 }
 [["c-place","place"],["c-jsplace","jsPlace"]].forEach(([id,key])=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S.code[key]=b.dataset.v;syncCode();renderPreview();});
@@ -1332,7 +1376,7 @@ document.querySelector(".bnav").onclick=e=>{const b=e.target.closest("button");i
  document.querySelectorAll(".bnav button").forEach(x=>x.setAttribute("aria-selected",x===b));
  ["profile","links","looks","sections","decor","entrance","music","code"].forEach(p=>$("p-"+p).classList.toggle("hidden",p!==b.dataset.p));};
 
-function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;d.setAttribute("popover","manual");document.body.appendChild(d);try{d.showPopover();}catch(x){}setTimeout(()=>d.remove(),2600);}
 $("save").onclick=async()=>{if(!ME||visiting)return toast("Log in first");
  const A=ACCT_OF[ME.handle]||ACCT,hs=A?A.handles.filter(Boolean):[ME.handle];let err=null;
  for(const h of hs){const pg=PAGES[h];if(!pg)continue;
@@ -1345,7 +1389,7 @@ $("save").onclick=async()=>{if(!ME||visiting)return toast("Log in first");
 function openDash(){
  dlg.close();let h=pendingH;
  try{const l=localStorage.getItem("needy_edit");if(l&&PAGES[l]&&ACCT_OF[l]&&ACCT_OF[l]===ACCT_OF[h])h=l;}catch(x){}
- if(!PAGES[h]){PAGES[h]=newPage(h);ACCT=ACCT_OF[h]={handles:[h,null,null],shown:[true,true,true]};}
+ if(!PAGES[h]){PAGES[h]=newPage(h);ACCT=ACCT_OF[h]={handles:[h,...Array(Math.max(3,(ME&&ME.handle_slots)||3)-1).fill(null)],shown:[true,true,true]};}
  else ACCT=ACCT_OF[h];
  S=PAGES[h];editH=h;
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");
@@ -1364,23 +1408,24 @@ $("fcards").onclick=e=>{const a=e.target.closest("[data-visit]");if(a){e.prevent
 $("pfp-f").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1048576)return toast("1MB max please ♡");const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);S.pfp=c.toDataURL("image/jpeg",.85);renderPreview();};im.src=r.result;};r.readAsDataURL(f);};
 
 /* admin panel (data is protected by the database, not just this button) */
-const BADGES=["admin","friend","cute","vip","early"];
+const BADGES=["admin","staff","founder","verified","friend","vip","early","supporter"];
 async function openAdmin(){let d=$("adm");if(!d){d=document.createElement("dialog");d.id="adm";d.style.cssText="width:min(94vw,720px);max-height:88vh;overflow:auto";document.body.appendChild(d);
  d.addEventListener("click",async e=>{if(e.target===d)return d.close();const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
   if(a==="gen"){const {data,error}=await sb.rpc("gen_invites",{n:+$("adm-n").value,p_note:$("adm-note").value||null});if(error)return toast(error.message);d.dataset.new=data.join("  ");}
   else if(a==="tk"){const {error}=await sb.from("tickets").update({status:b.dataset.s}).eq("id",b.dataset.id);if(error)return toast(error.message);}
   else if(a==="hdel"){if(!confirm("Remove @"+b.dataset.h+"? Its page is deleted."))return;const {error}=await sb.from("handles").delete().eq("handle",b.dataset.h);if(error)return toast(error.message);toast("Removed @"+b.dataset.h);}
   else if(a==="tkdel"){const {error}=await sb.from("guestbook_comments").delete().eq("id",b.dataset.cid);if(error)return toast(error.message);toast("Comment deleted");}
+  else if(a==="slot"){const P=d._p.find(x=>x.id===b.dataset.id),n=Math.min(10,Math.max(3,(P.handle_slots||3)+ +b.dataset.d));const {error}=await sb.from("profiles").update({handle_slots:n}).eq("id",P.id);if(error)return toast(error.message);toast("@"+P.handle+" now has "+n+" handle slots");}
   else{const P=d._p.find(x=>x.id===b.dataset.id);let bd=new Set(P.badges||[]);if(a==="rm")bd.delete(b.dataset.b);else{const v=d.querySelector(`[data-sel="${P.id}"]`).value;bd.add(v);}
    const {error}=await sb.from("profiles").update({badges:[...bd]}).eq("id",P.id);if(error)return toast(error.message);}
   openAdmin();});}
- const [P,I,L,V,K,T,HX]=await Promise.all([sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured").order("claimed_at",{ascending:false}),sb.from("invites").select("*").order("created_at",{ascending:false}),sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300),sb.from("page_views").select("page,viewer,visitor,device,referrer,domain,at").order("at",{ascending:false}).limit(40),sb.from("page_likes").select("voter,page,created_at").order("created_at",{ascending:false}).limit(40),sb.from("tickets").select("*").order("created_at",{ascending:false}).limit(50),sb.from("handles").select("handle,user_id,slot").order("slot")]);
+ const [P,I,L,V,K,T,HX]=await Promise.all([sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured,handle_slots").order("claimed_at",{ascending:false}),sb.from("invites").select("*").order("created_at",{ascending:false}),sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300),sb.from("page_views").select("page,viewer,visitor,device,referrer,domain,at").order("at",{ascending:false}).limit(40),sb.from("page_likes").select("voter,page,created_at").order("created_at",{ascending:false}).limit(40),sb.from("tickets").select("*").order("created_at",{ascending:false}).limit(50),sb.from("handles").select("handle,user_id,slot").order("slot")]);
  const ps=P.data||[];d._p=ps;const hm=Object.fromEntries(ps.map(p=>[p.id,p.handle])),dv={};(L.data||[]).forEach(l=>(dv[l.user_id]=dv[l.user_id]||new Set()).add(l.device));
  const xh={};((HX&&HX.data)||[]).forEach(r=>(xh[r.user_id]=xh[r.user_id]||[]).push(r.handle));const dt=t=>t?new Date(t).toLocaleDateString():"";const tk=(T&&T.data)||[];
  d.innerHTML=`<button class="close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button><h2 class="modal-title">★ Admin</h2>
  <div class="scard"><b>Make invite codes</b><div class="lbtns"><select id="adm-n"><option>1</option><option>5</option><option>10</option></select><input id="adm-note" type="text" placeholder="who is it for? (optional)"><button class="pill solid sm" data-a="gen">Generate</button></div>${d.dataset.new?`<p style="word-break:break-all;font-weight:700">${esc(d.dataset.new)}</p>`:""}</div>
  <h3>Tickets (${tk.filter(t=>t.status==="open").length} open)</h3>${tk.map(t=>`<div class="scard"><b>${esc(t.kind)}</b> <small>from @${esc(hm[t.reporter]||"?")}${t.target_handle?` about @${esc(t.target_handle)}`:""} · ${dt(t.created_at)} · ${esc(t.status)}</small>${t.comment_text?`<small>comment: ${esc(t.comment_text)}</small>`:""}<div>${esc(t.body)}</div>${t.status==="open"?`<div class="lbtns">${t.comment_id?`<button class="pill sm" data-a="tkdel" data-cid="${t.comment_id}">delete comment</button>`:""}<button class="pill solid sm" data-a="tk" data-s="resolved" data-id="${t.id}">resolve</button><button class="pill ghost sm" data-a="tk" data-s="dismissed" data-id="${t.id}">dismiss</button></div>`:""}</div>`).join("")||'<div class="dnote">no tickets</div>'}
- <h3>Members (${ps.length})</h3>${ps.map(p=>`<div class="scard"><b>@${esc(p.handle)}</b> <small>${esc(p.display_name||"")} · ${esc(p.domain||"")} · claimed ${dt(p.claimed_at)} · invite ${esc(p.invite_code||"-")}</small>${(xh[p.id]||[]).length?`<small>other handles: ${xh[p.id].map(x=>`@${esc(x)} <button type="button" class="pill sm" data-a="hdel" data-h="${esc(x)}" title="remove this handle">✕</button>`).join(" · ")}</small>`:""}<small>views ${p.views} · likes ${p.likes}${p.featured?" · featured":""} · devices: ${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</small><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${BADGES.map(x=>`<option>${x}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>`).join("")}
+ <h3>Members (${ps.length})</h3>${ps.map(p=>`<div class="scard"><b>@${esc(p.handle)}</b> <small>${esc(p.display_name||"")} · ${esc(p.domain||"")} · claimed ${dt(p.claimed_at)} · invite ${esc(p.invite_code||"-")}</small>${(xh[p.id]||[]).length?`<small>other handles: ${xh[p.id].map(x=>`@${esc(x)} <button type="button" class="pill sm" data-a="hdel" data-h="${esc(x)}" title="remove this handle">✕</button>`).join(" · ")}</small>`:""}<small>views ${p.views} · likes ${p.likes}${p.featured?" · featured":""} · devices: ${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</small><div class="lbtns"><small>handle slots: <b>${p.handle_slots||3}</b></small><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="-1" aria-label="Fewer slots">&minus;</button><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="1" aria-label="More slots">+</button></div><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${BADGES.map(x=>`<option>${x}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>`).join("")}
  <h3>Invites</h3>${(I.data||[]).map(i=>`<div class="dnote"><b>${esc(i.code)}</b> ${i.used_by?`used by @${esc(hm[i.used_by]||"?")} on ${dt(i.used_at)}`:"unused"}${i.note?` · ${esc(i.note)}`:""}</div>`).join("")}
  <h3>Recent views</h3>${(V.data||[]).map(v=>`<div class="dnote">@${esc(hm[v.page]||"?")} ← ${v.viewer?"@"+esc(hm[v.viewer]||"?"):"guest "+esc((v.visitor||"").slice(0,6))} · ${esc(v.device||"")} · ${esc(v.domain||"")}${v.referrer?" · from "+esc(v.referrer):""} · ${new Date(v.at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}
  <h3>Recent likes</h3>${(K.data||[]).map(k=>`<div class="dnote">@${esc(hm[k.voter]||"?")} liked @${esc(hm[k.page]||"?")} · ${new Date(k.created_at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}`;
@@ -1399,12 +1444,12 @@ async function offload(o,uid){for(const k in o){const v=o[k];
 function addFont(f){if(!f||FOPT.includes(f.name))return;let st=document.getElementById("cfonts");if(!st){st=document.createElement("style");st.id="cfonts";document.head.appendChild(st);}
  st.textContent+=`@font-face{font-family:"${f.name}";src:url("${f.url}");font-display:swap}`;FONTS["c_"+f.name]=f.name;FOPT.push(f.name);
  document.querySelectorAll("#fonts-card select").forEach(x=>x.insertAdjacentHTML("beforeend",`<option>${esc(f.name)}</option>`));}
-function rowPage(d,o){const p=Object.assign(structuredClone(DEFAULT),d.page||{});const w=o||d;Object.assign(p,{pid:w.id,handle:d.handle,name:d.display_name||d.handle,feat:o?false:d.featured,views:w.views,likes:w.likes,pfp:d.pfp_url||"",alts:(d.page&&d.page.alts)||{}});(p.cfonts||[]).forEach(addFont);return p;}
+function rowPage(d,o){const p=Object.assign(structuredClone(DEFAULT),d.page||{});const w=o||d;Object.assign(p,{pid:w.id,sbd:w.badges||[],handle:d.handle,name:d.display_name||d.handle,feat:o?false:d.featured,views:w.views,likes:w.likes,pfp:d.pfp_url||"",alts:(d.page&&d.page.alts)||{}});(p.cfonts||[]).forEach(addFont);return p;}
 async function loadAccount(owner){
  PAGES[owner.handle]=rowPage(owner);
- const A={handles:[owner.handle,null,null],owner:owner.id};ACCT_OF[owner.handle]=A;
+ const N=Math.max(3,owner.handle_slots||3),A={handles:[owner.handle,...Array(N-1).fill(null)],owner:owner.id};ACCT_OF[owner.handle]=A;
  const {data:rows,error:hErr}=await sb.from("handles").select("*").eq("user_id",owner.id).order("slot");if(hErr){console.error(hErr);toast("Couldn't load your other handles: "+hErr.message);}
- (rows||[]).forEach(r=>{if(r.slot>=1&&r.slot<=2){A.handles[r.slot]=r.handle;PAGES[r.handle]=rowPage(r,owner);ACCT_OF[r.handle]=A;}});
+ (rows||[]).forEach(r=>{if(r.slot>=1&&r.slot<N){A.handles[r.slot]=r.handle;PAGES[r.handle]=rowPage(r,owner);ACCT_OF[r.handle]=A;}});
  return A;}
 $("font-f").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!ME)return toast("Log in first");if(f.size>3e6)return toast("3MB max");
  const ext=(f.name.split(".").pop()||"").toLowerCase();if(!["ttf","otf","woff","woff2"].includes(ext))return toast("Use .ttf .otf .woff or .woff2");
@@ -1426,12 +1471,14 @@ async function route(){const h=decodeURIComponent(location.pathname).replace(/^\
  bindAudio();renderPreview();document.title=(S.name||h)+" · needy";
  sb.rpc("add_view",{p_handle:owner.handle,p_visitor:vid(),p_referrer:document.referrer||null,p_device:dev(),p_domain:location.hostname});
  try{if(S.ent&&S.ent.on)playEntrance();}catch(x){}
- const b=document.createElement("div");b.id="pubbar";document.body.appendChild(b);let liked=false,n=data.likes||0;
- const mine=!!(ME&&ME.id===owner.id);
- if(ME){const r=await sb.from("page_likes").select("page").eq("page",data.id);liked=!!(r.data&&r.data.length);}
- const paint=()=>b.innerHTML=`<button type="button" id="pub-like" aria-pressed="${liked}">${liked?"♥":"♡"} ${n}</button>${mine?`<a href="/#edit=${esc(h)}">edit @${esc(h)} ✎</a>`:""}<a href="/">make your own ♡</a>`;paint();
- b.onclick=async e=>{if(!e.target.closest("#pub-like"))return;if(!ME)return toast("Log in on the home page to like ♡");
-  const r=await sb.rpc("toggle_like",{p_handle:h});if(r.error)return toast(r.error.message);liked=r.data;n+=liked?1:-1;paint();};}
+ window.PUBH=owner.handle;
+ if(ME){const r=await sb.from("page_likes").select("page").eq("page",owner.id);S._liked=!!(r.data&&r.data.length);renderPreview();}
+}
+$("pv").addEventListener("click",async e=>{const b=e.target.closest("[data-like]");if(!b)return;
+ if(!document.body.classList.contains("public"))return toast("Visitors tap this to like your page ♡");
+ if(!ME)return toast("Log in on the home page to like ♡");
+ const r=await sb.rpc("toggle_like",{p_handle:window.PUBH});if(r.error)return toast(r.error.message);
+ S._liked=r.data;S.likes=Math.max(0,(S.likes||0)+(r.data?1:-1));renderPreview();});
 
 let CH={peer:null,t:null};
 async function openChat(handle){if(!ME)await loadMe();
@@ -1493,6 +1540,14 @@ async function renderTix(){const d=$("tix");
  <label>Details<textarea id="tix-m" maxlength="1000" placeholder="what happened?"></textarea></label><button class="pill solid" type="submit">Send ticket</button></form>
  <h3 style="margin:18px 0 8px">Your tickets</h3>${(data||[]).map(t=>`<div class="dnote"><b>${esc(K[t.kind]||t.kind)}</b>${t.target_handle?" · @"+esc(t.target_handle):""} · ${esc(t.status)} · ${new Date(t.created_at).toLocaleDateString()}<br>${esc(t.body.slice(0,120))}</div>`).join("")||'<div class="dnote">none yet</div>'}`;
  if(!d.open)d.showModal();}
+
+function renderAltUI(){const st=S.altStyle||"pills";$("alt-st").innerHTML=ALTST.map(([v,n,x])=>`<button type="button" data-v="${v}" aria-pressed="${st===v}">${n} <small>${x}</small></button>`).join("");
+ const T=[["alts","Handle pills"],["badges","Badges"],["links","Link buttons"],["deco","Extra sections"]];S.tr=S.tr||{};
+ $("tr-list").innerHTML=T.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${!!S.tr[k]}">${n}</button>`).join("");}
+$("alt-st").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.altStyle=b.dataset.v;renderAltUI();renderPreview();};
+$("tr-list").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.tr=S.tr||{};S.tr[b.dataset.k]=!S.tr[b.dataset.k];renderAltUI();renderPreview();};
+function renderDWhere(){$("d-where").innerHTML=[[false,"Under my card"],[true,"Inside my card"]].map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${!!S.deco.inCard===v}">${n}</button>`).join("");}
+$("d-where").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.deco.inCard=b.dataset.v==="true";renderDWhere();renderPreview();};
 route();
 (async()=>{const m=/^#edit=(.+)$/.exec(location.hash);if(!m)return;const {data:{session}}=await sb.auth.getSession();if(!session)return;await loadMe();const h=decodeURIComponent(m[1]).toLowerCase();if(ME&&ACCT_OF[h]&&PAGES[h]){pendingH=h;try{localStorage.setItem("needy_edit",h);}catch(x){}openDash();history.replaceState(null,"","/");}})();
 </script>
