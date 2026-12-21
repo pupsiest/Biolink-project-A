@@ -1859,7 +1859,7 @@ async function offload(o,uid){for(const k in o){const v=o[k];
   o[k]=sb.storage.from("assets").getPublicUrl(path).data.publicUrl;OFFC.set(v,o[k]);}
  else if(v&&typeof v==="object")await offload(v,uid);}}
 function addFont(f){if(!f||FOPT.includes(f.name))return;let st=document.getElementById("cfonts");if(!st){st=document.createElement("style");st.id="cfonts";document.head.appendChild(st);}
- st.textContent+=`@font-face{font-family:"${f.name}";src:url("${f.url}");font-display:swap}`;FONTS["c_"+f.name]=f.name;FOPT.push(f.name);
+ const fm=/\.(ttf|otf|woff2?)(\?|$)/i.exec(f.url),FM={ttf:"truetype",otf:"opentype",woff:"woff",woff2:"woff2"};st.textContent+=`@font-face{font-family:"${f.name}";src:url("${f.url}")${fm?` format("${FM[fm[1].toLowerCase()]}")`:""};font-display:swap}`;FONTS["c_"+f.name]=f.name;FOPT.push(f.name);
  document.querySelectorAll("#fonts-card select").forEach(x=>x.insertAdjacentHTML("beforeend",`<option>${esc(f.name)}</option>`));}
 function rowPage(d,o){const p=Object.assign(structuredClone(DEFAULT),d.page||{});const w=o||d;Object.assign(p,{pid:w.id,sbd:w.badges||[],handle:d.handle,name:d.display_name||d.handle,feat:o?false:d.featured,views:w.views,likes:w.likes,pfp:d.pfp_url||"",alts:(d.page&&d.page.alts)||{}});(p.cfonts||[]).forEach(addFont);return p;}
 async function loadAccount(owner){
@@ -1870,9 +1870,13 @@ async function loadAccount(owner){
  return A;}
 $("font-f").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!ME)return toast("Log in first");if(f.size>2e7)return toast("20MB max");
  const ext=(f.name.split(".").pop()||"").toLowerCase();if(!["ttf","otf","woff","woff2"].includes(ext))return toast("Use .ttf .otf .woff or .woff2");
- const name=f.name.replace(/\.[^.]+$/,"").replace(/[^\w -]/g,"").slice(0,30)||"MyFont",path=`${ME.id}/fonts/${Date.now()}.${ext}`;
- const {error}=await sb.storage.from("assets").upload(path,f,{contentType:f.type||"font/"+ext});if(error)return toast(error.message);
- const fo={name,url:sb.storage.from("assets").getPublicUrl(path).data.publicUrl};S.cfonts=(S.cfonts||[]).concat(fo);addFont(fo);toast(name+" added. Pick it above, then Save ♡");};
+ let name=f.name.replace(/\.[^.]+$/,"").replace(/[^\w -]/g,"").slice(0,30)||"MyFont",n=2;const base=name;while(FOPT.includes(name))name=base+" "+n++;
+ try{const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);}catch(x){return toast("That file isn't a usable font. Try another one, or a .woff2 version.");}
+ const MIME={ttf:"font/ttf",otf:"font/otf",woff:"font/woff",woff2:"font/woff2"},path=`${ME.id}/fonts/${Date.now()}.${ext}`;
+ let r=await sb.storage.from("assets").upload(path,f,{contentType:MIME[ext]});
+ if(r.error&&/mime|type/i.test(r.error.message))r=await sb.storage.from("assets").upload(path,f,{contentType:"application/octet-stream"});
+ if(r.error)return toast("Upload failed: "+r.error.message);
+ const fo={name,url:sb.storage.from("assets").getPublicUrl(path).data.publicUrl};S.cfonts=(S.cfonts||[]).concat(fo);addFont(fo);renderChoices();renderPreview();toast(name+" added. Pick it in Looks > Font, then Save ♡");};
 $("n-chat").onchange=async e=>{if(ME){await sb.from("profiles").update({chat_open:e.target.checked}).eq("id",ME.id);ME.chat_open=e.target.checked;}};
 
 function vid(){try{let v=localStorage.getItem("needy_vid");if(!v){v=crypto.randomUUID();localStorage.setItem("needy_vid",v);}return v;}catch(x){return "anon-"+Math.random().toString(36).slice(2);}}
