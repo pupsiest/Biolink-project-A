@@ -1763,6 +1763,7 @@ async function openAdmin(){let d=$("adm");
    const tb=e.target.closest("[data-tab]");if(tb){d.dataset.tab=tb.dataset.tab;return admTabs(d);}
    const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,P=b.dataset.id?d._p.find(x=>x.id===b.dataset.id):null;
    const fail=r=>{if(r&&r.error){toast(r.error.message);return true;}return false;};
+   if(a==="fpv"){try{const fid=b.dataset.fid,ff=new FontFace("fp"+fid,`url("${b.dataset.u}")`);await ff.load();document.fonts.add(ff);const el=d.querySelector(`[data-fs="${fid}"]`);el.style.fontFamily=`"fp${fid}"`;el.textContent="The quick brown fox jumps over the lazy dog";}catch(x){toast("Couldn't load that font");}return;}
    if(a==="bdico"||a==="bdnc"){const card=b.closest(".bdcard");if(a==="bdico"){card.dataset.ic=b.dataset.ic;card.querySelectorAll("[data-ic]").forEach(x=>x.setAttribute("aria-pressed",x===b));}else card.dataset.c="";bdRefresh(card);return;}
    if(a==="gen"){const {data,error}=await sb.rpc("gen_invites",{n:+$("adm-n").value,p_note:$("adm-note").value||null});if(error)return toast(error.message);d.dataset.new=data.join("  ");d.dataset.tab="invites";}
    else if(a==="cpy"){navigator.clipboard?navigator.clipboard.writeText(b.dataset.c).then(()=>toast("Copied!"),()=>toast("Couldn't copy")):toast("Couldn't copy");return;}
@@ -1782,6 +1783,8 @@ async function openAdmin(){let d=$("adm");
    else if(a==="unban"){if(!confirm("Restore @"+P.handle+"?\nThey can log in again and their page comes back."))return;if(fail(await sb.rpc("admin_unban_user",{p_user:P.id})))return;toast("Restored @"+P.handle);}
    else if(a==="del"){const t=prompt("Permanently delete @"+P.handle+"?\nTheir login, page, handles and comments are erased. This can't be undone.\nType their handle to confirm:");if(t===null)return;if(t.trim().toLowerCase()!==P.handle)return toast("That didn't match, nothing was deleted");
     if(fail(await sb.rpc("admin_delete_user",{p_user:P.id})))return;d._open.delete(P.id);toast("Deleted @"+P.handle);}
+   else if(a==="rfs"){}
+   else if(a==="fdel"){if(!confirm("Delete the font \""+b.dataset.n+"\"?\nIt is removed from the member's page too."))return;if(fail(await sb.rpc("admin_delete_font",{p_id:+b.dataset.fid})))return;if(b.dataset.p){try{await sb.storage.from("assets").remove([b.dataset.p]);}catch(x){}}toast("Font deleted");}
    else if(a==="bdsave"){const card=b.closest(".bdcard"),kf=card.querySelector("[data-f=k]"),key=(card.dataset.key||(kf?kf.value:"")).trim().toLowerCase(),label=card.querySelector("[data-f=l]").value.trim();
     if(!/^[a-z0-9-]{1,20}$/.test(key))return toast("Key: 1-20 letters, numbers or dashes");if(!label)return toast("Give it a name first");
     if(fail(await sb.rpc("admin_save_badge",{p_key:key,p_label:label,p_icon:card.dataset.ic||"star",p_color:card.dataset.c||null})))return;await loadBadgeDefs(true);toast("Saved \""+label+"\"");}
@@ -1790,7 +1793,7 @@ async function openAdmin(){let d=$("adm");
     if(fail(await sb.from("profiles").update({badges:[...bd]}).eq("id",P.id)))return;}
    openAdmin();});}
  await loadBadgeDefs(true);
- const [P,I,L,V,K,T,HX,AL]=await Promise.all([
+ const [P,I,L,V,K,T,HX,AL,FU]=await Promise.all([
   sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured,handle_slots,banned,ban_reason").order("claimed_at",{ascending:false}),
   sb.from("invites").select("*").order("created_at",{ascending:false}),
   sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300),
@@ -1798,7 +1801,8 @@ async function openAdmin(){let d=$("adm");
   sb.from("page_likes").select("voter,page,created_at").order("created_at",{ascending:false}).limit(40),
   sb.from("tickets").select("*").order("created_at",{ascending:false}).limit(50),
   sb.from("handles").select("handle,user_id,slot,is_custom").order("slot"),
-  sb.from("admin_log").select("at,action,target,detail").order("at",{ascending:false}).limit(30)]);
+  sb.from("admin_log").select("at,action,target,detail").order("at",{ascending:false}).limit(30),
+  sb.from("font_uploads").select("*").order("created_at",{ascending:false}).limit(100)]);
  const head=`<button class="close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button><h2 class="modal-title">★ Admin</h2>`;
  if(P.error){d.innerHTML=head+`<div class="scard"><b>Couldn't load members</b><small>${esc(P.error.message)}</small><small>If this mentions a missing column, run update5.sql in Supabase first.</small></div>`;if(!d.open)d.showModal();return;}
  const ps=P.data||[];d._p=ps;
@@ -1807,7 +1811,7 @@ async function openAdmin(){let d=$("adm");
  (L.data||[]).forEach(l=>(dv[l.user_id]=dv[l.user_id]||new Set()).add(l.device));
  const xh={},CH=new Set();((HX&&HX.data)||[]).forEach(r=>{(xh[r.user_id]=xh[r.user_id]||[]).push(r.handle);if(r.is_custom)CH.add(r.handle);});
  const dt=t=>t?new Date(t).toLocaleDateString():"",dtl=t=>t?new Date(t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"";
- const tk=(T&&T.data)||[],inv=(I&&I.data)||[],al=(AL&&AL.data)||[];
+ const tk=(T&&T.data)||[],inv=(I&&I.data)||[],al=(AL&&AL.data)||[],fu=(FU&&FU.data)||[];
  const unused=inv.filter(i=>!i.used_by&&!i.used_at),used=inv.filter(i=>i.used_by||i.used_at).sort((a,b)=>new Date(b.used_at||0)-new Date(a.used_at||0));
  const openT=tk.filter(t=>t.status==="open").length,tab=d.dataset.tab||"members",q=(d.dataset.q||"").trim().toLowerCase();
  const member=p=>{const hs=xh[p.id]||[],isAdm=(p.badges||[]).includes("admin"),s=(p.handle+" "+(p.display_name||"")+" "+hs.join(" ")).toLowerCase();
@@ -1829,11 +1833,15 @@ async function openAdmin(){let d=$("adm");
  const codeUsed=i=>{const u=byId[i.used_by];return `<div class="tcode"><code>${esc(i.code)}</code><small>${i.note?"invite for "+esc(i.note):"no note"}</small><small>claimed by ${u?`<b>@${esc(u.handle)}</b> (#${rk[u.id]})`:"a deleted account"}${i.used_at?" · "+dtl(i.used_at):""}</small></div>`;};
  d.innerHTML=head+`
  <div class="astats"><div class="astat"><b>${ps.length}</b><span>members</span></div><div class="astat"><b>${ps.filter(p=>p.banned).length}</b><span>banned</span></div><div class="astat"><b>${unused.length}</b><span>unused codes</span></div><div class="astat"><b>${openT}</b><span>open tickets</span></div></div>
- <div class="chips atabs">${[["members","Members"],["badges","Badges"],["invites","Invites"],["tickets","Tickets"+(openT?" ("+openT+")":"")],["activity","Activity"]].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join("")}</div>
+ <div class="chips atabs">${[["members","Members"],["badges","Badges"],["fonts","Fonts"+(fu.length?" ("+fu.length+")":"")],["invites","Invites"],["tickets","Tickets"+(openT?" ("+openT+")":"")],["activity","Activity"]].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join("")}</div>
  <div class="apane" data-pane="members"><input type="search" id="adm-q" placeholder="Search members…" value="${esc(d.dataset.q||"")}" style="width:100%;margin-bottom:12px" autocomplete="off">${ps.map(member).join("")||'<div class="dnote">no members yet</div>'}</div>
  <div class="apane" data-pane="badges">
   <p class="note">Badges only admins can give. Make new ones here, then hand them out from a member's card. You can also change the icon, name or color of the built-in ones.</p>
   ${bdCardHTML("",["star","","",false])}${Object.keys(SPECIAL).map(k=>bdCardHTML(k,SPECIAL[k])).join("")}</div>
+ <div class="apane" data-pane="fonts">
+  <div class="lbtns"><small>Every font members upload shows up here, newest first.</small><button type="button" class="pill ghost sm" data-a="rfs">refresh</button></div>
+  ${FU&&FU.error?`<div class="dnote">Fonts log isn't set up yet. Run needy_update_7.sql in Supabase.</div>`:""}
+  ${fu.map(f=>`<div class="scard"><b>${esc(f.name)}</b> <small>by @${esc(hm[f.user_id]||"deleted account")} · ${dtl(f.created_at)}${f.size?" · "+(f.size/1048576).toFixed(1)+"MB":""}</small><div class="fsamp" data-fs="${f.id}" style="font-size:1.25rem"></div><div class="lbtns"><button type="button" class="pill ghost sm" data-a="fpv" data-fid="${f.id}" data-u="${esc(f.url)}">preview</button><a class="pill ghost sm" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">file</a><button type="button" class="pill danger sm" data-a="fdel" data-fid="${f.id}" data-p="${esc(f.path||"")}" data-n="${esc(f.name)}">delete</button></div></div>`).join("")||'<div class="dnote">no fonts uploaded yet</div>'}</div>
  <div class="apane" data-pane="invites">
   <div class="scard"><b>Make invite codes</b><div class="lbtns"><select id="adm-n"><option>1</option><option>5</option><option>10</option></select><input id="adm-note" type="text" placeholder="who is it for? (optional)"><button class="pill solid sm" data-a="gen">Generate</button></div>${d.dataset.new?`<p style="word-break:break-all;font-weight:700;margin:0">${esc(d.dataset.new)}</p>`:""}</div>
   <div class="tchart"><div class="tcol"><h4>Unused <span class="tag">${unused.length}</span></h4>${unused.map(codeUnused).join("")||'<div class="dnote">none left. Make some above.</div>'}</div>
@@ -1876,7 +1884,7 @@ $("font-f").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f
  let r=await sb.storage.from("assets").upload(path,f,{contentType:MIME[ext]});
  if(r.error&&/mime|type/i.test(r.error.message))r=await sb.storage.from("assets").upload(path,f,{contentType:"application/octet-stream"});
  if(r.error)return toast("Upload failed: "+r.error.message);
- const fo={name,url:sb.storage.from("assets").getPublicUrl(path).data.publicUrl};S.cfonts=(S.cfonts||[]).concat(fo);addFont(fo);renderChoices();renderPreview();toast(name+" added. Pick it in Looks > Font, then Save ♡");};
+ const fo={name,url:sb.storage.from("assets").getPublicUrl(path).data.publicUrl};S.cfonts=(S.cfonts||[]).concat(fo);sb.from("font_uploads").insert({user_id:ME.id,name,url:fo.url,path,size:f.size}).then(r=>{if(r.error)console.error("font log:",r.error.message);});addFont(fo);renderChoices();renderPreview();toast(name+" added. Pick it in Looks > Font, then Save ♡");};
 $("n-chat").onchange=async e=>{if(ME){await sb.from("profiles").update({chat_open:e.target.checked}).eq("id",ME.id);ME.chat_open=e.target.checked;}};
 
 function vid(){try{let v=localStorage.getItem("needy_vid");if(!v){v=crypto.randomUUID();localStorage.setItem("needy_vid",v);}return v;}catch(x){return "anon-"+Math.random().toString(36).slice(2);}}
