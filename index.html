@@ -15,6 +15,24 @@
 .shm-thumb{width:64px;height:64px;border-radius:6px;background:#3a3c42 center/cover no-repeat;flex:none}
 .shm-big{margin-top:10px;height:150px;border-radius:6px;background:#3a3c42 center/cover no-repeat}
 .subtabs{margin:0 0 14px;justify-content:center}
+/* signup extras */
+.su-prev{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;margin:0 0 12px;background:var(--sbg,linear-gradient(160deg,#fde0f5,#fffafd));color:var(--stx,#8a6a80);border:2px solid color-mix(in srgb,var(--sa,#f8cfed) 70%,#fff);transition:background .25s,color .25s}
+.su-pfp{width:46px;height:46px;border-radius:50%;flex:none;background:radial-gradient(circle,rgba(255,255,255,.9) 0 24%,transparent 26%) 0 0/14px 14px,var(--sa,#f8cfed);transition:background-color .25s}
+.su-prev div{min-width:0}.su-prev b{display:block;font-size:1rem;overflow-wrap:anywhere}.su-prev small{opacity:.75;overflow-wrap:anywhere}
+.su-st{margin-left:auto;font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--sa,#f8cfed);color:var(--stx,#8a6a80);white-space:nowrap;flex:none}
+.su-st.ok{background:#d9f5e4;color:#2f6a4a}.su-st.bad{background:#ffe6ec;color:#a5435f}
+.su-sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.su-sw button{position:relative;width:36px;height:36px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0;background:var(--sb);box-shadow:0 0 0 1px rgba(0,0,0,.12) inset}
+.su-sw button::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--sa)}
+.su-sw button[aria-pressed=true]{border-color:var(--rosed)}
+.pwrow{display:flex;gap:8px;align-items:center}.pwrow input{flex:1;min-width:0}.pwrow .pill{width:auto;padding:8px 14px;flex:none}
+.rec{margin:14px 0;padding:14px;border-radius:18px;border:2px dashed var(--rosed);background:var(--p3);display:grid;gap:10px}
+.rec small{color:var(--mist)}
+.rec-code{display:flex;gap:8px;align-items:center;justify-content:space-between}.rec-code code{font-size:1.05rem;font-weight:700;letter-spacing:.04em;overflow-wrap:anywhere;user-select:all}
+.rec-code .pill{width:auto;padding:6px 14px;flex:none}
+.rec label.ok{display:flex;gap:8px;align-items:center;font-weight:700;font-size:.9rem}
+#to-dash:disabled{opacity:.5;cursor:not-allowed}
+#l-forgot,#r-back{margin-top:8px}
 /* compact handles */
 .hm-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hm-c{font-size:.8rem;color:var(--mist);font-weight:700}
 .hrows{gap:6px}
@@ -1005,14 +1023,21 @@ body.public .ent{position:fixed;top:0;left:0;right:0;bottom:auto;height:100vh;he
   <button class="pill solid" type="submit">Check code</button>
  </form>
  <form id="step-account" class="hidden" novalidate>
+  <div class="su-prev" id="su-prev" aria-label="Preview of your link"><i class="su-pfp"></i><div><b id="su-h">@yourname</b><small id="su-u">needy.cc/yourname</small></div><span class="su-st" id="su-st">pick a handle</span></div>
   <label>Handle<div class="handle-row"><span>needy.cc/</span><input id="handle" autocomplete="off" maxlength="20" placeholder="yourname"></div></label>
   <p class="msg" id="handle-msg" aria-live="polite">Use 1 to 20 letters, numbers, or - _ ! ^</p>
-  <label>Password<input id="pw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+  <div><div class="lbl">Pick your look</div><div class="su-sw" id="su-sw" role="group" aria-label="Starting color"></div></div>
+  <label>Password<span class="pwrow"><input id="pw" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button type="button" class="pill sbtn" id="pw-eye">show</button></span></label>
   <p class="msg" id="pw-msg" aria-live="polite"></p>
   <button class="pill solid" type="submit">Create my page</button>
  </form>
  <div id="step-done" class="done hidden">
   <p>Your page is ready at <strong id="done-url"></strong></p>
+  <div class="rec hidden" id="rec">
+   <div><b>Save your recovery code ♡</b><br><small>There’s no email on needy, so this code is the only way back in if you forget your password. It’s shown once.</small></div>
+   <div class="rec-code"><code id="rec-code"></code><button type="button" class="pill sbtn" id="rec-copy">copy</button></div>
+   <label class="ok"><input type="checkbox" id="rec-ok"> I saved it somewhere safe</label>
+  </div>
   <button class="pill solid" id="to-dash" type="button">Open dashboard</button>
  </div>
  <form id="login" class="hidden" novalidate>
@@ -1020,6 +1045,16 @@ body.public .ent{position:fixed;top:0;left:0;right:0;bottom:auto;height:100vh;he
   <label>Password<input id="l-pw" type="password" autocomplete="current-password"></label>
   <p class="msg" id="login-msg" aria-live="polite">Log in with your handle and password.</p>
   <button class="pill solid" type="submit">Log in</button>
+  <button class="pill sbtn" type="button" id="l-forgot">Forgot password?</button>
+ </form>
+ <form id="recover" class="hidden" novalidate>
+  <label>Handle<div class="handle-row"><span>needy.cc/</span><input id="r-handle" autocomplete="username" placeholder="yourname"></div></label>
+  <label>Recovery code<input id="r-code" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
+  <label>New password<input id="r-pw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+  <p class="msg" id="r-msg" aria-live="polite">Enter the recovery code you saved when you signed up.</p>
+  <button class="pill solid" type="submit">Reset password</button>
+  <div class="rec hidden" id="r-new"><div><b>Your new recovery code</b><br><small>The old one no longer works. Save this one.</small></div><div class="rec-code"><code id="r-new-code"></code><button type="button" class="pill sbtn" id="r-copy">copy</button></div><button class="pill solid" type="button" id="r-login">Go to log in</button></div>
+  <button class="pill sbtn" type="button" id="r-back">Back to log in</button>
  </form>
 </dialog>
 
@@ -1052,7 +1087,7 @@ async function handleFree(h){const a=await sb.rpc("handle_available",{p_handle:h
 const PAGES={}, ACCT_OF={};let ACCT=null, pendingH="", visiting=false, editH="";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dlg=$("auth"), forms=["step-code","step-account","step-done","login"];
+const dlg=$("auth"), forms=["step-code","step-account","step-done","login","recover"];
 let handleOk=false, timer;
 
 function show(id){forms.forEach(f=>$(f).classList.toggle("hidden",f!==id));}
@@ -2296,6 +2331,60 @@ $("sh-d").oninput=e=>{(S.share=S.share||{}).desc=e.target.value;shareMock();};
 $("sh-img").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share=S.share||{}).img=b.dataset.v;shareSync();};
 $("sh-big").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share=S.share||{}).big=b.dataset.v==="true";shareSync();};
 {const _se=syncEditor;syncEditor=function(){_se.apply(this,arguments);shareSync();};}
+/* ===== signup extras: live handle preview, starting look, recovery code ===== */
+(function(){
+ const KEYS=["blush","lilac","mint","sky","peach","midnight","ocean","forest","graphite","cherry"];
+ window.SU_PICKED="";
+ const prev=$("su-prev"),hin=$("handle");
+ function look(k){const T=THEMES[k];prev.style.setProperty("--sa",T.a);prev.style.setProperty("--sbg",T.bg);prev.style.setProperty("--stx",T.t);}
+ const sw=$("su-sw");
+ sw.innerHTML=KEYS.filter(k=>THEMES[k]).map((k,i)=>`<button type="button" data-k="${k}" title="${THEMES[k].n}" aria-label="${THEMES[k].n}" aria-pressed="${i===0}" style="--sb:${THEMES[k].bg};--sa:${THEMES[k].a}"></button>`).join("");
+ sw.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;SU_PICKED=k;look(k);sw.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));};
+ look("blush");
+ const paint=()=>{const h=hin.value.trim().toLowerCase()||"yourname";$("su-h").textContent="@"+h;$("su-u").textContent=location.host+"/"+h;};
+ hin.addEventListener("input",paint);
+ new MutationObserver(()=>{const m=$("handle-msg"),st=$("su-st"),ok=m.classList.contains("ok"),bad=m.classList.contains("bad");
+  st.className="su-st"+(ok?" ok":bad?" bad":"");
+  st.textContent=!hin.value?"pick a handle":ok?"available ♡":bad?(/taken/i.test(m.textContent)?"taken":"check it"):"checking…";
+ }).observe($("handle-msg"),{attributes:true,childList:true,characterData:true,subtree:true});
+ $("pw-eye").onclick=()=>{const p=$("pw"),on=p.type==="password";p.type=on?"text":"password";$("pw-eye").textContent=on?"hide":"show";};
+
+ const copy=async(t,btn)=>{try{await navigator.clipboard.writeText(t);}catch(x){const r=document.createRange();r.selectNodeContents(btn.previousElementSibling);const g=getSelection();g.removeAllRanges();g.addRange(r);try{document.execCommand("copy");}catch(y){}}
+  const o=btn.textContent;btn.textContent="copied ♡";setTimeout(()=>btn.textContent=o,1500);};
+ $("rec-copy").onclick=e=>copy($("rec-code").textContent,e.currentTarget);
+ $("r-copy").onclick=e=>copy($("r-new-code").textContent,e.currentTarget);
+ $("rec-ok").onchange=()=>{$("to-dash").disabled=!$("rec-ok").checked;};
+
+ /* when the signup finishes: confetti + one-time recovery code */
+ const _show=show;
+ show=function(id){_show(id);if(id==="step-done")onDone();};
+ async function onDone(){const box=$("rec"),btn=$("to-dash");box.classList.add("hidden");$("rec-ok").checked=false;btn.disabled=true;
+  try{if(window.needyConfetti)needyConfetti(["💗","🎀","✨","🌸","⭐"],36);}catch(x){}
+  try{const r=await sb.rpc("set_recovery");if(r.error||!r.data)throw (r.error||new Error("no code"));$("rec-code").textContent=r.data;box.classList.remove("hidden");}
+  catch(e){console.warn("recovery code unavailable (run needy-recovery.sql):",e&&e.message);btn.disabled=false;}}
+
+ /* apply the starting look to the brand new page, and save it right away */
+ $("to-dash").onclick=async()=>{await loadMe();openDash();
+  try{const k=window.SU_PICKED,pg=ME&&PAGES[ME.handle];
+   if(k&&THEMES[k]&&pg&&pg.theme===DEFAULT.theme&&pg.accent===DEFAULT.accent){pg.theme=k;pg.accent=THEMES[k].a;syncEditor();
+    const r=await sb.from("profiles").update({display_name:pg.name||ME.handle,pfp_url:pg.pfp||null,page:pg}).eq("id",ME.id);
+    if(r.error)console.warn("starting look:",r.error.message);else snapNow();}
+   window.SU_PICKED="";}catch(x){console.warn(x);}};
+
+ /* forgot password -> recovery code */
+ $("l-forgot").onclick=()=>{show("recover");$("auth-title").textContent="Get back in";$("r-handle").value=$("l-handle").value;$("r-new").classList.add("hidden");say($("r-msg"),"Enter the recovery code you saved when you signed up.");};
+ $("r-back").onclick=()=>authTab(false);$("r-login").onclick=()=>authTab(false);
+ $("recover").onsubmit=async e=>{e.preventDefault();const h=$("r-handle").value.trim().toLowerCase(),c=$("r-code").value,pw=$("r-pw").value;
+  if(!HANDLE_RE.test(h))return say($("r-msg"),"Enter your handle (1 to 20 letters, numbers, or - _ ! ^).","bad");
+  if(!c.trim())return say($("r-msg"),"Enter your recovery code.","bad");
+  if(pw.length<8)return say($("r-msg"),"Passwords need at least 8 characters.","bad");
+  say($("r-msg"),"Checking…");
+  const r=await sb.rpc("recover_account",{p_handle:h,p_code:c,p_pw:pw});
+  if(r.error)return say($("r-msg"),"Couldn’t reset: "+r.error.message,"bad");
+  if(!r.data)return say($("r-msg"),"That handle and code don’t match, or it’s locked for a few minutes. Try again soon.","bad");
+  $("r-new-code").textContent=r.data;$("r-new").classList.remove("hidden");$("r-pw").value="";$("r-code").value="";$("l-handle").value=h;
+  say($("r-msg"),"Password changed ♡ Save your new recovery code below.","ok");};
+})();
 /* auto-sync: the link card follows this handle's picture, accent color, name, bio and background live, until you pin your own stripe color */
 (function(){let last="";const HEX=/^#[0-9a-f]{6}$/i;
  setInterval(()=>{try{if(typeof S==="undefined"||!S||!$("sh-mock")||$("dash").classList.contains("hidden"))return;
