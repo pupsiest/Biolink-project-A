@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>needy.cc</title><meta name="description" content="make your own cute little link page"><meta property="og:site_name" content="needy"><meta property="og:title" content="needy.cc"><meta property="og:description" content="make your own cute little link page">
 <link rel="icon" href="favicon.png">
-<style>html.boot #site{display:none!important}html.boot body::after{content:"";position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:5px solid var(--p1,#fbd3ee);border-top-color:var(--rosed,#e79ac8);animation:bspin .8s linear infinite}@keyframes bspin{to{transform:rotate(360deg)}}/* share preview editor */
+<style>html.boot #site{display:none!important}html.boot body{background:#fff!important}/* share preview editor */
 .shm{display:flex;gap:12px;background:#2b2d31;color:#dbdee1;border-radius:8px;padding:12px 14px 12px 0;position:relative;overflow:hidden;font-family:system-ui,sans-serif;max-width:420px;font-size:.85rem;line-height:1.35}
 .shm::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc)}
 .shm-body{flex:1;min-width:0;padding-left:16px}
@@ -33,10 +33,10 @@
 .hrow.empty{padding-left:14px}.hrow.empty .handle-row{flex:1;min-width:0}
 .hm-d{margin-top:8px}#alt-sel{width:100%}
 </style>
-<script>window._bp=0;window.bootDone=function(){if(--window._bp<=0)document.documentElement.classList.remove("boot")};(function(){try{var d=document.documentElement,p=location.pathname.replace(/^\/+|\/+$/g,""),t=0,i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(/^sb-.*-auth-token/.test(k)){t=1;break}}var h=t&&/^#edit=/.test(location.hash)?1:0,r=p&&!/\.[a-z0-9]+$/i.test(p)?1:0;window._r=r;window._t=t;window._h=h;window._bp=r+t+h;if(window._bp){d.classList.add("boot");setTimeout(function(){d.classList.remove("boot")},8000)}}catch(e){}})();</script>
+<script>window._bp=0;window.bootDone=function(){if(--window._bp<=0)document.documentElement.classList.remove("boot")};(function(){try{var d=document.documentElement,p=location.pathname.replace(/^\/+|\/+$/g,""),t=0,i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(/^sb-.*-auth-token/.test(k)){t=1;break}}var h=t&&/^#edit=/.test(location.hash)?1:0,r=p&&!/\.[a-z0-9]+$/i.test(p)?1:0;window._r=r;window._t=t;window._h=h;window._bp=r+t+h;if(window._bp){d.classList.add("boot");setTimeout(function(){d.classList.remove("boot")},3000)}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&family=Fredoka:wght@400;600&family=Patrick+Hand&family=Pacifico&family=Space+Mono&family=Oswald:wght@400;600&family=Bebas+Neue&family=Orbitron:wght@500;700&family=Press+Start+2P&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&family=Fredoka:wght@400;600&family=Patrick+Hand&family=Pacifico&family=Space+Mono&family=Oswald:wght@400;600&family=Bebas+Neue&family=Orbitron:wght@500;700&family=Press+Start+2P&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&family=Fredoka:wght@400;600&family=Patrick+Hand&family=Pacifico&family=Space+Mono&family=Oswald:wght@400;600&family=Bebas+Neue&family=Orbitron:wght@500;700&family=Press+Start+2P&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--ink:#8a6a80;--mist:#b59aac;--rose:#fbd3ee;--rosed:#e08cbd;--pastel:#e9a0cc;--p1:#fde6f5;--p2:#fef1f9;--p3:#fffafc;--bg:#fffdfe;--line:#f3d9ec;
  --body:"Quicksand","Trebuchet MS",sans-serif;
@@ -545,6 +545,20 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
 .nb-links .plink{border:0!important;box-shadow:none!important}.nb-alts .halt{border:0!important;box-shadow:none!important}.nb-badges .pbadge{border:0!important;box-shadow:none!important}.nb-deco .dsec{border:0!important;box-shadow:none!important}
 .nb-all .pvcard,.nb-all .pvcard *,.nb-all .pvdeco *{border:0!important;box-shadow:none!important}
 
+/* handles: compact manager + dropdown on the card */
+.hchips{display:flex;flex-wrap:wrap;gap:6px}
+.hchip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--p1);background:var(--p3);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.88rem;cursor:pointer;color:var(--ink);line-height:1.2}
+.hchip small{font-size:.6rem;font-weight:700;color:var(--mist);text-transform:uppercase;letter-spacing:.04em}
+.hchip.on{border-color:var(--rosed);background:var(--p1)}
+.hchip.add{border-style:dashed}
+.hchip.tg input{width:15px;height:15px;accent-color:var(--rosed);margin:0}
+.hbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hlab{font-size:.75rem;font-weight:700;color:var(--mist);margin:8px 0 4px}
+.pvalts.st-menu{position:relative;display:flex;justify-content:center;margin:2px 0 4px}
+.amb{border:0;background:color-mix(in srgb,var(--pa) 55%,transparent);color:inherit;font:inherit;font-size:.74rem;font-weight:700;padding:2px 10px;border-radius:999px;cursor:pointer}
+.amenu{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:20;display:grid;gap:2px;min-width:140px;padding:6px;border-radius:16px;background:#fff;border:2px solid var(--line);box-shadow:0 10px 24px rgba(80,40,70,.2)}
+.pvalts.st-menu .amenu .halt{color:#7d4f6c;background:transparent;padding:6px 10px;border-radius:10px;text-align:left;box-shadow:none;opacity:1}
+.pvalts.st-menu .amenu .halt:hover{background:var(--p1)}
 /* links: just the icon, no tile behind it */
 #pv.lk-bare .plink{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* ===== v2 additions ===== */
@@ -1666,6 +1680,10 @@ $("pv").addEventListener("click",e=>{
  if(!ME){GBP={t:t,gp:S.pid,gh:S.handle};return openGbLogin();}
  inp.value="";const gh=S.handle,gp=S.pid;sb.from("guestbook_comments").insert({page:gp,author:ME.id,body:t,handle:gbH(gh)}).then(async r=>{if(r.error)return toast(/slow/i.test(r.error.message)?"Slow down a little ♡":r.error.message);await loadGB(gp,gh);toast("Signed ♡");});});
 
+/* handle dropdown on the card: tap to open, tap anywhere else to close */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".amb");
+ document.querySelectorAll(".amenu:not([hidden])").forEach(m=>{if(!b||m!==b.nextElementSibling){m.hidden=true;const x=m.previousElementSibling;if(x)x.setAttribute("aria-expanded","false");}});
+ if(b){const m=b.nextElementSibling,open=m.hidden;m.hidden=!open;b.setAttribute("aria-expanded",String(open));}});
 /* guestbook sign-in popup: log in without leaving the page you are visiting */
 var GBP=null;
 function openGbLogin(){authTab(false);$("auth-title").textContent="Log in to sign ♡";window.AUTH_RET="gb";
@@ -1759,13 +1777,20 @@ function checkHandle(raw){const h=raw.trim().toLowerCase().replace(/^@/,"");
 const customRows=()=>(ACCT.custom||[]).map(h=>{const cur=S.handle;return `<div class="hrow${h===cur?" cur":""}"><button type="button" class="hn" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}<small>${h===cur?" · editing now":" · custom · tap to edit"}</small></button>${h===cur?"":`<label class="tog"><input type="checkbox" data-hs="${esc(h)}" ${(S.alts||{})[h]===false?"":"checked"}>Show on @${esc(cur)}'s page</label>`}<a class="pill ghost sm" href="/${esc(hurl(h))}" target="_blank" rel="noopener">open ↗</a></div>`;}).join("");
 function renderDomLinks(){const el=$("dl-rows");if(!el||!S||!S.handle)return;const h=S.handle;
  el.innerHTML=DOMAINS.map(d=>`<div class="eye"><span class="plink2">${esc(d)}/${esc(h)}</span><button type="button" data-copy="https://${esc(d)}/${esc(hurl(h))}" aria-label="Copy ${esc(d)}/${esc(h)}">copy</button></div>`).join("");}
+let HCLAIM=false;
+/* a new handle starts as a copy of the main handle's page */
+function seedPage(h){const m=PAGES[ACCT.handles[0]];if(!m)return newPage(h);const p=structuredClone(m);p.handle=h;if(ME)p.pid=ME.id;p.feat=false;return p;}
+async function persistSeed(h){try{const pg=PAGES[h];if(!pg||!ME)return;await offload(pg,ME.id);await sb.from("handles").update({display_name:pg.name||h,pfp_url:pg.pfp||null,page:pg}).eq("handle",h).eq("user_id",ME.id);}catch(x){console.error("seed:",x);}}
 function renderHandles(){
- if(!ACCT)return;const cur=S.handle,I=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,
-  EYE=I('<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/>'),
-  OPEN=I('<path d="M7 17 17 7M9 7h8v8"/>'),BIN=I('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/>'),PEN=I('<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>');
- $("hrows").innerHTML=ACCT.handles.map((h,i)=>h
-  ?`<div class="hrow${h===cur?" cur":""}"><button type="button" class="hn" data-edit="${esc(h)}" aria-pressed="${h===cur}" title="Edit @${esc(h)}'s page"><span class="at">@${esc(h)}</span>${i===0?'<span class="tag">main</span>':""}${h===cur?'<span class="tag on">editing</span>':""}</button><span class="hact">${h===cur?"":`<label class="hi eye" title="Show on @${esc(cur)}'s page"><input type="checkbox" data-hs="${esc(h)}" aria-label="Show @${esc(h)} on @${esc(cur)}'s page" ${(S.alts||{})[h]===false?"":"checked"}>${EYE}</label>`}<a class="hi" href="/${esc(h)}" target="_blank" rel="noopener" aria-label="Open @${esc(h)}" title="Open page">${OPEN}</a>${i>0?`<button type="button" class="hi danger" data-drop="${esc(h)}" aria-label="Drop @${esc(h)}" title="Drop this handle">${BIN}</button>`:`<button type="button" class="hi" data-chg="1" aria-label="Change main handle" title="Change main handle">${PEN}</button>`}</span></div>`
-  :`<div class="hrow empty"><div class="handle-row"><span>@</span><input data-claim="${i}" maxlength="20" autocomplete="off" placeholder="claim a handle" aria-label="Claim handle ${i+1}"></div><button type="button" class="pill solid sm" data-do="${i}">Claim</button></div>`).join("")+customRows();
+ if(!ACCT)return;const cur=S.handle,main=ACCT.handles[0],isMain=cur===main,isCustom=(ACCT.custom||[]).includes(cur);
+ const all=[...ACCT.handles.map((h,i)=>h?{h,i}:null).filter(Boolean),...(ACCT.custom||[]).map(h=>({h,i:-1}))],
+  free=ACCT.handles.map((h,i)=>h?-1:i).filter(i=>i>=0),others=all.filter(x=>x.h!==cur);
+ const chip=({h,i})=>`<button type="button" class="hchip${h===cur?" on":""}" data-edit="${esc(h)}" aria-pressed="${h===cur}" title="Edit @${esc(h)}'s page">@${esc(h)}${i===0?"<small>main</small>":i<0?"<small>custom</small>":""}</button>`;
+ const acts=`<a class="pill ghost sm" href="/${esc(hurl(cur))}" target="_blank" rel="noopener">Open ↗</a>`+(isMain?`<button type="button" class="pill ghost sm" data-chg="1">Change main handle</button>`:isCustom?"":`<button type="button" class="pill ghost sm" data-copymain="1">Copy @${esc(main)}'s look</button><button type="button" class="pill ghost sm" data-reset="1">Reset to default</button><button type="button" class="pill ghost sm danger" data-drop="${esc(cur)}">Drop</button>`);
+ $("hrows").innerHTML=`<div class="hchips">${all.map(chip).join("")}${free.length?`<button type="button" class="hchip add" data-claimopen="1" aria-expanded="${HCLAIM}">+ claim<small>${free.length} left</small></button>`:""}</div>`
+  +(HCLAIM&&free.length?`<div class="hrow empty"><div class="handle-row"><span>@</span><input data-claim="${free[0]}" maxlength="20" autocomplete="off" placeholder="claim a handle" aria-label="Claim a handle"></div><button type="button" class="pill solid sm" data-do="${free[0]}">Claim</button></div>`:"")
+  +`<div class="hbar">${acts}</div>`
+  +(others.length?`<div class="hlab">Show on @${esc(cur)}'s page</div><div class="hchips">${others.map(x=>`<label class="hchip tg"><input type="checkbox" data-hs="${esc(x.h)}" aria-label="Show @${esc(x.h)} on @${esc(cur)}'s page" ${(S.alts||{})[x.h]===false?"":"checked"}>@${esc(x.h)}</label>`).join("")}</div>`:"");
  const hs=acctHandles();$("h-count").textContent=hs.length+" of "+ACCT.handles.length;
  $("hsw").classList.toggle("hidden",hs.length<2);
  $("hsw").innerHTML=hs.map(h=>`<button type="button" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}</button>`).join("");
@@ -1797,6 +1822,9 @@ $("hrows").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.c
 $("hrows").addEventListener("change",e=>{const h=e.target.dataset.hs;if(h===undefined)return;S.alts=S.alts||{};S.alts[h]=e.target.checked;renderPreview();toast(e.target.checked?"@"+h+" shows on @"+S.handle:"@"+h+" hidden on @"+S.handle+". Hit Save ♡");});
 $("hrows").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.edit!==undefined)return editPage(b.dataset.edit);
+ if(b.dataset.claimopen!==undefined){HCLAIM=!HCLAIM;renderHandles();const i=$("hrows").querySelector("[data-claim]");if(i)i.focus();return;}
+ if(b.dataset.copymain!==undefined){const m=ACCT.handles[0];if(!confirm("Replace @"+S.handle+"'s look with a copy of @"+m+"'s? You can still edit it afterwards."))return;PAGES[S.handle]=seedPage(S.handle);editPage(S.handle);return say($("h-msg"),"@"+S.handle+" now matches @"+m+". Hit Save ♡","ok");}
+ if(b.dataset.reset!==undefined){if(!confirm("Reset @"+S.handle+" back to the default look? This clears its colors, links and extras."))return;const h=S.handle;PAGES[h]=newPage(h);editPage(h);return say($("h-msg"),"@"+h+" is back to default. Hit Save ♡","ok");}
  if(b.dataset.drop!==undefined){const h=b.dataset.drop;if(!confirm("Drop @"+h+"? Its page is deleted and anyone can claim @"+h+". You can claim it again if nobody takes it first."))return;
   const x=await sb.rpc("drop_handle",{p_handle:h});if(x.error)return say($("h-msg"),x.error.message,"bad");
   const i=ACCT.handles.indexOf(h);if(i>0)ACCT.handles[i]=null;delete PAGES[h];delete ACCT_OF[h];if(S.handle===h)editPage(ACCT.handles[0]);renderHandles();return say($("h-msg"),"@"+h+" is free again.","ok");}
@@ -1810,8 +1838,8 @@ $("hrows").addEventListener("click",async e=>{const b=e.target.closest("button")
   const x=await sb.rpc(i>=3?"claim_more_handle":"claim_extra_handle",{p_handle:r.h,p_slot:i});b.disabled=false;
   if(x.error&&/already claimed that slot/i.test(x.error.message)){await loadAccount(ME);ACCT=ACCT_OF[ME.handle];renderHandles();return say($("h-msg"),"You already have a handle in that slot. Your list was refreshed.","bad");}
   if(x.error)return say($("h-msg"),/duplicate|unique|taken/i.test(x.error.message)?"That handle is taken. Try another.":x.error.message,"bad");
-  ACCT.handles[i]=r.h;ACCT_OF[r.h]=ACCT;PAGES[r.h]=newPage(r.h);
-  renderHandles();editPage(r.h);say($("h-msg"),"@"+r.h+" is yours. You're now editing it. Changes here only show on @"+r.h+".","ok");toast("Claimed @"+r.h+" — now editing it");}});
+  ACCT.handles[i]=r.h;ACCT_OF[r.h]=ACCT;PAGES[r.h]=seedPage(r.h);HCLAIM=false;persistSeed(r.h);
+  renderHandles();editPage(r.h);say($("h-msg"),"@"+r.h+" is yours and starts as a copy of your main page's look. You're now editing it. Changes here only show on @"+r.h+".","ok");toast("Claimed @"+r.h+" — now editing it");}});
 $("hsw").addEventListener("click",e=>{const b=e.target.closest("button");if(b)editPage(b.dataset.edit);});
 function enterVisit(){visiting=true;editH=S.handle;document.body.classList.add("visiting");$("vbar").classList.remove("hidden");$("vbar-h").textContent="@"+S.handle;window.scrollTo(0,0);renderPreview();}
 function exitVisit(){if(!visiting)return;visiting=false;document.body.classList.remove("visiting");$("vbar").classList.add("hidden");S=PAGES[editH];syncEditor();window.scrollTo(0,0);}
@@ -1823,10 +1851,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&visiting)exitVisit(
 function nameHTML(){const n=S.name||S.handle;
  if(!["wave","bounce","confetti"].includes(S.fx))return esc(n);
  return `<span class="nm-sr">${esc(n)}</span><span aria-hidden="true">${[...n].map((ch,i)=>`<span class="lt" style="--i:${i}">${ch===" "?"&nbsp;":esc(ch)}</span>`).join("")}</span>`;}
-const ALTST=[["pills","Pills","[@a] [@b]"],["spaced","Spaced","@a @b @c"],["commas","Commas","@a, @b, @c"],["slashes","Slashes","@a / @b / @c"],["dots","Dots","@a · @b · @c"],["hover","On hover","hover your name"],["stacked","Stacked","one per line"],["brackets","Brackets","[@a] [@b]"],["arrows","Arrows","@a → @b → @c"],["stars","Stars","@a ✦ @b ✦ @c"],["hearts","Hearts","@a ♡ @b ♡ @c"]];
+const ALTST=[["menu","Dropdown","+2 handles ▾"],["pills","Pills","[@a] [@b]"],["spaced","Spaced","@a @b @c"],["commas","Commas","@a, @b, @c"],["slashes","Slashes","@a / @b / @c"],["dots","Dots","@a · @b · @c"],["hover","On hover","hover your name"],["stacked","Stacked","one per line"],["brackets","Brackets","[@a] [@b]"],["arrows","Arrows","@a → @b → @c"],["stars","Stars","@a ✦ @b ✦ @c"],["hearts","Hearts","@a ♡ @b ♡ @c"]];
 function altsHTML(){const A=ACCT_OF[S.handle];if(!A)return"";const al=S.alts||{};
  const l=[...A.handles,...(A.custom||[])].filter(h=>h&&h!==S.handle&&al[h]!==false);if(!l.length)return"";
- const st=S.altStyle||"pills",it=l.map(h=>`<a class="halt" href="/${esc(hurl(h))}" data-go="${esc(h)}">@${esc(h)}</a>`).join("");
+ const st=S.altStyle||"menu",it=l.map(h=>`<a class="halt" href="/${esc(hurl(h))}" data-go="${esc(h)}">@${esc(h)}</a>`).join("");
+ if(st==="menu")return `<div class="pvalts st-menu"><button type="button" class="amb" aria-expanded="false" aria-haspopup="true">+${l.length} handle${l.length>1?"s":""} ▾</button><div class="amenu" hidden>${it}</div></div>`;
  return st==="hover"?`<div class="pvalts st-hover" tabindex="0"><span class="ahint">also known as…</span><span class="alist">${it}</span></div>`:`<div class="pvalts st-${st}">${it}</div>`;}
 
 function syncCode(){
@@ -2066,7 +2095,7 @@ async function offload(o,uid){for(const k in o){const v=o[k];
 function addFont(f){if(!f||FOPT.includes(f.name))return;let st=document.getElementById("cfonts");if(!st){st=document.createElement("style");st.id="cfonts";document.head.appendChild(st);}
  const fm=/\.(ttf|otf|woff2?)(\?|$)/i.exec(f.url),FM={ttf:"truetype",otf:"opentype",woff:"woff",woff2:"woff2"};st.textContent+=`@font-face{font-family:"${f.name}";src:url("${f.url}")${fm?` format("${FM[fm[1].toLowerCase()]}")`:""};font-display:swap}`;FONTS["c_"+f.name]=f.name;FOPT.push(f.name);
  document.querySelectorAll("#fonts-card select").forEach(x=>x.insertAdjacentHTML("beforeend",`<option>${esc(f.name)}</option>`));}
-function rowPage(d,o){const p=Object.assign(structuredClone(DEFAULT),d.page||{});const w=o||d;Object.assign(p,{pid:w.id,sbd:w.badges||[],handle:d.handle,name:d.display_name||d.handle,feat:o?false:d.featured,views:w.views,likes:w.likes,pfp:d.pfp_url||"",alts:(d.page&&d.page.alts)||{}});(p.cfonts||[]).forEach(addFont);return p;}
+function rowPage(d,o){const inh=!!o&&(!d.page||!Object.keys(d.page).length)&&!!o.page&&!!Object.keys(o.page).length,src=inh?o.page:(d.page||{});const p=Object.assign(structuredClone(DEFAULT),src);const w=o||d;Object.assign(p,{pid:w.id,sbd:w.badges||[],handle:d.handle,name:inh?(o.display_name||d.display_name||d.handle):(d.display_name||d.handle),feat:o?false:d.featured,views:w.views,likes:w.likes,pfp:(inh?o.pfp_url:d.pfp_url)||"",alts:src.alts||{}});(p.cfonts||[]).forEach(addFont);return p;}
 async function loadAccount(owner){
  PAGES[owner.handle]=rowPage(owner);
  const N=Math.max(3,owner.handle_slots||3),A={handles:[owner.handle,...Array(N-1).fill(null)],owner:owner.id,custom:[]};ACCT_OF[owner.handle]=A;
@@ -2087,18 +2116,22 @@ $("n-chat").onchange=async e=>{if(ME){await sb.from("profiles").update({chat_ope
 /* true when the person looking at the page is its owner (logged in, or logged out on a browser that logged in before) */
 function isMine(owner,h){try{if(ME&&ME.id===owner.id)return true;const m=JSON.parse(localStorage.getItem("needy_mine")||"[]");return m.includes(h)||m.includes(owner.handle);}catch(_){return false;}}
 function vid(){try{let v=localStorage.getItem("needy_vid");if(!v){v=crypto.randomUUID();localStorage.setItem("needy_vid",v);}return v;}catch(x){return "anon-"+Math.random().toString(36).slice(2);}}
-async function route(){try{await _route();}finally{if(window._r)bootDone();}}
-async function _route(){const h=pathH();if(!isHandle(h))return;await BDEFS;
- const {data:{session}}=await sb.auth.getSession();if(session)await loadMe();
- let owner=(await sb.from("profiles").select("*").eq("handle",h).maybeSingle()).data;
- if(!owner){const x=(await sb.from("handles").select("user_id").eq("handle",h).maybeSingle()).data;
-  if(x)owner=(await sb.from("profiles").select("*").eq("id",x.user_id).maybeSingle()).data;}
+function bootR(){if(window._r&&!window._rd){window._rd=1;bootDone();}}
+async function route(){try{await _route();}finally{bootR();}}
+async function _route(){const h=pathH();if(!isHandle(h))return;
+ /* everything this page needs is fetched at the same time instead of one thing after another */
+ const ownerP=(async()=>{let o=(await sb.from("profiles").select("*").eq("handle",h).maybeSingle()).data;
+  if(!o){const x=(await sb.from("handles").select("user_id").eq("handle",h).maybeSingle()).data;
+   if(x)o=(await sb.from("profiles").select("*").eq("id",x.user_id).maybeSingle()).data;}return o;})();
+ const meP=(async()=>{const {data:{session}}=await sb.auth.getSession();if(session)await loadMe();})();
+ await Promise.all([BDEFS,meP,ownerP]);
+ const owner=await ownerP;
  if(!owner)return toast("No page called @"+h+" yet");
  if(owner.banned)return toast("This page isn't available");
  const A=await loadAccount(owner);if(!PAGES[h])return toast("No page called @"+h+" yet");
  const data=owner;S=PAGES[h];editH=h;visiting=true;
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");document.body.classList.add("visiting","public");
- bindAudio();renderPreview();document.title=(S.name||h)+" · needy";
+ bindAudio();renderPreview();bootR();document.title=(S.name||h)+" · needy";
  (isMine(owner,h)?Promise.resolve({}):sb.rpc("add_view",{p_handle:owner.handle,p_page_handle:h,p_visitor:vid(),p_referrer:document.referrer||null,p_device:dev(),p_domain:location.hostname})).then(r=>{if(r.error)console.error("add_view:",r.error.message);});
  try{if(S.ent&&S.ent.on)playEntrance();}catch(x){}
  window.PUBH=owner.handle;
@@ -2174,7 +2207,7 @@ async function renderTix(){const d=$("tix");
  <h3 style="margin:18px 0 8px">Your tickets</h3>${(data||[]).map(t=>`<div class="dnote"><b>${esc(K[t.kind]||t.kind)}</b>${t.target_handle?" · @"+esc(t.target_handle):""} · ${esc(t.status)} · ${new Date(t.created_at).toLocaleDateString()}<br>${esc(t.body.slice(0,120))}</div>`).join("")||'<div class="dnote">none yet</div>'}`;
  if(!d.open)d.showModal();}
 
-function renderAltUI(){renderNbUI();const st=S.altStyle||"pills";$("alt-st").innerHTML=`<select id="alt-sel" aria-label="Handle style">${ALTST.map(([v,n,x])=>`<option value="${v}"${st===v?" selected":""}>${n}  ·  ${x}</option>`).join("")}</select>`;
+function renderAltUI(){renderNbUI();const st=S.altStyle||"menu";$("alt-st").innerHTML=`<select id="alt-sel" aria-label="Handle style">${ALTST.map(([v,n,x])=>`<option value="${v}"${st===v?" selected":""}>${n}  ·  ${x}</option>`).join("")}</select>`;
  const T=[["alts","Handle pills"],["badges","Badges"],["links","Link buttons"],["deco","Extra sections"]];S.tr=S.tr||{};
  $("tr-list").innerHTML=T.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${!!S.tr[k]}">${n}</button>`).join("");}
 function renderNbUI(){S.nb=S.nb||{};$("nb-list").innerHTML=[["card","Card"],["pfp","Profile picture ring"],["links","Link buttons"],["alts","Handle pills"],["badges","Badges"],["deco","Extra sections"],["all","Everything"]].map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${!!S.nb[k]}">${n}</button>`).join("");}
