@@ -756,6 +756,11 @@ html,body{max-width:100%;overflow-x:clip}
 .bb-pick{display:grid;gap:10px}
 .bb-pick .chips button{padding:7px 14px;font-size:.9rem}
 .bb-pick .chips button.js::after{content:" JS";font-size:.65rem;opacity:.6}
+.bb-groups{display:grid;gap:12px}
+.bb-gl{font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mist);margin-bottom:6px}
+.bb-tip{background:var(--p3);border:2px dashed var(--p1);border-radius:14px;padding:10px 12px;font-size:.88rem;line-height:1.45}
+.bb-tip code{background:var(--p1);border-radius:8px;padding:1px 6px;font-size:.85em}
+.bb-warn{background:#fff3d6;color:#6b4a00;border-radius:14px;padding:10px 12px;font-size:.88rem;line-height:1.5}
 .bb-hint{color:var(--mist);font-size:.88rem;line-height:1.45}
 .bb-hint code,.cb-sheet code,.cb-out code{background:var(--p1);border-radius:8px;padding:1px 6px;font-size:.85em;overflow-wrap:anywhere}
 .cb{display:grid;gap:12px}
@@ -1091,12 +1096,8 @@ html,body{max-width:100%;overflow-x:clip}
 
  <section class="panel hidden" id="p-code">
   <h2>Code</h2>
-  <div id="code-lock" style="display:grid;gap:12px">
-   <p>Custom code is invite-only. Ask for access to add your own HTML and CSS, and (for trusted pages) JavaScript.</p>
-   <p class="note">Demo only: these buttons pretend access was granted. On the real site, only you would be able to grant it.</p>
-   <div class="lbtns"><button class="pill ghost sm" id="u-css" type="button">Unlock HTML + CSS (demo)</button><button class="pill ghost sm" id="u-full" type="button">Unlock everything (demo)</button></div>
-  </div>
-  <div id="code-ed" class="hidden" style="display:grid;gap:14px">
+  <div id="code-ed" style="display:grid;gap:14px">
+   <p class="note">Build your own HTML and CSS for your page. Everyone can use this. Pick a building block below to start, or write your own.</p>
    <label class="tog"><input type="checkbox" id="c-on" checked>Show my code on my page</label>
    <div><div class="lbl">Where HTML + CSS goes</div><div class="chips" id="c-place"></div>
     <small>In my card = a block inside your main card. On my page = its own layer over your whole page, not stuck in the card.</small></div>
@@ -1105,14 +1106,21 @@ html,body{max-width:100%;overflow-x:clip}
    <label class="tog" id="c-clickw"><input type="checkbox" id="c-click">Let the page layer be clickable (turn off if it blocks your links)</label>
    <details class="grp" id="bb-grp" open><summary>Building blocks (tap to add)</summary>
     <div class="bb-pick">
-     <div class="bb-hint">Each block adds its HTML <b>and</b> its matching CSS together. Then just change the words and colors. Blocks marked JS need JavaScript access.</div>
-     <div class="chips" id="bb-list"></div>
+     <div class="bb-hint">Each block adds its HTML <b>and</b> its matching CSS together. Tap inside your HTML first (for example inside a column), then tap a block, and it lands on the line below your cursor. Then just change the words and colors. Blocks marked JS need JavaScript access.</div>
+     <div class="bb-groups" id="bb-list"></div>
+     <div class="bb-tip hidden" id="bb-tip" role="status"></div>
      <div class="bb-hint">The CSS here only styles <b>your block</b>, so use your own class names (these use <code>bb-</code>). To restyle your <b>main card</b> (name, links, bio…), use the helper in <b>Style &rarr; Effects &amp; CSS playground</b>.</div>
     </div>
    </details>
    <label>HTML<textarea id="c-html" class="code" spellcheck="false"></textarea></label>
    <label>CSS<textarea id="c-css" class="code" spellcheck="false"></textarea></label>
    <label id="c-jsw">JavaScript<textarea id="c-js" class="code" spellcheck="false"></textarea></label>
+   <div id="code-lock" style="display:grid;gap:8px">
+    <p class="note">JavaScript (for things that move or react to taps) is invite-only. HTML and CSS are open to everyone.</p>
+    <div class="lbtns"><button class="pill ghost sm" id="u-full" type="button">Unlock JavaScript (demo)</button></div>
+   </div>
+   <div class="bb-warn hidden" id="c-warn" role="status"></div>
+   <div class="lbtns"><button class="pill ghost sm" id="c-clear" type="button">Clear all my code</button></div>
    <label class="tog"><input type="checkbox" id="c-auto" checked>Auto height (the block grows to fit what you put in it)</label>
    <label id="c-hw" class="hidden">Block height<input type="range" id="c-h" min="80" max="1200"></label>
    <p class="note">No scrollbar is added. If you want something scrollable, make it yourself in your CSS (for example <code>overflow:auto</code> and a fixed <code>height</code> on one of your own elements).</p>
@@ -1345,22 +1353,22 @@ const SHAPES=["heart","circle","blob","flower","star","hexagon","diamond","spark
 let S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",note:"",css:"",shape:"heart",theme:"blush",accent:"#f8cfed",op:70,bl:8,hover:"lift",fx:"none",pat:"none",part:"none",bd:"none",font:"quick",rad:24,ent:{on:true,txt:"click to enter",kind:"split",look:"classic",bg:"#f8cfed",auto:0,type:false},pick:-1,layout:"tiles",feat:false,alts:{},
  sec:{bio:true,loc:true,links:true,stats:true},
  links:[{t:"my playlist",u:"",on:true,p:"spotify"},{t:"my socials",u:"",on:true,p:"instagram"}],
- code:{access:"none",on:true,html:"",css:"",js:"",h:160,place:"card",jsPlace:"block",click:false}};
+ code:{access:"css",on:true,html:"",css:"",js:"",h:160,place:"card",jsPlace:"block",click:false}};
 
 function codeDoc(k,html,css,js,bg,auto){
  const T=THEMES[S.theme],nonce=Math.random().toString(36).slice(2)+Date.now().toString(36);
- const csp=js?"":'<meta http-equiv="Content-Security-Policy" content="script-src \'nonce-'+nonce+'\'">';
+ const csp=js?"":'<meta http-equiv="Content-Security-Policy" content="script-src \'nonce-'+nonce+'\'; base-uri \'none\'; form-action \'none\'">';
  const rz=auto?'<script nonce="'+nonce+'">(function(){function s(){var h=Math.ceil(document.documentElement.getBoundingClientRect().height);parent.postMessage({nxh:1,h:h},"*")}try{new ResizeObserver(s).observe(document.documentElement)}catch(x){}addEventListener("load",s);s()})()<'+'/script>':"";
  const sc=js?"<"+"script>"+js+"<"+"/script>":"";
- return '<!doctype html><meta charset="utf-8">'+csp+'<style>html,body{overflow:hidden}body{margin:0;'+(bg?"":"padding:8px;")+'font-family:Quicksand,Trebuchet MS,sans-serif;color:'+T.t+(bg?";background:transparent":"")+'}'+css+'</style>'+html+sc+rz;}
+ return '<!doctype html><meta charset="utf-8"><base target="_blank">'+csp+'<style>html,body{overflow:hidden}body{margin:0;'+(bg?"":"padding:8px;")+'font-family:Quicksand,Trebuchet MS,sans-serif;color:'+T.t+(bg?";background:transparent":"")+'}'+css+'</style>'+html+sc+rz;}
 var CODEH={};
 function codeFrame(k,html,css,jsIn,xs){const au=k.auto!==false,h=au&&CODEH[editH]?CODEH[editH]:k.h;
- return `<iframe class="${au?"autoh":""}" title="My code block" scrolling="no" sandbox="${jsIn||au?"allow-scripts":""}" srcdoc="${esc(codeDoc(k,html,css,jsIn,0,au))}" style="width:100%;height:${h}px;border:0;border-radius:16px;overflow:hidden;${xs||""}"></iframe>`;}
+ return `<iframe class="${au?"autoh":""}" title="My code block" scrolling="no" sandbox="${(jsIn||au?"allow-scripts ":"")+"allow-popups allow-popups-to-escape-sandbox"}" srcdoc="${esc(codeDoc(k,html,css,jsIn,0,au))}" style="width:100%;height:${h}px;border:0;border-radius:16px;overflow:hidden;${xs||""}"></iframe>`;}
 window.addEventListener("message",e=>{const d=e.data;if(!d||d.nxh!==1||typeof d.h!=="number")return;
  document.querySelectorAll("iframe.autoh").forEach(f=>{if(f.contentWindow===e.source){const h=Math.min(Math.max(d.h,0),20000);f.style.height=h+"px";CODEH[editH]=h;}});});
 /* HTML+CSS (and JS if "with my block") inside the card */
 function codeBlock(){
- const k=S.code;if(k.access==="none"||!k.on)return"";
+ const k=S.code;if(!k.on)return"";
  const full=k.access==="full",jsIn=full&&k.jsPlace!=="page"?k.js:"";
  const html=k.place==="card"?k.html:"",css=k.place==="card"?k.css:"";
  if(!(html||css||jsIn))return"";
@@ -1369,11 +1377,11 @@ function codeBlock(){
 /* whole-page layer, sits over the page and is NOT part of the card */
 function pageLayer(){
  const pv=$("pv");pv.querySelectorAll(".codelayer").forEach(x=>x.remove());
- const k=S.code;if(k.access==="none"||!k.on)return;
+ const k=S.code;if(!k.on)return;
  const full=k.access==="full",js=full&&k.jsPlace==="page"?k.js:"";
  const html=k.place==="page"?k.html:"",css=k.place==="page"?k.css:"";
  if(!(html||css||js))return;
- const f=document.createElement("iframe");f.className="codelayer";f.setAttribute("scrolling","no");f.title="My page code";f.setAttribute("sandbox",js?"allow-scripts":"");
+ const f=document.createElement("iframe");f.className="codelayer";f.setAttribute("scrolling","no");f.title="My page code";f.setAttribute("sandbox",(js?"allow-scripts ":"")+"allow-popups allow-popups-to-escape-sandbox");
  f.srcdoc=codeDoc(k,html,css,js,1);f.style.pointerEvents=k.click?"auto":"none";pv.appendChild(f);
 }
 function renderPreview(){
@@ -1900,7 +1908,7 @@ function decoHTML(){
   else if(it.type==="currently"){const r=o.rows.filter(x=>x.v.trim());b=head()+(r.length?`<div class="dcur">${r.map(x=>`<div><b>${esc(x.k)}</b><span>${esc(x.v)}</span></div>`).join("")}</div>`:`<div class="dnote">nothing here yet</div>`);}
   else if(it.type==="favorites")b=head()+`<div class="dchips">${o.tags.split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
   return `<section class="dsec" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
-function codeBelow(){const k=S.code;if(k.access==="none"||!k.on||k.place!=="below")return"";
+function codeBelow(){const k=S.code;if(!k.on||k.place!=="below")return"";
  const full=k.access==="full",jsIn=full&&k.jsPlace!=="page"?k.js:"";if(!(k.html||k.css||jsIn))return"";
  return codeFrame(k,k.html,k.css,jsIn,"");}
 function renderDeco(){if(!S.deco)return;const d=$("pvdeco"),c=$("pvcard"),inC=!!(S.deco&&S.deco.inCard),h=decoHTML()+codeBelow();let slot=c.querySelector(".cdeco");
@@ -2100,8 +2108,8 @@ function altsHTML(){const A=ACCT_OF[S.handle];if(!A)return"";const al=S.alts||{}
  return st==="hover"?`<div class="pvalts st-hover" tabindex="0"><span class="ahint">also known as…</span><span class="alist">${it}</span></div>`:`<div class="pvalts st-${st}">${it}</div>`;}
 
 function syncCode(){
- const k=S.code,on=k.access!=="none",full=k.access==="full";
- $("code-lock").classList.toggle("hidden",on);$("code-ed").classList.toggle("hidden",!on);
+ const k=S.code,full=k.access==="full";
+ $("code-lock").classList.toggle("hidden",full);$("code-ed").classList.remove("hidden");
  $("c-jsw").classList.toggle("hidden",!full);$("c-jsopt").classList.toggle("hidden",!full);
  $("c-on").checked=k.on;$("c-html").value=k.html;$("c-css").value=k.css;$("c-js").value=k.js;$("c-h").value=k.h;$("c-click").checked=!!k.click;
  const r=(id,l,key)=>$(id).innerHTML=l.map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${k[key]===v}">${n}</button>`).join("");
@@ -2117,7 +2125,7 @@ function unlock(level){
   if(level==="full")k.js="document.querySelector('.hi').onclick=function(){this.textContent='you clicked me ♡'}";}
  syncCode();renderPreview();
 }
-$("u-css").onclick=()=>unlock("css");$("u-full").onclick=()=>unlock("full");
+$("u-full").onclick=()=>unlock("full");
 let ct;[["c-html","html"],["c-css","css"],["c-js","js"]].forEach(([id,key])=>$(id).addEventListener("input",e=>{S.code[key]=e.target.value;clearTimeout(ct);ct=setTimeout(renderPreview,400);}));
 $("c-on").addEventListener("change",e=>{S.code.on=e.target.checked;renderPreview();});
 $("c-h").addEventListener("input",e=>{S.code.h=+e.target.value;renderPreview();});
@@ -2843,47 +2851,174 @@ addEventListener("scroll",hide,true);addEventListener("resize",hide);
 (function(){
 const g=id=>document.getElementById(id);
 const say=m=>{try{toast(m)}catch(_){}};
-function add(id,txt){const t=g(id);if(!t||!txt)return;t.value+=(t.value&&!/\n$/.test(t.value)?"\n\n":"")+txt;t.dispatchEvent(new Event("input"));t.scrollTop=t.scrollHeight;}
 
-/* ---- premade blocks: html + css (+ optional js) ---- */
+/* ---- building blocks: html + css (+ optional js). One css rule per line so repeats are skipped ---- */
+const COLS_CSS=[".bb-cols{display:flex;flex-wrap:wrap;gap:12px}",".bb-col{flex:1 1 140px;min-width:0;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.55);overflow-wrap:anywhere}",".bb-col h3{margin:0 0 4px;font-size:1rem}",".bb-col p{margin:0;opacity:.85}"];
 const BB=[
-{n:"Note box",
- h:'<div class="bb-note">\n  <b>my little note</b>\n  <p>write anything here ♡</p>\n</div>',
- c:'.bb-note{padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.55);border:2px dashed currentColor;text-align:center}\n.bb-note b{display:block;font-size:1.05rem}\n.bb-note p{margin:4px 0 0;opacity:.8}'},
-{n:"Quote",
- h:'<blockquote class="bb-quote">\n  “a sweet little quote goes here”\n  <cite>— me</cite>\n</blockquote>',
- c:'.bb-quote{margin:0;padding:10px 16px;border-left:5px solid #e08cbd;border-radius:6px 16px 16px 6px;background:rgba(255,255,255,.5);font-style:italic}\n.bb-quote cite{display:block;margin-top:4px;font-size:.85rem;opacity:.7;font-style:normal}'},
-{n:"Sticker",
- h:'<div class="bb-sticker">new!</div>',
- c:'.bb-sticker{display:inline-block;padding:6px 16px;border-radius:999px;background:#fbd3ee;color:#7d4f6c;font-weight:700;transform:rotate(-6deg);box-shadow:0 3px 0 #e08cbd}'},
-{n:"Sparkle divider",
- h:'<div class="bb-div">✦ ✦ ✦</div>',
- c:'.bb-div{text-align:center;letter-spacing:.6em;opacity:.7;margin:4px 0}'},
-{n:"Scrolling text",
- h:'<div class="bb-mq"><span>✦ welcome to my page ✦ thanks for stopping by ✦ welcome to my page ✦</span></div>',
- c:'.bb-mq{overflow:hidden;white-space:nowrap;border-radius:999px;background:rgba(255,255,255,.5);padding:6px 0}\n.bb-mq span{display:inline-block;padding-left:100%;animation:bbmq 12s linear infinite}\n@keyframes bbmq{to{transform:translateX(-100%)}}\n@media(prefers-reduced-motion:reduce){.bb-mq span{animation:none;padding-left:12px}}'},
-{n:"Online dot",
- h:'<div class="bb-on"><i></i> online right now</div>',
- c:'.bb-on{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}\n.bb-on i{width:10px;height:10px;border-radius:50%;background:#4da77a;animation:bbp 1.6s ease-in-out infinite}\n@keyframes bbp{50%{box-shadow:0 0 0 6px rgba(77,167,122,0);transform:scale(1.2)}0%{box-shadow:0 0 0 0 rgba(77,167,122,.5)}}\n@media(prefers-reduced-motion:reduce){.bb-on i{animation:none}}'},
-{n:"Progress bar",
- h:'<div class="bb-prog">\n  <span>my goal: 70%</span>\n  <div><i style="width:70%"></i></div>\n</div>',
- c:'.bb-prog span{display:block;font-weight:700;margin-bottom:4px}\n.bb-prog div{height:12px;border-radius:99px;background:rgba(255,255,255,.6);overflow:hidden}\n.bb-prog i{display:block;height:100%;border-radius:99px;background:#e08cbd}'},
-{n:"Countdown",js:1,
- h:'<div class="bb-cd">\n  <b id="bb-cd">0</b>\n  <small>days until my birthday</small>\n</div>',
- c:'.bb-cd{text-align:center}\n.bb-cd b{display:block;font-size:2.4rem;line-height:1.1}\n.bb-cd small{opacity:.75}',
- j:'/* change the date below: year-month-day */\nvar bbDate=new Date("2027-01-01T00:00:00");\ndocument.getElementById("bb-cd").textContent=Math.max(0,Math.ceil((bbDate-Date.now())/864e5));'},
-{n:"Tap counter",js:1,
- h:'<button class="bb-tap" id="bb-tap" type="button">tap me: 0</button>',
- c:'.bb-tap{display:block;margin:0 auto;border:0;border-radius:999px;padding:10px 22px;background:#fbd3ee;color:#7d4f6c;font:700 1rem inherit;cursor:pointer;transition:transform .12s}\n.bb-tap:active{transform:scale(.94)}',
- j:'var bbN=0,bbB=document.getElementById("bb-tap");\nbbB.onclick=function(){bbN++;bbB.textContent="tap me: "+bbN;};'}
+{g:"Layout",n:"Two columns",
+ h:`<div class="bb-cols">
+  <div class="bb-col">
+    <h3>Left box</h3>
+    <p>write something here</p>
+  </div>
+  <div class="bb-col">
+    <h3>Right box</h3>
+    <p>write something here</p>
+  </div>
+</div>`,c:COLS_CSS.join("\n"),
+ t:"<code>display:flex</code> puts the boxes in a row. <code>flex:1 1 140px</code> means each box is at least 140px wide and they share the space equally. On a narrow phone they stack by themselves. Type your own words inside each <code>&lt;p&gt;</code>."},
+{g:"Layout",n:"Three columns",
+ h:`<div class="bb-cols">
+  <div class="bb-col">
+    <h3>One</h3>
+    <p>text here</p>
+  </div>
+  <div class="bb-col">
+    <h3>Two</h3>
+    <p>text here</p>
+  </div>
+  <div class="bb-col">
+    <h3>Three</h3>
+    <p>text here</p>
+  </div>
+</div>`,c:COLS_CSS.join("\n"),
+ t:"Same idea as two columns. To add or remove a column, copy or delete one whole <code>&lt;div class=\"bb-col\"&gt;...&lt;/div&gt;</code>."},
+{g:"Layout",n:"Wide + narrow",
+ h:`<div class="bb-cols">
+  <div class="bb-col bb-wide">
+    <h3>Big box</h3>
+    <p>this one gets about twice the room</p>
+  </div>
+  <div class="bb-col">
+    <h3>Small box</h3>
+    <p>text</p>
+  </div>
+</div>`,c:COLS_CSS.concat([".bb-wide{flex:2 1 200px}"]).join("\n"),
+ t:"<code>flex:2</code> makes a box grow twice as much as a <code>flex:1</code> box. Change the numbers to change the sizes."},
+{g:"Layout",n:"2 x 2 grid",
+ h:`<div class="bb-grid">
+  <div class="bb-col"><h3>One</h3><p>text</p></div>
+  <div class="bb-col"><h3>Two</h3><p>text</p></div>
+  <div class="bb-col"><h3>Three</h3><p>text</p></div>
+  <div class="bb-col"><h3>Four</h3><p>text</p></div>
+</div>`,c:COLS_CSS.slice(1).concat([".bb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}"]).join("\n"),
+ t:"<code>display:grid</code> with <code>repeat(2,1fr)</code> makes 2 equal columns, and extra boxes wrap onto new rows. Use <code>repeat(3,1fr)</code> for 3 across."},
+{g:"Layout",n:"Image + text",
+ h:`<div class="bb-side">
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23fbd3ee'/%3E%3C/svg%3E" alt="describe your picture">
+  <div>
+    <h3>Title</h3>
+    <p>write about your picture here</p>
+  </div>
+</div>`,c:[".bb-side{display:flex;flex-wrap:wrap;gap:12px;align-items:center}",".bb-side img{flex:0 0 96px;width:96px;height:96px;object-fit:cover;border-radius:18px}",".bb-side div{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}",".bb-side h3{margin:0 0 4px;font-size:1rem}",".bb-side p{margin:0;opacity:.85}"].join("\n"),
+ t:"Replace everything inside <code>src=\"...\"</code> with a link to your picture (it must start with https). <code>object-fit:cover</code> crops it to fill the square nicely."},
+{g:"Layout",n:"Stat boxes",
+ h:`<div class="bb-cols">
+  <div class="bb-col bb-stat"><b>12</b><span>friends</span></div>
+  <div class="bb-col bb-stat"><b>3</b><span>cats</span></div>
+  <div class="bb-col bb-stat"><b>99</b><span>playlists</span></div>
+</div>`,c:COLS_CSS.slice(0,2).concat([".bb-stat{text-align:center}",".bb-stat b{display:block;font-size:1.6rem;line-height:1.1}",".bb-stat span{opacity:.75;font-size:.9rem}"]).join("\n"),
+ t:"Big number on top, small label under it. Change the numbers and words to whatever you like."},
+{g:"Text",n:"Text box",
+ h:`<div class="bb-box">
+  <h3>my title</h3>
+  <p>write anything here</p>
+</div>`,c:[".bb-box{padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.55)}",".bb-box h3{margin:0 0 4px;font-size:1.05rem}",".bb-box p{margin:0;opacity:.85;overflow-wrap:anywhere}"].join("\n"),
+ t:"A simple rounded box. <code>padding</code> is the space inside, <code>border-radius</code> is how round the corners are, and the <code>rgba(...)</code> color is see-through white."},
+{g:"Text",n:"Info rows",
+ h:`<div class="bb-rows">
+  <div><b>birthday</b><span>jan 1</span></div>
+  <div><b>favorite food</b><span>ramen</span></div>
+  <div><b>currently</b><span>listening to music</span></div>
+</div>`,c:[".bb-rows{display:grid;gap:6px}",".bb-rows div{display:flex;justify-content:space-between;gap:12px;padding:6px 2px;border-bottom:1px dashed rgba(0,0,0,.18)}",".bb-rows span{opacity:.8;text-align:right;overflow-wrap:anywhere}"].join("\n"),
+ t:"<code>justify-content:space-between</code> pushes the label to the left and the answer to the right. Copy a row to add more."},
+{g:"Text",n:"Bullet list",
+ h:`<ul class="bb-list">
+  <li>first thing</li>
+  <li>second thing</li>
+  <li>third thing</li>
+</ul>`,c:[".bb-list{margin:0;padding-left:1.2em}",".bb-list li{margin:3px 0}",".bb-list li::marker{content:\"♡  \"}"].join("\n"),
+ t:"<code>::marker</code> changes the little bullet. Swap the ♡ for any symbol or emoji."},
+{g:"Text",n:"Tag pills",
+ h:`<div class="bb-tags">
+  <span>tag one</span>
+  <span>tag two</span>
+  <span>tag three</span>
+</div>`,c:[".bb-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}",".bb-tags span{padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.6);font-weight:700;font-size:.9rem}"].join("\n"),
+ t:"<code>flex-wrap:wrap</code> lets the pills drop onto a new row when there is no room. Good for interests or favorites."},
+{g:"Text",n:"Click to open",
+ h:`<details class="bb-open">
+  <summary>tap to open</summary>
+  <p>hidden text shows up here</p>
+</details>`,c:[".bb-open{padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.55)}",".bb-open summary{cursor:pointer;font-weight:700}",".bb-open p{margin:8px 0 0;opacity:.85}"].join("\n"),
+ t:"<code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code> make something that opens and closes with no JavaScript at all. Add <code>open</code> to the details tag to start it opened."},
+{g:"Buttons",n:"Link button",
+ h:`<a class="bb-btn" href="https://example.com">my button</a>`,c:[".bb-btn{display:block;text-align:center;padding:11px 20px;border-radius:999px;background:#fbd3ee;color:#7d4f6c;font-weight:700;text-decoration:none;box-shadow:0 3px 0 #e08cbd;transition:transform .12s}",".bb-btn:hover{transform:translateY(-2px)}"].join("\n"),
+ t:"Put your own link inside <code>href=\"...\"</code> (start it with https). It opens in a new tab. <code>:hover</code> is the style when someone points at it."},
+{g:"Buttons",n:"Two buttons",
+ h:`<div class="bb-cols">
+  <a class="bb-btn" href="https://example.com">left</a>
+  <a class="bb-btn" href="https://example.com">right</a>
+</div>`,c:[COLS_CSS[0],".bb-cols .bb-btn{flex:1 1 120px}",".bb-btn{display:block;text-align:center;padding:11px 20px;border-radius:999px;background:#fbd3ee;color:#7d4f6c;font-weight:700;text-decoration:none;box-shadow:0 3px 0 #e08cbd;transition:transform .12s}",".bb-btn:hover{transform:translateY(-2px)}"].join("\n"),
+ t:"Two buttons side by side, they share the width equally and stack on small screens."},
+{g:"Extras",n:"Picture",
+ h:`<img class="bb-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2'%3E%3Crect width='3' height='2' fill='%23fbd3ee'/%3E%3C/svg%3E" alt="describe your picture">`,c:".bb-img{display:block;width:100%;border-radius:18px}",
+ t:"Replace the <code>src</code> with your picture link (starts with https). <code>width:100%</code> makes it fit the card."},
+{g:"Extras",n:"Divider",
+ h:`<div class="bb-div">✦ ✦ ✦</div>`,c:".bb-div{text-align:center;letter-spacing:.6em;opacity:.7;margin:4px 0}",
+ t:"A little break between sections. Swap the symbols for anything."},
+{g:"Interactive",n:"Countdown",js:1,
+ h:`<div class="bb-cd">
+  <b id="bb-cd">0</b>
+  <small>days until my birthday</small>
+</div>`,c:[".bb-cd{text-align:center}",".bb-cd b{display:block;font-size:2.4rem;line-height:1.1}",".bb-cd small{opacity:.75}"].join("\n"),
+ j:`/* change the date below: year-month-day */
+var bbDate=new Date("2027-01-01T00:00:00");
+document.getElementById("bb-cd").textContent=Math.max(0,Math.ceil((bbDate-Date.now())/864e5));`,
+ t:"Change the date in the JavaScript box to your own. It counts the days left."},
+{g:"Interactive",n:"Tap counter",js:1,
+ h:`<button class="bb-tap" id="bb-tap" type="button">tap me: 0</button>`,c:[".bb-tap{display:block;margin:0 auto;border:0;border-radius:999px;padding:10px 22px;background:#fbd3ee;color:#7d4f6c;font:700 1rem inherit;cursor:pointer;transition:transform .12s}",".bb-tap:active{transform:scale(.94)}"].join("\n"),
+ j:`var bbN=0,bbB=document.getElementById("bb-tap");
+bbB.onclick=function(){bbN++;bbB.textContent="tap me: "+bbN;};`,
+ t:"Every tap adds one. Needs JavaScript access."}
 ];
-const list=g("bb-list");
+const car={};
+function put(id,txt,atCaret){const t=g(id);if(!t||!txt)return;let v=t.value,p=v.length;
+ if(atCaret&&car[id]!=null&&car[id]<=v.length){const n=v.indexOf("\n",car[id]);p=n<0?v.length:n;}
+ const pre=v.slice(0,p),post=v.slice(p);
+ const sep=!pre?"":(p===v.length?(/\n\n$/.test(pre)?"":/\n$/.test(pre)?"\n":"\n\n"):"\n");
+ const tail=post&&!/^\n/.test(post)?"\n":"";
+ t.value=pre+sep+txt+tail+post;car[id]=(pre+sep+txt).length;
+ t.dispatchEvent(new Event("input"));if(p===v.length)t.scrollTop=t.scrollHeight;}
+function addCss(id,txt){const t=g(id);if(!t||!txt)return;const have=new Set(t.value.split("\n").map(x=>x.trim()));
+ const fresh=txt.split("\n").filter(l=>l.trim()&&!have.has(l.trim()));if(fresh.length)put(id,fresh.join("\n"),false);}
+function add(id,txt){put(id,txt,false);}
+["c-html"].forEach(id=>{const t=g(id);if(t)t.addEventListener("blur",()=>{car[id]=t.selectionStart;});});
+const list=g("bb-list"),tip=g("bb-tip");
 if(list){
- list.innerHTML=BB.map((b,i)=>`<button type="button" class="${b.js?"js":""}" data-i="${i}">+ ${b.n}</button>`).join("");
+ const gs=[...new Set(BB.map(b=>b.g))];
+ list.innerHTML=gs.map(n=>`<div><div class="bb-gl">${n}</div><div class="chips">${BB.map((b,i)=>b.g===n?`<button type="button" class="${b.js?"js":""}" data-i="${i}">+ ${b.n}</button>`:"").join("")}</div></div>`).join("");
  list.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=BB[+b.dataset.i];
   if(k.js&&g("c-jsw")&&g("c-jsw").classList.contains("hidden")){say("That block needs JavaScript access");return;}
-  add("c-html",k.h);add("c-css",k.c);if(k.js)add("c-js",k.j);say(k.n+" added ♡");};
+  put("c-html",k.h,true);addCss("c-css",k.c);if(k.js)put("c-js",k.j,false);
+  if(tip){tip.innerHTML="<b>"+k.n+":</b> "+k.t;tip.classList.remove("hidden");}
+  say(k.n+" added ♡");};
 }
+
+/* ---- friendly checks + clear ---- */
+const cw=g("c-warn");
+function lint(){if(!cw)return;const h=g("c-html").value,c=g("c-css").value,full=!g("c-jsw").classList.contains("hidden"),m=[];
+ const cnt=(r,x)=>(x.match(r)||[]).length;
+ if(!full&&/<script/i.test(h))m.push("&lt;script&gt; tags won't run without JavaScript access.");
+ if(!full&&/\son[a-z]+\s*=/i.test(h))m.push("Things like onclick need JavaScript access, so they won't work yet.");
+ if(cnt(/\{/g,c)!==cnt(/\}/g,c))m.push("Your CSS has a { or } that doesn't match. Check every rule opens and closes.");
+ if(cnt(/<div\b/gi,h)!==cnt(/<\/div>/gi,h))m.push("Your HTML has a &lt;div&gt; that isn't closed (or an extra &lt;/div&gt;).");
+ cw.innerHTML=m.join("<br>");cw.classList.toggle("hidden",!m.length);}
+["c-html","c-css","c-js"].forEach(id=>{const t=g(id);if(t)t.addEventListener("input",lint);});
+const clr=g("c-clear");
+if(clr){let armed=0;clr.onclick=()=>{if(!armed){armed=1;clr.textContent="Tap again to clear everything";setTimeout(()=>{armed=0;clr.textContent="Clear all my code";},3500);return;}
+ armed=0;clr.textContent="Clear all my code";["c-html","c-css","c-js"].forEach(id=>{const t=g(id);t.value="";t.dispatchEvent(new Event("input"));});car["c-html"]=null;if(tip)tip.classList.add("hidden");say("Code cleared");};}
+lint();
 
 /* ---- "change a part of my card" ---- */
 const PARTS=[
