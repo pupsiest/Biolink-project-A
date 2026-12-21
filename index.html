@@ -556,7 +556,7 @@ body.public .pv,body.visiting .pv{border-radius:0}
  </header>
 
  <section class="featured" id="featured" aria-labelledby="feat-h">
-  <h2 class="tab" id="feat-h">Featured pages</h2>
+  <h2 class="tab" id="feat-h">Popular pages</h2>
   <div class="cards" id="fcards"></div>
  </section>
  <section class="art-bottom" aria-label="Mascot art banner"><span>mascot art banner</span><img src="banner-bottom.gif" alt="" onload="this.parentNode.querySelector('span').hidden=true" onerror="this.onerror=function(){this.remove()};this.src='banner-bottom.png'"></section>
@@ -673,7 +673,6 @@ body.public .pv,body.visiting .pv{border-radius:0}
   <label class="tog"><input type="checkbox" data-sec="loc">Location &amp; footnote</label>
   <label class="tog"><input type="checkbox" data-sec="links">Links</label>
   <label class="tog"><input type="checkbox" data-sec="stats">Views and likes</label>
-  <label class="tog"><input type="checkbox" id="f-feat">Show me in featured pages</label>
  </section>
 
  <section class="panel hidden" id="p-entrance">
@@ -852,7 +851,7 @@ async function loadMe(){const {data:{user}}=await sb.auth.getUser();if(!user)ret
  const {data,error}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();ME=data;window.LOADERR=error?error.message:"";
  if(data){await loadAccount(data);$("n-chat").checked=data.chat_open!==false;}
  return ME;}
-async function loadFeatured(){const {data,error}=await sb.from("profiles").select("handle,display_name,pfp_url,views,likes,accent:page->>accent").eq("featured",true).order("views",{ascending:false}).limit(200);
+async function loadFeatured(){const {data,error}=await sb.from("profiles").select("handle,display_name,pfp_url,views,likes,accent:page->>accent").eq("banned",false).order("views",{ascending:false}).order("claimed_at",{ascending:false}).limit(200);
  FEATERR=error?error.message:"";if(error)console.error("featured:",error);FEAT=(data||[]).map(r=>({handle:r.handle,name:r.display_name,pfp:r.pfp_url,accent:r.accent,views:r.views,likes:r.likes}));renderFeatured();}
 const FAKE_CODES=["NEEDY-123"], TAKEN=["needy","admin","nyx","ivy","mox"];
 const HANDLE_RE=/^[a-z0-9_!^-]{1,20}$/, HANDLE_HINT="Use 1 to 20 letters, numbers, or - _ ! ^";
@@ -990,7 +989,7 @@ const LOCAL={
  ghost:SV(`<mask id="m"><rect width="24" height="24" fill="white"/><circle cx="9.3" cy="11" r="1.3" fill="black"/><circle cx="14.7" cy="11" r="1.3" fill="black"/></mask><path mask="url(#m)" d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.3-1.9-2.4 1.9-2.3-1.9-2.4 1.9-2.3-1.9z"/>`)};
 const CUTE=[["heart","Heart"],["paw","Paw"],["bow","Bow"],["ribbon","Outline bow"],["flower","Flower"],["note","Music note"],["bunny","Bunny"],["kitty","Kitty"],["star","Star"],["moon","Moon"],["sparkle","Sparkle"],["cloud","Cloud"],["butterfly","Butterfly"],["cherry","Cherry"],["ghost","Ghost"],["cupcake","Cupcake"],["strawberry","Strawberry"],["crown","Crown"],["rainbow","Rainbow"],["sun","Sun"],["mushroom","Mushroom"],["bear","Bear"],["gem","Gem"],["lollipop","Lollipop"],["boba","Boba tea"],["bolt","Bolt"],["flame","Flame"],["skull","Skull"],["gamepad","Gamepad"],["headphones","Headphones"],["mountain","Mountain"],["rocket","Rocket"],["dumbbell","Dumbbell"],["ball","Basketball"],["planet","Planet"],["camera","Camera"]];
 const svgURI=v=>"data:image/svg+xml,"+encodeURIComponent(v).replace(/'/g,"%27").replace(/\(/g,"%28").replace(/\)/g,"%29");
-function safeUrl(u){u=(u||"").trim();if(!u||u==="#")return "";if(/^(https?:|mailto:|tel:)/i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u))return "";if(u.startsWith("//"))return "https:"+u;return "https://"+u.replace(/^\/+/,"");}
+function safeUrl(u){u=(u||"").trim().replace(/^#+(?=\S)/,"");if(!u||u==="#")return "";if(/^(https?:|mailto:|tel:)/i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u))return "";if(u.startsWith("//"))return "https:"+u;return "https://"+u.replace(/^\/+/,"");}
 function linkAttr(l){const u=visiting?safeUrl(l.u):"";return u?`href="${esc(u)}" target="_blank" rel="noopener noreferrer"`:`href="#" onclick="return false"`;}
 function icoHTML(s){const loc=LOCAL[s];
  return `<i class="ico${loc?" ok":""}" data-slug="${s}" style="--ic:url(${loc?svgURI(loc):ICON_URL(s)})"><b>${s[0].toUpperCase()}</b></i>`;}
@@ -998,7 +997,7 @@ function probe(root){root.querySelectorAll(".ico:not(.ok)").forEach(el=>{const i
 const SHAPES=["heart","circle","blob","flower","star","hexagon","diamond","sparkle","cloud","arch","paw","moon","square","octagon","shield","bolt"], HOVERS=["none","lift","nudge","press","wiggle","glow"];
 let S={handle:"",name:"",bio:"hi, welcome to my little corner ♡",loc:"",note:"",css:"",shape:"heart",theme:"blush",accent:"#f8cfed",op:70,bl:8,hover:"lift",fx:"none",pat:"none",part:"none",bd:"none",font:"quick",rad:24,ent:{on:true,txt:"click to enter",kind:"split",look:"classic",bg:"#f8cfed",auto:0,type:false},pick:-1,layout:"tiles",feat:false,alts:{},
  sec:{bio:true,loc:true,links:true,stats:true},
- links:[{t:"my playlist",u:"#",on:true,p:"spotify"},{t:"my socials",u:"#",on:true,p:"instagram"}],
+ links:[{t:"my playlist",u:"",on:true,p:"spotify"},{t:"my socials",u:"",on:true,p:"instagram"}],
  code:{access:"none",on:true,html:"",css:"",js:"",h:160,place:"card",jsPlace:"block",click:false}};
 
 function codeDoc(k,html,css,js,bg,auto){
@@ -1063,7 +1062,7 @@ function renderLinks(){
  $("lrows").innerHTML=S.links.map((l,i)=>`<div class="lrow">
   <div class="lbtns" style="flex-wrap:nowrap"><button type="button" class="itile" data-pick="${i}" aria-expanded="${S.pick===i}" aria-label="Choose icon">${icoHTML(l.p||"link")}</button>
   <input aria-label="Link title" data-i="${i}" data-k="t" value="${esc(l.t)}" placeholder="Link title" style="flex:1;min-width:0"></div>
-  <input aria-label="Link address" data-i="${i}" data-k="u" value="${esc(l.u)}" placeholder="https://">
+  <input aria-label="Link address" data-i="${i}" data-k="u" value="${esc((l.u||"").replace(/^#+/,""))}" placeholder="paste your link here">
   ${S.pick===i?pickerHTML(i,l.p||"link"):""}
   <div class="lbtns"><label class="tog"><input type="checkbox" data-i="${i}" data-k="on" ${l.on?"checked":""}>Show</label>
   <button class="ibtn" data-mv="${i}" data-d="-1" aria-label="Move up">↑</button><button class="ibtn" data-mv="${i}" data-d="1" aria-label="Move down">↓</button>
@@ -1079,7 +1078,7 @@ $("lrows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
  if(b.dataset.del!==undefined)S.links.splice(+b.dataset.del,1);
  else if(b.dataset.mv!==undefined){const i=+b.dataset.mv,j=i+ +b.dataset.d;if(j<0||j>=S.links.length)return;[S.links[i],S.links[j]]=[S.links[j],S.links[i]];}
  renderLinks();renderPreview();});
-$("addlink").onclick=()=>{if(S.links.length>=12)return;S.links.push({t:"new link",u:"#",on:true,p:"link"});renderLinks();renderPreview();};
+$("addlink").onclick=()=>{if(S.links.length>=12)return;S.links.push({t:"new link",u:"",on:true,p:"link"});renderLinks();renderPreview();};
 
 function renderChoices(){
  $("shapes").innerHTML=SHAPES.map(s=>`<button type="button" data-shape="${s}" aria-label="${s} shape" aria-pressed="${S.shape===s}"><i class="pfp" data-shape="${s}" style="--pa:${S.accent}"></i></button>`).join("");
@@ -1104,7 +1103,6 @@ $("hovers").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.hover=
 $("f-acc").addEventListener("input",e=>{S.accent=e.target.value;renderChoices();renderPreview();});
 $("f-op").addEventListener("input",e=>{S.op=+e.target.value;renderPreview();});
 $("f-bl").addEventListener("input",e=>{S.bl=+e.target.value;renderPreview();});
-$("f-feat").addEventListener("change",e=>{S.feat=e.target.checked;toast(e.target.checked?"Press Save to go live in featured pages ♡":"Press Save to leave featured pages");});
 ["pats","parts","bds","fonts"].forEach(id=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S[b.dataset.k]=b.dataset.v;if(b.dataset.k==="font")bodyFont(FONTS[S.font]);renderChoices();renderPreview();});
 $("f-rad").addEventListener("input",e=>{S.rad=+e.target.value;renderPreview();});
 const OPENERS=[["split","Split"],["curtains","Curtains"],["clock","Clock"],["diagonal","Diagonal"],["flash","Flash"],["zoom","Zoom"],["glitch","Glitch"],["iris","Iris"],["blinds","Blinds"],["slide","Slide up"],["fade","Fade"],["spin","Spin"],["heart","Heart"]],ELOOKS=[["classic","Classic"],["frost","Frost"],["dark","Dark"]];
@@ -1523,7 +1521,6 @@ function syncEditor(){
  $("d-url").textContent="needy.cc/"+S.handle;$("pagelink").textContent=`${location.host||"yoursite"}/${S.handle||"handle"}`;
  $("f-name").value=S.name;$("f-bio").value=S.bio;$("f-loc").value=S.loc;$("f-note").value=S.note||"";
  $("f-acc").value=S.accent;$("f-op").value=S.op;$("f-bl").value=S.bl;$("f-rad").value=S.rad;$("pbd-c").value=S.pc;pbdRows();
- $("f-feat").checked=S.feat;
  document.querySelectorAll("[data-sec]").forEach(c=>c.checked=S.sec[c.dataset.sec]);
  entRows();$("e-on").checked=S.ent.on;$("e-txt").value=S.ent.txt;$("e-type").checked=S.ent.type;$("e-bg").value=S.ent.bg;entSync();$("e-auto").value=S.ent.auto;$("e-auto-v").textContent=S.ent.auto;$("e-name").checked=S.ent.useName;ePicRows();
  artRows();$("art-op").value=S.art.op;$("art-op-v").textContent=S.art.op;$("art-sc").value=S.art.sc;
@@ -1610,7 +1607,7 @@ $("save").onclick=async()=>{if(!ME||visiting)return toast("Log in first");
  for(const h of hs){const pg=PAGES[h];if(!pg)continue;
   try{await offload(pg,ME.id);}catch(x){return toast("Upload failed: "+x.message);}
   const r=h===ME.handle
-   ?await sb.from("profiles").update({display_name:pg.name||ME.handle,featured:!!pg.feat,pfp_url:pg.pfp||null,page:pg}).eq("id",ME.id)
+   ?await sb.from("profiles").update({display_name:pg.name||ME.handle,pfp_url:pg.pfp||null,page:pg}).eq("id",ME.id)
    :await sb.from("handles").update({display_name:pg.name||h,pfp_url:pg.pfp||null,page:pg}).eq("handle",h).eq("user_id",ME.id);
   if(r.error){err=r.error;break;}}
  toast(err?"Couldn't save: "+err.message:hs.length>1?"Saved all "+hs.length+" pages ♡":"Saved ♡");if(!err){snapNow();loadFeatured();}};
@@ -1757,7 +1754,7 @@ async function openAdmin(){let d=$("adm");
     <div class="lbtns"><small>custom handle:</small><input type="text" data-cin="${p.id}" maxlength="40" placeholder="🐾 or (◕‿◕)" autocomplete="off" aria-label="Custom handle for @${esc(p.handle)}"><button type="button" class="pill solid sm" data-a="cgrant" data-id="${p.id}">Grant</button></div></div>
    <div class="sec"><h5>Badges</h5><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${Object.keys(SPECIAL).map(x=>`<option value="${esc(x)}">${esc(SPECIAL[x][1])}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>
    <div class="sec"><h5>Account</h5>
-    <div class="lbtns"><button type="button" class="pill ghost sm" data-a="feat" data-id="${p.id}" data-v="${!p.featured}">${p.featured?"Unfeature":"Feature"}</button>${isAdm?"":`<button type="button" class="pill ghost sm" data-a="pw" data-id="${p.id}">Reset password</button>`}<button type="button" class="pill ghost sm" data-a="out" data-id="${p.id}">Sign out everywhere</button>${isAdm?"":(p.banned?`<button type="button" class="pill solid sm" data-a="unban" data-id="${p.id}">Restore</button>`:`<button type="button" class="pill ghost sm" data-a="ban" data-id="${p.id}">Ban</button>`)+`<button type="button" class="pill danger sm" data-a="del" data-id="${p.id}">Delete account</button>`}</div>
+    <div class="lbtns">${isAdm?"":`<button type="button" class="pill ghost sm" data-a="pw" data-id="${p.id}">Reset password</button>`}<button type="button" class="pill ghost sm" data-a="out" data-id="${p.id}">Sign out everywhere</button>${isAdm?"":(p.banned?`<button type="button" class="pill solid sm" data-a="unban" data-id="${p.id}">Restore</button>`:`<button type="button" class="pill ghost sm" data-a="ban" data-id="${p.id}">Ban</button>`)+`<button type="button" class="pill danger sm" data-a="del" data-id="${p.id}">Delete account</button>`}</div>
     ${isAdm?`<small>Remove the admin badge first to reset, ban or delete this account.</small>`:""}</div>
   </div></details>`;};
  const codeUnused=i=>`<div class="tcode"><code>${esc(i.code)}</code><small>${i.note?"for "+esc(i.note)+" · ":""}made ${dt(i.created_at)}</small><div class="lbtns"><button type="button" class="pill ghost sm" data-a="cpy" data-c="${esc(i.code)}">copy</button><button type="button" class="pill ghost sm" data-a="icdel" data-c="${esc(i.code)}">delete</button></div></div>`;
