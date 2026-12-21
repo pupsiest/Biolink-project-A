@@ -687,6 +687,55 @@ body.public .ent{position:fixed;top:0;left:0;right:0;bottom:auto;height:100vh;he
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style id="landing-cute">
+.hero{position:relative}
+.hero-main{position:relative;z-index:1}
+.hdeco{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.hdeco i{position:absolute;display:block;color:var(--c);opacity:var(--o,.7);width:var(--s);height:var(--s);animation:ldfl var(--d,6s) ease-in-out var(--dl,0s) infinite}
+.hdeco i svg,.lhrt svg{width:100%;height:100%;display:block}
+@keyframes ldfl{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-10px) rotate(calc(var(--r,0deg)*-1))}}
+.mwrap{position:relative}
+.bub{position:absolute;top:-6px;right:-4px;max-width:150px;background:#fff;border:2px solid var(--line);color:var(--ink);font-weight:700;font-size:.82rem;line-height:1.25;padding:7px 12px;border-radius:18px 18px 18px 6px;box-shadow:0 4px 12px rgba(224,140,189,.18);opacity:0;transform:translateY(6px) scale(.9);transition:opacity .25s,transform .25s;pointer-events:none;z-index:2}
+.bub.on{opacity:1;transform:none}
+.hero .mwrap img.mascot{cursor:pointer}
+.hero .mwrap:hover img.mascot{animation:ldwag .6s ease-in-out 2}
+@keyframes ldwag{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg) scale(1.03)}75%{transform:rotate(5deg) scale(1.03)}}
+.rot{font-weight:700;color:var(--mist);margin:-2px 0 10px;min-height:1.6em}
+.rot b{color:var(--rosed);display:inline-block;transition:opacity .25s,transform .25s}
+.rot b.out{opacity:0;transform:translateY(6px)}
+.claim{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:430px;margin:18px auto 0}
+.claim .handle-row{flex:1 1 220px;min-width:0;background:#fff}
+.claim .pill{flex:none}
+#c-msg{margin:6px 0 0;min-height:1.3em;font-size:.86rem}
+.stl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.stl span{display:inline-flex;align-items:center;gap:6px;background:var(--p2);border:2px solid var(--p1);color:var(--ink);font-weight:700;font-size:.8rem;padding:4px 12px 4px 8px;border-radius:999px}
+.stl .lhrt{width:14px;height:13px;color:var(--rosed);display:inline-block}
+.tick{overflow:hidden;border:3px solid var(--line);border-radius:999px;background:#fff;padding:9px 0}
+.tick.hidden{display:none}
+.tick-in{display:flex;gap:10px;width:max-content;animation:ldtk 38s linear infinite}
+.tick:hover .tick-in{animation-play-state:paused}
+@keyframes ldtk{to{transform:translateX(-50%)}}
+.tick a{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none;color:var(--ink);font-weight:700;font-size:.88rem;background:var(--p2);border:2px solid var(--p1);border-radius:999px;padding:3px 14px 3px 4px}
+.tick a i{width:24px;height:24px;border-radius:50%;background:var(--ac,#f8cfed) center/cover;flex:none}
+.tick a .lhrt{width:12px;height:11px;color:var(--rosed)}
+.tpl-row{display:flex;gap:12px;overflow-x:auto;padding:6px 4px 12px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--rose) transparent}
+.tp{flex:none;width:132px;scroll-snap-align:start;border:2px solid var(--p1);border-radius:22px;padding:14px 10px 12px;display:grid;justify-items:center;gap:7px;cursor:pointer;font:inherit;transition:transform .18s}
+.tp:hover,.tp:focus-visible{transform:translateY(-4px) rotate(-1.5deg)}
+.tp i{width:42px;height:42px;border-radius:50%;background:var(--ta);box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+.tp b{font-size:.85rem}
+.tp u{display:block;width:78%;height:14px;border-radius:999px;background:var(--ta);opacity:.85}
+.tp u+u{width:62%;opacity:.6}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.why div{background:#fff;border:3px solid var(--line);border-radius:26px;padding:20px 16px;text-align:center;display:grid;justify-items:center;gap:6px}
+.why .lhrt{width:34px;height:31px}
+.why b{font-size:1.02rem}.why small{color:var(--mist);font-size:.86rem;line-height:1.4}
+.lhrt{display:inline-block}
+.trl svg{width:100%;height:100%;display:block}
+.trl{position:fixed;z-index:9999;pointer-events:none;width:var(--s,11px);height:var(--s,11px);color:var(--c);left:0;top:0;animation:ldtr .9s ease-out forwards}
+@keyframes ldtr{0%{opacity:.95;transform:translate(var(--x),var(--y)) translate(-50%,-50%) scale(.6)}100%{opacity:0;transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) - 38px)) translate(-50%,-50%) scale(1.15)}}
+@media (max-width:720px){.why{grid-template-columns:1fr}.bub{right:auto;left:55%}}
+@media (prefers-reduced-motion:reduce){.hdeco i,.tick-in,.hero .mwrap:hover img.mascot{animation:none}.tick{overflow-x:auto}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -702,14 +751,20 @@ body.public .ent{position:fixed;top:0;left:0;right:0;bottom:auto;height:100vh;he
 
 <div id="site" class="wrap">
  <header class="hero">
+  <div class="hdeco" id="hdeco" aria-hidden="true"></div>
   <div class="hero-main">
-   <div>
+   <div class="mwrap">
+    <div class="bub" id="bub" aria-hidden="true">hi hi ♡</div>
     <img class="mascot" src="mascot.png" alt="My puppy mascot, a fluffy white pup with a pink bow">
     <div class="socials" id="socials"></div>
    </div>
    <div class="intro">
     <h1>needy<span class="cc">.cc</span></h1>
+    <div class="rot" aria-hidden="true">all about your <b id="rot-w">links</b> ♡</div>
     <p>A tiny corner of the internet for your links, your pages, and your friends. Claim a handle, pick a template, and make it yours.</p>
+    <form class="claim" id="claim" novalidate><div class="handle-row"><span>needy.cc/</span><input id="c-h" maxlength="20" autocomplete="off" placeholder="yourname" aria-label="Try a handle"></div><button class="pill solid" type="submit">Claim it ♡</button></form>
+    <p class="msg" id="c-msg" aria-live="polite">Try a handle to see if it's free.</p>
+    <div class="stl" id="stl"></div>
     <div class="actions">
      <button class="pill solid" id="open-auth" type="button">Sign up / log in</button>
      <a class="pill ghost" href="#featured">Explore</a>
@@ -718,11 +773,17 @@ body.public .ent{position:fixed;top:0;left:0;right:0;bottom:auto;height:100vh;he
   </div>
   <div class="art-side"><span>art banner</span><img src="banner-side.png" alt="" onload="this.parentNode.querySelector('span').hidden=true" onerror="this.remove()"></div>
  </header>
+ <div class="tick hidden" id="tick" aria-label="Newest pages"><div class="tick-in" id="tick-in"></div></div>
 
  <section class="featured" id="featured" aria-labelledby="feat-h">
   <h2 class="tab" id="feat-h">Popular pages</h2>
   <div class="cards" id="fcards"></div>
  </section>
+ <section class="featured" id="looks" aria-labelledby="looks-h">
+  <h2 class="tab" id="looks-h">Pick a look</h2>
+  <div class="tpl-row" id="tpl"></div>
+ </section>
+ <section class="why" id="why" aria-label="How it works"></section>
  <section class="art-bottom" aria-label="Mascot art banner"><span>mascot art banner</span><img src="banner-bottom.gif" alt="" onload="this.parentNode.querySelector('span').hidden=true" onerror="this.onerror=function(){this.remove()};this.src='banner-bottom.png'"></section>
  <footer>needy.cc</footer>
 </div>
@@ -1068,8 +1129,8 @@ async function loadMe(){const {data:{user}}=await sb.auth.getUser();if(!user)ret
  const {data,error}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();ME=data;window.LOADERR=error?error.message:"";
  if(data){await loadAccount(data);$("n-chat").checked=data.chat_open!==false;try{const A=ACCT_OF[data.handle]||{};localStorage.setItem("needy_mine",JSON.stringify([...(A.handles||[data.handle]),...(A.custom||[])].filter(Boolean)));}catch(_){}}
  return ME;}
-async function loadFeatured(){const {data,error}=await sb.from("profiles").select("handle,display_name,pfp_url,views,likes,accent:page->>accent").eq("banned",false).order("views",{ascending:false}).order("claimed_at",{ascending:false}).limit(200);
- FEATERR=error?error.message:"";if(error)console.error("featured:",error);FEAT=(data||[]).map(r=>({handle:r.handle,name:r.display_name,pfp:r.pfp_url,accent:r.accent,views:r.views,likes:r.likes}));renderFeatured();}
+async function loadFeatured(){const {data,error}=await sb.from("profiles").select("handle,display_name,pfp_url,views,likes,claimed_at,accent:page->>accent").eq("banned",false).order("views",{ascending:false}).order("claimed_at",{ascending:false}).limit(200);
+ FEATERR=error?error.message:"";if(error)console.error("featured:",error);FEAT=(data||[]).map(r=>({handle:r.handle,name:r.display_name,pfp:r.pfp_url,accent:r.accent,views:r.views,likes:r.likes,at:r.claimed_at}));renderFeatured();if(window.landStats)window.landStats();}
 const FAKE_CODES=["NEEDY-123"], TAKEN=["needy","admin","nyx","ivy","mox"];
 const HANDLE_RE=/^[a-z0-9_!^-]{1,20}$/, HANDLE_HINT="Use 1 to 20 letters, numbers, or - _ ! ^";
 /* every domain that serves the same pages. Add a third one here and it shows up everywhere. */
@@ -1101,7 +1162,7 @@ $("tab-signup").onclick=()=>authTab(true);$("tab-login").onclick=()=>authTab(fal
 $("step-code").onsubmit=async e=>{e.preventDefault();
  const {data,error}=await sb.rpc("invite_valid",{p_code:$("code").value});
  if(error)return say($("code-msg"),"Couldn’t check the code: "+error.message,"bad");
- if(data){show("step-account");$("handle").focus();}
+ if(data){show("step-account");if(window.PRE_H){$("handle").value=window.PRE_H;window.PRE_H="";$("handle").dispatchEvent(new Event("input"));}$("handle").focus();}
  else say($("code-msg"),"That code isn’t valid or was already used. Ask a friend for one.","bad");};
 $("handle").addEventListener("input",()=>{clearTimeout(timer);const h=$("handle").value.toLowerCase();handleOk=false;
  if(!h)return say($("handle-msg"),HANDLE_HINT);
@@ -1812,7 +1873,7 @@ function checkHandle(raw){const h=raw.trim().toLowerCase().replace(/^@/,"");
 const customRows=()=>(ACCT.custom||[]).map(h=>{const cur=S.handle;return `<div class="hrow${h===cur?" cur":""}"><button type="button" class="hn" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}<small>${h===cur?" · editing now":" · custom · tap to edit"}</small></button>${h===cur?"":`<label class="tog"><input type="checkbox" data-hs="${esc(h)}" ${(S.alts||{})[h]===false?"":"checked"}>Show on @${esc(cur)}'s page</label>`}<a class="pill ghost sm" href="/${esc(hurl(h))}" target="_blank" rel="noopener">open ↗</a></div>`;}).join("");
 function renderDomLinks(){const el=$("dl-rows");if(!el||!S||!S.handle)return;const h=S.handle;
  el.innerHTML=DOMAINS.map(d=>`<div class="eye"><span class="plink2">${esc(d)}/${esc(h)}</span><button type="button" data-copy="https://${esc(d)}/${esc(hurl(h))}" aria-label="Copy ${esc(d)}/${esc(h)}">copy</button></div>`).join("");}
-let HCLAIM=false;
+let HCLAIM=false,HCHG=false;
 /* a new handle starts as a copy of the main handle's page */
 function seedPage(h){const m=PAGES[ACCT.handles[0]];if(!m)return newPage(h);const p=structuredClone(m);p.handle=h;if(ME)p.pid=ME.id;p.feat=false;return p;}
 async function persistSeed(h){try{const pg=PAGES[h];if(!pg||!ME)return;await offload(pg,ME.id);await sb.from("handles").update({display_name:pg.name||h,pfp_url:pg.pfp||null,page:pg}).eq("handle",h).eq("user_id",ME.id);}catch(x){console.error("seed:",x);}}
@@ -1821,10 +1882,11 @@ function renderHandles(){
  const all=[...ACCT.handles.map((h,i)=>h?{h,i}:null).filter(Boolean),...(ACCT.custom||[]).map(h=>({h,i:-1}))],
   free=ACCT.handles.map((h,i)=>h?-1:i).filter(i=>i>=0),others=all.filter(x=>x.h!==cur);
  const chip=({h,i})=>`<button type="button" class="hchip${h===cur?" on":""}" data-edit="${esc(h)}" aria-pressed="${h===cur}" title="Edit @${esc(h)}'s page">@${esc(h)}${i===0?"<small>main</small>":i<0?"<small>custom</small>":""}</button>`;
- const acts=`<a class="pill ghost sm" href="/${esc(hurl(cur))}" target="_blank" rel="noopener">Open ↗</a>`+(isMain?`<button type="button" class="pill ghost sm" data-chg="1">Change main handle</button>`:isCustom?"":`<button type="button" class="pill ghost sm" data-copymain="1">Copy @${esc(main)}'s look</button><button type="button" class="pill ghost sm" data-reset="1">Reset to default</button><button type="button" class="pill ghost sm danger" data-drop="${esc(cur)}">Drop</button>`);
+ const acts=`<a class="pill ghost sm" href="/${esc(hurl(cur))}" target="_blank" rel="noopener">Open ↗</a>`+`<button type="button" class="pill ghost sm" data-chg="1" aria-expanded="${HCHG}">Change main handle</button>`+(isMain||isCustom?"":`<button type="button" class="pill ghost sm" data-copymain="1">Copy @${esc(main)}'s look</button><button type="button" class="pill ghost sm" data-reset="1">Reset to default</button><button type="button" class="pill ghost sm danger" data-drop="${esc(cur)}">Drop</button>`);
  $("hrows").innerHTML=`<div class="hchips">${all.map(chip).join("")}${free.length?`<button type="button" class="hchip add" data-claimopen="1" aria-expanded="${HCLAIM}">+ claim<small>${free.length} left</small></button>`:""}</div>`
   +(HCLAIM&&free.length?`<div class="hrow empty"><div class="handle-row"><span>@</span><input data-claim="${free[0]}" maxlength="20" autocomplete="off" placeholder="claim a handle" aria-label="Claim a handle"></div><button type="button" class="pill solid sm" data-do="${free[0]}">Claim</button></div>`:"")
   +`<div class="hbar">${acts}</div>`
+  +(HCHG?`<div class="hrow empty"><div class="handle-row"><span>@</span><input data-newmain="1" maxlength="20" autocomplete="off" placeholder="new main handle (now @${esc(main)})" aria-label="New main handle"></div><button type="button" class="pill solid sm" data-gomain="1">Switch</button></div>`:"")
   +(others.length?`<div class="hlab">Show on @${esc(cur)}'s page</div><div class="hchips">${others.map(x=>`<label class="hchip tg"><input type="checkbox" data-hs="${esc(x.h)}" aria-label="Show @${esc(x.h)} on @${esc(cur)}'s page" ${(S.alts||{})[x.h]===false?"":"checked"}>@${esc(x.h)}</label>`).join("")}</div>`:"");
  const hs=acctHandles();$("h-count").textContent=hs.length+" of "+ACCT.handles.length;
  $("hsw").classList.toggle("hidden",hs.length<2);
@@ -1850,22 +1912,27 @@ function syncEditor(){
 }
 function editPage(h){if(!PAGES[h]||visiting)return;S=PAGES[h];editH=h;try{localStorage.setItem("needy_edit",h);}catch(x){}syncEditor();window.scrollTo({top:0,behavior:"smooth"});}
 let hTimer;
-$("hrows").addEventListener("input",e=>{if(e.target.dataset.claim===undefined)return;const r=checkHandle(e.target.value);say($("h-msg"),r.msg,r.bad?"bad":r.ok?"ok":"");
+$("hrows").addEventListener("input",e=>{if(e.target.dataset.claim===undefined&&e.target.dataset.newmain===undefined)return;const r=checkHandle(e.target.value);say($("h-msg"),r.msg,r.bad?"bad":r.ok?"ok":"");
  clearTimeout(hTimer);if(!r.ok)return;say($("h-msg"),"Checking…");
  hTimer=setTimeout(async()=>{const f=await handleFree(r.h);if(checkHandle(e.target.value).h!==r.h)return;say($("h-msg"),f?"That handle is available.":"That handle is taken. Try another.",f?"ok":"bad");},450);});
-$("hrows").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.claim!==undefined){e.preventDefault();e.target.closest(".hrow").querySelector("[data-do]").click();}});
+$("hrows").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.dataset.claim!==undefined||e.target.dataset.newmain!==undefined)){e.preventDefault();e.target.closest(".hrow").querySelector("[data-do],[data-gomain]").click();}});
 $("hrows").addEventListener("change",e=>{const h=e.target.dataset.hs;if(h===undefined)return;S.alts=S.alts||{};S.alts[h]=e.target.checked;renderPreview();toast(e.target.checked?"@"+h+" shows on @"+S.handle:"@"+h+" hidden on @"+S.handle+". Hit Save ♡");});
 $("hrows").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.edit!==undefined)return editPage(b.dataset.edit);
- if(b.dataset.claimopen!==undefined){HCLAIM=!HCLAIM;renderHandles();const i=$("hrows").querySelector("[data-claim]");if(i)i.focus();return;}
+ if(b.dataset.claimopen!==undefined){HCLAIM=!HCLAIM;HCHG=false;renderHandles();const i=$("hrows").querySelector("[data-claim]");if(i)i.focus();return;}
  if(b.dataset.copymain!==undefined){const m=ACCT.handles[0];if(!confirm("Replace @"+S.handle+"'s look with a copy of @"+m+"'s? You can still edit it afterwards."))return;PAGES[S.handle]=seedPage(S.handle);editPage(S.handle);return say($("h-msg"),"@"+S.handle+" now matches @"+m+". Hit Save ♡","ok");}
  if(b.dataset.reset!==undefined){if(!confirm("Reset @"+S.handle+" back to the default look? This clears its colors, links and extras."))return;const h=S.handle;PAGES[h]=newPage(h);editPage(h);return say($("h-msg"),"@"+h+" is back to default. Hit Save ♡","ok");}
  if(b.dataset.drop!==undefined){const h=b.dataset.drop;if(!confirm("Drop @"+h+"? Its page is deleted and anyone can claim @"+h+". You can claim it again if nobody takes it first."))return;
   const x=await sb.rpc("drop_handle",{p_handle:h});if(x.error)return say($("h-msg"),x.error.message,"bad");
   const i=ACCT.handles.indexOf(h);if(i>0)ACCT.handles[i]=null;delete PAGES[h];delete ACCT_OF[h];if(S.handle===h)editPage(ACCT.handles[0]);renderHandles();return say($("h-msg"),"@"+h+" is free again.","ok");}
- if(b.dataset.chg!==undefined){const n=prompt("New main handle (1 to 20 letters, numbers, - _ ! ^). Save your edits first. Your old handle becomes free.");if(!n)return;const r=checkHandle(n);if(!r.ok)return say($("h-msg"),r.msg,"bad");
-  const x=await sb.rpc("change_main_handle",{p_new:r.h});if(x.error)return say($("h-msg"),/taken/i.test(x.error.message)?"That handle is taken. Try another.":x.error.message,"bad");
-  toast("Your main handle is now @"+r.h);setTimeout(()=>location.reload(),900);return;}
+ if(b.dataset.chg!==undefined){HCHG=!HCHG;if(HCHG)HCLAIM=false;renderHandles();if(HCHG){const i=$("hrows").querySelector("[data-newmain]");if(i)i.focus();say($("h-msg"),"Type your new main handle. Your old one becomes free. Hit Save first if you have unsaved edits.");}return;}
+ if(b.dataset.gomain!==undefined){const r=checkHandle(b.closest(".hrow").querySelector("input").value),old=ACCT.handles[0];
+  if(!r.ok)return say($("h-msg"),r.bad?r.msg:"Type your new main handle first.","bad");
+  if(!confirm("Make @"+r.h+" your main handle? @"+old+" becomes free for anyone to claim. Unsaved edits will be lost, so Save first."))return;
+  b.disabled=true;say($("h-msg"),"Switching…");
+  const x=await sb.rpc("change_main_handle",{p_new:r.h});b.disabled=false;
+  if(x.error)return say($("h-msg"),/taken/i.test(x.error.message)?"That handle is taken. Try another.":x.error.message,"bad");
+  HCHG=false;toast("Your main handle is now @"+r.h+" ♡");setTimeout(()=>location.reload(),900);return;}
  if(b.dataset.do!==undefined){const i=+b.dataset.do,r=checkHandle(b.closest(".hrow").querySelector("input").value);
   if(!r.ok)return say($("h-msg"),r.bad?r.msg:"Type a handle to claim first.","bad");
   if(!ME)return say($("h-msg"),"Log in first.","bad");
@@ -1958,6 +2025,74 @@ function renderFeatured(){FALL=[...FEAT].sort((a,b)=>((b.views||0)+(b.likes||0))
  const L=FALL.length>3?[0,1,2].map(i=>FALL[(FIDX+i)%FALL.length]):FALL;
  $("fcards").innerHTML=L.length?L.map(p=>`<article class="card"><svg class="heart" viewBox="0 0 100 90" role="img" aria-label="${esc(p.handle)} profile picture">${p.pfp?`<image href="${p.pfp}" width="100" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#hclip)"/>`:`<use href="#hs" fill="${p.accent||"#fbd3ee"}"/><use href="#hs" fill="url(#polka)"/>`}<use href="#hs" fill="none" stroke="#f8cfed" stroke-width="5" stroke-linejoin="round"/></svg><div class="tag">${esc(p.name||p.handle)}</div><div class="stats"><span><svg><use href="#person"/></svg>${fmt(p.views)}</span><span><svg><use href="#love"/></svg>${fmt(p.likes)}</span></div><a class="pill ghost" href="#" data-visit="${esc(p.handle)}">Visit page</a></article>`).join(""):FEATERR?`<p class="fempty">couldn’t load featured pages: ${esc(FEATERR)}</p>`:`<p class="fempty">no featured pages yet ♡ turn on "Show me in featured pages" in your Layout section</p>`;}
 loadFeatured();
+/* ---- landing extras: chubby hearts, claim box, stats, ticker, looks, cursor trail ---- */
+(function(){try{
+const HP='<svg class="lhrt-s" viewBox="-8 -8 116 106" aria-hidden="true"><path d="M50 82C30 70 6 55 6 32C6 17 17 8 29 8C38 8 46 13 50 21C54 13 62 8 71 8C83 8 94 17 94 32C94 55 70 70 50 82Z" fill="currentColor" stroke="currentColor" stroke-width="12" stroke-linejoin="round"/></svg>';
+const SP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C12.6 8.4 15.6 11.4 20 12C15.6 12.6 12.6 15.6 12 20C11.4 15.6 8.4 12.6 4 12C8.4 11.4 11.4 8.4 12 4Z" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+const DOT='<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg>';
+const lh=()=>'<span class="lhrt">'+HP+'</span>';
+const PINKS=["#f8cfed","#f3b3de","#e9a0cc","#fbd3ee","#ffc2e2","#f5b8d8"];
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const $$=id=>document.getElementById(id);
+
+/* floating decorations (hearts are all small, soft and chubby) */
+const D=[[6,12,16,0,'h'],[14,70,12,1,'h'],[24,32,10,2,'s'],[33,84,14,3,'h'],[42,8,11,4,'h'],[52,60,9,5,'d'],[61,88,13,0,'h'],[70,16,12,2,'h'],[78,50,10,1,'s'],[86,78,15,3,'h'],[92,22,11,4,'h'],[96,58,9,5,'d'],[48,36,8,2,'s'],[20,52,9,0,'h'],[66,40,10,4,'h'],[3,40,10,1,'h']];
+$$("hdeco").innerHTML=D.map(([x,y,z,c,t],i)=>`<i style="left:${x}%;top:${y}%;--s:${z}px;--c:${PINKS[c]};--o:${t==='d'?.55:.75};--r:${(i%2?1:-1)*(6+i%5*3)}deg;--d:${5+i%4*1.3}s;--dl:${-(i*0.7)}s">${t==='h'?HP:t==='s'?SP:DOT}</i>`).join("");
+
+/* rotating headline word */
+const W=["links","art","pages","corner","friends","vibes"];let wi=0;const rw=$$("rot-w");
+if(rw&&!reduce)setInterval(()=>{rw.classList.add("out");setTimeout(()=>{wi=(wi+1)%W.length;rw.textContent=W[wi];rw.classList.remove("out");},260);},2400);
+
+/* mascot talks */
+const bub=$$("bub"),mas=document.querySelector(".mwrap img.mascot");
+const SAY=["hi hi ♡","claim a handle!","you're cute ♡","woof!","make it yours","psst, sign up ♡","pat pat"];let si=0,bt;
+function talk(t){if(!bub)return;bub.textContent=t||SAY[si++%SAY.length];bub.classList.add("on");clearTimeout(bt);bt=setTimeout(()=>bub.classList.remove("on"),2600);}
+if(mas){mas.addEventListener("mouseenter",()=>talk());mas.addEventListener("click",e=>{talk();burst(e.clientX,e.clientY);});}
+setInterval(()=>{if(document.hidden||!$$("site")||$$("site").offsetParent===null)return;talk();},9000);setTimeout(()=>talk("hi hi ♡"),1400);
+
+/* hearts that float up from the cursor / taps */
+function pop(x,y,z){const e=document.createElement("span");e.className="trl";e.style.cssText=`--x:${x}px;--y:${y}px;--dx:${(Math.random()*40-20).toFixed(0)}px;--s:${z||(8+Math.random()*6).toFixed(0)}px;--c:${PINKS[Math.random()*PINKS.length|0]}`;e.innerHTML=Math.random()<.78?HP:SP;document.body.appendChild(e);e.addEventListener("animationend",()=>e.remove());}
+function burst(x,y){if(reduce)return;for(let i=0;i<6;i++)setTimeout(()=>pop(x+(Math.random()*30-15),y+(Math.random()*16-8),10+Math.random()*6),i*45);}
+let lt=0;if(!reduce)document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const n=performance.now();if(n-lt<70)return;lt=n;const site=$$("site");if(!site||site.offsetParent===null||document.querySelector("dialog[open]"))return;pop(e.clientX,e.clientY);},{passive:true});
+
+/* claim box on the hero */
+const ch=$$("c-h"),cm=$$("c-msg");let ct;
+const clean=v=>v.trim().toLowerCase().replace(/^@/,"").replace(/^.*needy\.cc\//,"");
+ch.addEventListener("input",()=>{clearTimeout(ct);const h=clean(ch.value);
+ if(!h)return say(cm,"Try a handle to see if it's free.");
+ if(!HANDLE_RE.test(h))return say(cm,"1 to 20 letters, numbers, - _ ! ^","bad");
+ say(cm,"Checking…");ct=setTimeout(async()=>{let f;try{f=await handleFree(h);}catch(_){f=null;}if(clean(ch.value)!==h)return;
+  if(f===null)return say(cm,"Couldn't check right now, try again ♡","bad");
+  say(cm,f?"@"+h+" is free! ♡":"@"+h+" is taken, try another",f?"ok":"bad");if(f)burst(ch.getBoundingClientRect().left+30,ch.getBoundingClientRect().top);},450);});
+$$("claim").onsubmit=async e=>{e.preventDefault();const h=clean(ch.value);
+ if(!h)return say(cm,"Type a handle first ♡","bad");
+ if(!HANDLE_RE.test(h))return say(cm,"1 to 20 letters, numbers, - _ ! ^","bad");
+ window.PRE_H=h;$$("open-auth").click();setTimeout(()=>{say($$("code-msg"),"Claiming @"+h+" ♡ Enter your invite code to keep going.");const c=$$("code");if(c)c.focus();},60);};
+
+/* stats chips */
+let PCOUNT=null;
+function stats(){const el=$$("stl");if(!el)return;const n=PCOUNT!=null?PCOUNT:(FEAT||[]).length;if(!n&&!(FEAT||[]).length){el.innerHTML="";return;}
+ let h=`<span>${lh()}${fmt(n)} page${n===1?"":"s"} made</span>`;
+ if((FEAT||[]).length&&FEAT.length<200){const v=FEAT.reduce((a,p)=>a+(p.views||0),0),l=FEAT.reduce((a,p)=>a+(p.likes||0),0);h+=`<span>${lh()}${fmt(v)} views</span><span>${lh()}${fmt(l)} likes</span>`;}
+ el.innerHTML=h;}
+/* newest pages ticker */
+function tick(){const t=$$("tick");if(!t)return;const L=[...(FEAT||[])].filter(p=>p.at).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,12);
+ if(!L.length)return t.classList.add("hidden");
+ let item=L.map(p=>`<a href="/${encodeURIComponent(p.handle)}"><i style="--ac:${esc(p.accent||"#f8cfed")};${p.pfp&&/^(https:|data:image)/.test(p.pfp)?`background-image:url('${esc(p.pfp)}')`:""}"></i>@${esc(p.handle)} just joined ${lh()}</a>`);
+ let run=[];while(run.length<10)run=run.concat(item);
+ const html=run.join("");$$("tick-in").innerHTML=html+html;t.classList.remove("hidden");}
+window.landStats=()=>{stats();tick();};
+sb.from("profiles").select("id",{count:"exact",head:true}).eq("banned",false).then(r=>{if(!r.error&&r.count!=null){PCOUNT=r.count;stats();}}).catch(()=>{});
+stats();tick();
+
+/* pick-a-look strip from the real skins */
+const TK=Object.keys(THEMES).filter(k=>!k.startsWith("mine_")).slice(0,16);
+$$("tpl").innerHTML=TK.map(k=>{const t=THEMES[k];return `<button type="button" class="tp" style="background:${t.bg};color:${t.t};--ta:${t.a}" data-k="${k}" aria-label="${esc(t.n)} look, sign up"><i></i><b>${esc(t.n)}</b><u></u><u></u></button>`;}).join("");
+$$("tpl").onclick=e=>{const b=e.target.closest(".tp");if(!b)return;burst(e.clientX,e.clientY);$$("open-auth").click();};
+
+/* why needy */
+$$("why").innerHTML=[["#f8cfed","claim a handle","your own needy.cc/name, yours to keep"],["#f3b3de","pick a look","skins, fonts, music, little extras"],["#e9a0cc","share your link","one cute page for everything you are"]].map(([c,a,b])=>`<div><span class="lhrt" style="color:${c}">${HP}</span><b>${a}</b><small>${b}</small></div>`).join("");
+}catch(x){console.error("landing:",x);}})();
 $("fcards").onclick=e=>{const a=e.target.closest("[data-visit]");if(a){e.preventDefault();location.href="/"+encodeURIComponent(a.dataset.visit);}};
 $("pfp-f").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>8388608)return toast("8MB max please ♡");
  const r=new FileReader();r.onload=()=>{if(f.type==="image/gif"){S.pfp=r.result;renderPreview();return;}
