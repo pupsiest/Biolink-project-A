@@ -1851,10 +1851,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&visiting)exitVisit(
 function nameHTML(){const n=S.name||S.handle;
  if(!["wave","bounce","confetti"].includes(S.fx))return esc(n);
  return `<span class="nm-sr">${esc(n)}</span><span aria-hidden="true">${[...n].map((ch,i)=>`<span class="lt" style="--i:${i}">${ch===" "?"&nbsp;":esc(ch)}</span>`).join("")}</span>`;}
-const ALTST=[["menu","Dropdown","+2 handles ▾"],["pills","Pills","[@a] [@b]"],["spaced","Spaced","@a @b @c"],["commas","Commas","@a, @b, @c"],["slashes","Slashes","@a / @b / @c"],["dots","Dots","@a · @b · @c"],["hover","On hover","hover your name"],["stacked","Stacked","one per line"],["brackets","Brackets","[@a] [@b]"],["arrows","Arrows","@a → @b → @c"],["stars","Stars","@a ✦ @b ✦ @c"],["hearts","Hearts","@a ♡ @b ♡ @c"]];
+const ALTST=[["pills","Pills","[@a] [@b]"],["menu","Dropdown","+2 handles ▾"],["spaced","Spaced","@a @b @c"],["commas","Commas","@a, @b, @c"],["slashes","Slashes","@a / @b / @c"],["dots","Dots","@a · @b · @c"],["hover","On hover","hover your name"],["stacked","Stacked","one per line"],["brackets","Brackets","[@a] [@b]"],["arrows","Arrows","@a → @b → @c"],["stars","Stars","@a ✦ @b ✦ @c"],["hearts","Hearts","@a ♡ @b ♡ @c"]];
 function altsHTML(){const A=ACCT_OF[S.handle];if(!A)return"";const al=S.alts||{};
  const l=[...A.handles,...(A.custom||[])].filter(h=>h&&h!==S.handle&&al[h]!==false);if(!l.length)return"";
- const st=S.altStyle||"menu",it=l.map(h=>`<a class="halt" href="/${esc(hurl(h))}" data-go="${esc(h)}">@${esc(h)}</a>`).join("");
+ const st=S.altStyle||"pills",it=l.map(h=>`<a class="halt" href="/${esc(hurl(h))}" data-go="${esc(h)}">@${esc(h)}</a>`).join("");
  if(st==="menu")return `<div class="pvalts st-menu"><button type="button" class="amb" aria-expanded="false" aria-haspopup="true">+${l.length} handle${l.length>1?"s":""} ▾</button><div class="amenu" hidden>${it}</div></div>`;
  return st==="hover"?`<div class="pvalts st-hover" tabindex="0"><span class="ahint">also known as…</span><span class="alist">${it}</span></div>`:`<div class="pvalts st-${st}">${it}</div>`;}
 
@@ -2207,7 +2207,7 @@ async function renderTix(){const d=$("tix");
  <h3 style="margin:18px 0 8px">Your tickets</h3>${(data||[]).map(t=>`<div class="dnote"><b>${esc(K[t.kind]||t.kind)}</b>${t.target_handle?" · @"+esc(t.target_handle):""} · ${esc(t.status)} · ${new Date(t.created_at).toLocaleDateString()}<br>${esc(t.body.slice(0,120))}</div>`).join("")||'<div class="dnote">none yet</div>'}`;
  if(!d.open)d.showModal();}
 
-function renderAltUI(){renderNbUI();const st=S.altStyle||"menu";$("alt-st").innerHTML=`<select id="alt-sel" aria-label="Handle style">${ALTST.map(([v,n,x])=>`<option value="${v}"${st===v?" selected":""}>${n}  ·  ${x}</option>`).join("")}</select>`;
+function renderAltUI(){renderNbUI();const st=S.altStyle||"pills";$("alt-st").innerHTML=`<select id="alt-sel" aria-label="Handle style">${ALTST.map(([v,n,x])=>`<option value="${v}"${st===v?" selected":""}>${n}  ·  ${x}</option>`).join("")}</select>`;
  const T=[["alts","Handle pills"],["badges","Badges"],["links","Link buttons"],["deco","Extra sections"]];S.tr=S.tr||{};
  $("tr-list").innerHTML=T.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${!!S.tr[k]}">${n}</button>`).join("");}
 function renderNbUI(){S.nb=S.nb||{};$("nb-list").innerHTML=[["card","Card"],["pfp","Profile picture ring"],["links","Link buttons"],["alts","Handle pills"],["badges","Badges"],["deco","Extra sections"],["all","Everything"]].map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${!!S.nb[k]}">${n}</button>`).join("");}
