@@ -841,6 +841,7 @@ html,body{max-width:100%;overflow-x:clip}
   </div>
   <label>Bio<textarea id="f-bio" maxlength="160"></textarea></label>
   <label>Location<input id="f-loc" maxlength="30" placeholder="somewhere quiet"></label>
+  <label>Local time<select id="f-tz"><option value="">hidden</option></select><small>Shows a little clock pill under your location.</small></label>
   <label>Footnote <small style="font-weight:500;color:var(--mist)">(tiny text under your location)</small><input id="f-note" maxlength="60" placeholder="e.g. replies slow, loves mail"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Profile picture shape</div><div class="shapes" id="shapes"></div></div>
   <div><div class="lbl">Picture border</div><div class="chips" id="pbd-w"></div><label>Border color<input type="color" id="pbd-c" value="#fbd3ee"></label></div>
@@ -1346,11 +1347,12 @@ function renderPreview(){
  ${altsHTML()}
  ${badgesHTML()}
  ${S.sec.loc&&S.loc?`<div class="pvloc">${esc(S.loc)}</div>`:""}
+ ${S.tz?`<div class="pvloc pvtime" data-tz="${esc(S.tz)}">${tzPill(S.tz)}</div>`:""}
  ${S.sec.loc&&S.note?`<div class="pvnote">${esc(S.note)}</div>`:""}
  ${S.sec.bio&&S.bio?`<p class="pvbio">${esc(S.bio)}</p>`:""}
  ${S.sec.links&&!(S.deco&&S.deco.apart)?`<div class="plinks">${links}</div>`:""}
  ${codeBlock()}
- ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button></div>`:""}
+ ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button>${document.body.classList.contains("public")&&ME&&window.PUBH&&ME.handle!==window.PUBH?`<button type="button" class="pvlike${S._fol?" on":""}" data-follow aria-pressed="${!!S._fol}" aria-label="${S._fol?"Unfollow":"Follow"} this page"><svg><use href="#person"/></svg> ${S._fol?"Following":"Follow"}</button>`:""}</div>`:""}
  ${S.xt&&S.xt.hit?`<div class="hitc"><small>visitor no.</small>${String(S.views||0).padStart(6,"0").split("").map(d=>`<b>${d}</b>`).join("")}</div>`:""}`;
  probe(c);
  c.style.borderRadius=S.rad+"px";c.style.border=(S.bd==="none"||(S.nb&&(S.nb.card||S.nb.all)))?"0":`${S.bd==="double"?Math.max(3,S.bw||3):(S.bw||3)}px ${S.bd} var(--pa)`;c.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;
@@ -1431,6 +1433,9 @@ $("fxs").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.fx=b.data
 $("layouts").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.layout=b.dataset.lay;renderChoices();renderPreview();};
 $("hovers").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.hover=b.dataset.hv;renderChoices();renderPreview();};
 
+function tzPill(z){try{const t=new Date().toLocaleTimeString([],{timeZone:z,hour:"numeric",minute:"2-digit"});return "\u{1F550} "+t+" \u00b7 "+z.split("/").pop().replace(/_/g," ");}catch(_){return "";}}
+setInterval(()=>document.querySelectorAll(".pvtime").forEach(e=>{e.textContent=tzPill(e.dataset.tz);}),20000);
+try{const sel=document.getElementById("f-tz"),zs=(Intl.supportedValuesOf?Intl.supportedValuesOf("timeZone"):["America/Chicago","America/New_York","America/Los_Angeles","Europe/London","Asia/Tokyo"]);sel.insertAdjacentHTML("beforeend",zs.map(z=>`<option value="${z}">${z.replace(/_/g," ")}</option>`).join(""));sel.addEventListener("change",e=>{S.tz=e.target.value||"";renderPreview();});}catch(_){}
 [["f-name","name"],["f-bio","bio"],["f-loc","loc"],["f-note","note"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{S[k]=e.target.value;renderPreview();}));
 $("f-acc").addEventListener("input",e=>{S.accent=e.target.value;renderChoices();renderPreview();});
 $("f-op").addEventListener("input",e=>{S.op=+e.target.value;renderPreview();});
@@ -1635,10 +1640,10 @@ const ADMIN_HANDLE="needy"; // <- change to YOUR handle
 const gm=document.createElement("div");gm.id="gmenu";gm.hidden=true;document.body.appendChild(gm);
 function openSettings(){const p=$("p-settings");p.classList.remove("hidden");p.classList.add("sheet");p.scrollTop=0;}
 $("s-open").onclick=e=>{e.stopPropagation();const adm=ME&&(ME.badges||[]).includes("admin");
- gm.innerHTML=`<button data-g="set">&#9881; Settings</button><button data-g="chat">&#9993; Chat</button><button data-g="tix">&#9873; Tickets</button>${adm?'<button data-g="adm">&#9733; Admin</button>':""}`;
+ gm.innerHTML=`<button data-g="set">&#9881; Settings</button><button data-g="chat">&#9993; Chat</button><button data-g="tix">&#9873; Tickets</button><button data-g="fol">&#9825; Following</button>${adm?'<button data-g="adm">&#9733; Admin</button>':""}`;
  const r=$("s-open").getBoundingClientRect();gm.style.top=r.bottom+8+"px";gm.style.right=Math.max(8,innerWidth-r.right)+"px";gm.hidden=!gm.hidden;};
 gm.onclick=e=>{const b=e.target.closest("button");if(!b)return;gm.hidden=true;
- if(b.dataset.g==="set")openSettings();else if(b.dataset.g==="adm")openAdmin();else if(b.dataset.g==="tix")openTickets();else openChat();};
+ if(b.dataset.g==="set")openSettings();else if(b.dataset.g==="adm")openAdmin();else if(b.dataset.g==="tix")openTickets();else if(b.dataset.g==="fol")openFollowing();else openChat();};
 document.addEventListener("click",()=>{gm.hidden=true;});
 const sClose=()=>{$("p-settings").classList.add("hidden");$("p-settings").classList.remove("sheet");};
 $("s-close").onclick=sClose;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("p-settings").classList.contains("sheet")&&!$("s-dlg").open)sClose();});
@@ -1922,7 +1927,7 @@ function renderHandles(){
 }
 function syncEditor(){
  $("d-url").textContent="needy.cc/"+S.handle;$("pagelink").textContent=`${location.host||"yoursite"}/${S.handle||"handle"}`;
- $("f-name").value=S.name;$("f-bio").value=S.bio;$("f-loc").value=S.loc;$("f-note").value=S.note||"";
+ $("f-name").value=S.name;$("f-bio").value=S.bio;$("f-loc").value=S.loc;$("f-tz").value=S.tz||"";$("f-note").value=S.note||"";
  $("f-acc").value=S.accent;$("f-op").value=S.op;$("f-bl").value=S.bl;$("f-rad").value=S.rad;$("pbd-c").value=S.pc;pbdRows();
  document.querySelectorAll("[data-sec]").forEach(c=>c.checked=S.sec[c.dataset.sec]);
  entRows();$("e-on").checked=S.ent.on;$("e-txt").value=S.ent.txt;$("e-type").checked=S.ent.type;$("e-bg").value=S.ent.bg;entSync();$("e-auto").value=S.ent.auto;$("e-auto-v").textContent=S.ent.auto;$("e-name").checked=S.ent.useName;ePicRows();
@@ -2334,9 +2339,18 @@ async function _route(){const h=pathH();if(!isHandle(h))return;
  (isMine(owner,h)||seenRecently(h)?Promise.resolve({}):sb.rpc("add_view",{p_handle:owner.handle,p_page_handle:h,p_visitor:vid(),p_referrer:document.referrer||null,p_device:dev(),p_domain:location.hostname})).then(r=>{if(r.error)console.error("add_view:",r.error.message);});
  try{if(S.ent&&S.ent.on)playEntrance();}catch(x){}
  window.PUBH=owner.handle;
- if(ME){const r=await sb.from("page_likes").select("page").eq("page",owner.id);S._liked=!!(r.data&&r.data.length);renderPreview();}
+ if(ME){const r=await sb.from("page_likes").select("page").eq("page",owner.id);S._liked=!!(r.data&&r.data.length);const fr=await sb.from("follows").select("handle").eq("follower",ME.id).eq("handle",owner.handle);S._fol=!!(fr.data&&fr.data.length);renderPreview();}
  else{try{if(localStorage.getItem("needy_like_"+window.PUBH)){S._liked=true;renderPreview();}}catch(_){}}
 }
+$("pv").addEventListener("click",async e=>{const b=e.target.closest("[data-follow]");if(!b||!ME||!window.PUBH)return;
+ const on=!S._fol,r=on?await sb.from("follows").insert({follower:ME.id,handle:window.PUBH}):await sb.from("follows").delete().eq("follower",ME.id).eq("handle",window.PUBH);
+ if(r.error){console.error("follow:",r.error.message);return toast("Couldn't update follow. Try again.");}
+ S._fol=on;renderPreview();toast(on?"Following @"+window.PUBH:"Unfollowed");});
+async function openFollowing(){if(!ME)return toast("Log in first");
+ let d=document.getElementById("fol-dlg");if(!d){d=document.createElement("dialog");d.id="fol-dlg";d.style.cssText="border:3px solid var(--line);border-radius:22px;padding:18px;max-width:340px;width:90%";d.onclick=e=>{if(e.target===d)d.close();};document.body.appendChild(d);}
+ d.innerHTML="<b>Following</b><p><small>loading...</small></p>";d.showModal();
+ const {data,error}=await sb.from("follows").select("handle,created_at").eq("follower",ME.id).order("created_at",{ascending:false});
+ d.innerHTML="<b>Following</b>"+(error?"<p><small>Couldn't load your list.</small></p>":(data||[]).length?'<div style="display:grid;gap:6px;margin:10px 0">'+data.map(r=>`<a class="plink2" href="/${encodeURIComponent(r.handle)}">@${esc(r.handle)}</a>`).join("")+"</div>":"<p><small>Nobody yet. Tap Follow on a page you like and it shows up here.</small></p>")+'<button type="button" class="pill sm" onclick="this.closest(\'dialog\').close()">close</button>';}
 $("pv").addEventListener("click",async e=>{const b=e.target.closest("[data-like]");if(!b)return;
  if(!document.body.classList.contains("public"))return toast("Visitors tap this to like your page ♡");
  const guest=!ME;
@@ -2468,7 +2482,7 @@ $("bd-sec").addEventListener("click",e=>{const t=e.target,o=S.bdo=S.bdo||{};let 
 
 /* stay logged in + only save when you press Save */
 var dirty=false,SNAP="",dtm;
-const _snapStr=()=>{try{return JSON.stringify(PAGES,(k,v)=>k==="pick"||k==="_liked"?undefined:(typeof v==="string"&&v.length>3000?v.length+":"+v.slice(0,40)+v.slice(-40):v));}catch(x){return"";}};
+const _snapStr=()=>{try{return JSON.stringify(PAGES,(k,v)=>k==="pick"||k==="_liked"||k==="_fol"?undefined:(typeof v==="string"&&v.length>3000?v.length+":"+v.slice(0,40)+v.slice(-40):v));}catch(x){return"";}};
 function snapNow(){SNAP=_snapStr();dirty=false;$("save").classList.remove("dirty");}
 function chkDirty(){if(visiting||$("dash").classList.contains("hidden"))return;clearTimeout(dtm);dtm=setTimeout(()=>{dirty=_snapStr()!==SNAP;$("save").classList.toggle("dirty",dirty);},350);}
 ["input","change","click"].forEach(ev=>$("dash").addEventListener(ev,chkDirty,true));
