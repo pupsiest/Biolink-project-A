@@ -603,7 +603,7 @@ body.public .dash{max-width:none!important;margin:0!important;padding:0!importan
 body.public .pv{
   min-height:100vh;min-height:100dvh;
   display:flex;flex-direction:column;justify-content:center;align-items:center;
-  padding:max(24px,env(safe-area-inset-top)) 14px max(96px,calc(env(safe-area-inset-bottom) + 84px));
+  padding:max(24px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom));
   border-radius:0;
 }
 body.public .pvcard{width:100%;margin:0 auto}
@@ -2237,17 +2237,7 @@ document.addEventListener("click",e=>{
 /* konami code */
 const K=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];let ki=0;
 addEventListener("keydown",e=>{ki=(e.key===K[ki]||e.key.toLowerCase()===K[ki])?ki+1:0;if(ki===K.length){ki=0;say("you found the secret ♡");confetti(["💗","🎀","✨","🌸","⭐"],60);}});
-/* share bar on public pages */
-function bar(){
-  if(!document.body.classList.contains("public")||document.getElementById("pubbar"))return;
-  const b=document.createElement("div");b.id="pubbar";
-  const c=document.createElement("button");c.type="button";c.textContent="copy link ♡";
-  c.onclick=async()=>{const u=location.href;try{if(navigator.share&&matchMedia("(pointer:coarse)").matches){await navigator.share({url:u,title:document.title});return;}}catch(x){if(x&&x.name==="AbortError")return;}
-    try{await navigator.clipboard.writeText(u);say("link copied ♡");}catch(x){say(u);}};
-  const a=document.createElement("a");a.href="/";a.textContent="make your own";
-  b.append(c,a);document.body.appendChild(b);
-}
-new MutationObserver(bar).observe(document.body,{attributes:true,attributeFilter:["class"]});bar();
+
 })();
 </script>
 
