@@ -56,6 +56,6 @@ module.exports = async (req, res) => {
     }
   } catch (e) { /* fall back to the plain page */ }
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+  res.setHeader("Cache-Control", "no-store");
   res.status(200).send(html);
 };
