@@ -1,5 +1,1 @@
-{
-  "rewrites": [
-    { "source": "/:handle([^/.]+)", "destination": "/api/page?h=:handle" }
-  ]
-}
+{"rewrites":[{"source":"/:h([^./]+)","destination":"/api/page?h=:h"}]}

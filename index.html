@@ -5,7 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>needy.cc</title><meta name="description" content="make your own cute little link page"><meta property="og:site_name" content="needy"><meta property="og:title" content="needy.cc"><meta property="og:description" content="make your own cute little link page">
 <link rel="icon" href="favicon.png">
-<style>html.boot #site{display:none!important}html.boot body::after{content:"";position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:5px solid var(--p1,#fbd3ee);border-top-color:var(--rosed,#e79ac8);animation:bspin .8s linear infinite}@keyframes bspin{to{transform:rotate(360deg)}}</style>
+<style>html.boot #site{display:none!important}html.boot body::after{content:"";position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:5px solid var(--p1,#fbd3ee);border-top-color:var(--rosed,#e79ac8);animation:bspin .8s linear infinite}@keyframes bspin{to{transform:rotate(360deg)}}/* share preview editor */
+.shm{display:flex;gap:12px;background:#2b2d31;color:#dbdee1;border-radius:8px;padding:12px 14px 12px 0;position:relative;overflow:hidden;font-family:system-ui,sans-serif;max-width:420px;font-size:.85rem;line-height:1.35}
+.shm::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc)}
+.shm-body{flex:1;min-width:0;padding-left:16px}
+.shm-site{font-size:.72rem;color:#b5bac1;margin-bottom:2px}
+.shm-title{color:#00a8fc;font-weight:600;overflow-wrap:anywhere}
+.shm-desc{margin-top:3px;color:#dbdee1;overflow-wrap:anywhere}
+.shm-thumb{width:64px;height:64px;border-radius:6px;background:#3a3c42 center/cover no-repeat;flex:none}
+.shm-big{margin-top:10px;height:150px;border-radius:6px;background:#3a3c42 center/cover no-repeat}
+</style>
 <script>window._bp=0;window.bootDone=function(){if(--window._bp<=0)document.documentElement.classList.remove("boot")};(function(){try{var d=document.documentElement,p=location.pathname.replace(/^\/+|\/+$/g,""),t=0,i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(/^sb-.*-auth-token/.test(k)){t=1;break}}var h=t&&/^#edit=/.test(location.hash)?1:0,r=p&&!/\.[a-z0-9]+$/i.test(p)?1:0;window._r=r;window._t=t;window._h=h;window._bp=r+t+h;if(window._bp){d.classList.add("boot");setTimeout(function(){d.classList.remove("boot")},8000)}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -648,7 +657,18 @@ body.public .pv,body.visiting .pv{border-radius:0}
   <div><div style="font-weight:700;margin-bottom:8px">Profile picture shape</div><div class="shapes" id="shapes"></div></div>
   <div><div class="lbl">Picture border</div><div class="chips" id="pbd-w"></div><label>Border color<input type="color" id="pbd-c" value="#fbd3ee"></label></div>
   <label class="sbtn pill">upload profile picture<input type="file" accept="image/*,.gif" id="pfp-f" hidden></label><small>PNG, JPG or GIF, up to 8MB. GIFs stay animated.</small>
- </section>
+    <details class="grp"><summary>Share preview (Discord, iMessage, X)</summary>
+    <p class="note">This is the little card people see when your link is pasted in chat.</p>
+    <div id="sh-mock" aria-label="Preview of your link card"></div>
+    <label>Color stripe<span style="display:flex;gap:8px;align-items:center"><input type="color" id="sh-col" value="#f8cfed"><button type="button" class="pill sbtn" id="sh-cx">match my page</button></span></label>
+    <small>Discord shows this color as the stripe on the card. Other apps ignore it.</small>
+    <label>Title<input id="sh-t" maxlength="70" placeholder="leave blank to use your name"></label>
+    <label>Description<textarea id="sh-d" maxlength="160" rows="2" placeholder="leave blank to use your bio"></textarea></label>
+    <div><div class="lbl">Picture</div><div class="chips" id="sh-img"></div></div>
+    <div><div class="lbl">Picture size</div><div class="chips" id="sh-big"></div></div>
+    <small>Chat apps remember cards for a while. If a change doesn't show, paste your link with <b>?v=2</b> on the end.</small>
+   </details>
+</section>
 
  <section class="panel hidden" id="p-links">
   <h2>Links</h2>
@@ -1358,6 +1378,7 @@ $("dl-rows").onclick=e=>{const b=e.target.closest("[data-copy]");if(!b)return;if
 $("copy-link").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("pagelink").textContent).then(()=>toast("Copied!"),()=>toast("Couldn't copy. Select and copy it by hand."));};
 skins();setTab("skins");
 Object.assign(S,{art:{url:"",fit:"cover",op:100,sc:25},col:{bg:"",card:"",text:"",name:"",tile:"",icon:"",bdc:""},pw:0,pc:"#fbd3ee",efx:{rb:0,tilt:0,out:0,scan:0,grade:"none",vig:0},mus:{look:"pill",col:{b:"",a:"",t:"",d:""},style:"under",corner:"left",title:"",vol:45,cover:"auto",coverUrl:"",glass:true,src:""}});
+Object.assign(S,{share:{col:"",title:"",desc:"",img:"pfp",big:false}});
 Object.assign(S.ent,{pic:"none",picUrl:"",bgUrl:"",useName:true,tc:"",bg2:"#ffd6f3",grad:false,tfx:"none",spk:false});S.bgm={url:"",kind:""};S.sbo={};S.bic=[];
 const NS={star:"<polygon points='50,5 61,38 96,38 68,58 78,92 50,71 22,92 32,58 4,38 39,38'/>",hexagon:"<polygon points='50,4 93,27 93,73 50,96 7,73 7,27'/>",diamond:"<polygon points='50,3 97,50 50,97 3,50'/>",sparkle:"<path d='M50 2C54 30 70 46 98 50 70 54 54 70 50 98 46 70 30 54 2 50 30 46 46 30 50 2Z'/>",cloud:"<circle cx='30' cy='60' r='22'/><circle cx='52' cy='42' r='26'/><circle cx='74' cy='60' r='22'/><rect x='30' y='60' width='44' height='22'/>",arch:"<path d='M10 96V50A40 40 0 0 1 90 50V96Z'/>",paw:"<ellipse cx='50' cy='68' rx='26' ry='22'/><circle cx='22' cy='42' r='10'/><circle cx='40' cy='26' r='11'/><circle cx='60' cy='26' r='11'/><circle cx='78' cy='42' r='10'/>",moon:"<path d='M62 4A46 46 0 1 0 96 70 38 38 0 0 1 62 4Z'/>",octagon:"<polygon points='93,68 68,93 32,93 7,68 7,32 32,7 68,7 93,32'/>",shield:"<path d='M50 4 90 18V50C90 74 70 90 50 97 30 90 10 74 10 50V18Z'/>",bolt:"<path d='M60 3 20 55h24l-6 42 42-58H56Z'/>",square:"<rect x='6' y='6' width='88' height='88' rx='10'/>"};
 {const st=document.createElement("style");st.textContent=Object.entries(NS).map(([k,d])=>`[data-shape=${k}]{--shape:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${d}</svg>`)}")}`).join("");document.head.appendChild(st);}
@@ -2052,6 +2073,24 @@ $("logout").addEventListener("click",e=>{if(dirty&&!confirm("You have unsaved ch
 {const _od=openDash;openDash=function(){_od.apply(this,arguments);setTimeout(snapNow,80);};}
 (async()=>{if(/^#edit=/.test(location.hash))return;const h=pathH();if(isHandle(h))return;
  try{const {data:{session}}=await sb.auth.getSession();if(!session)return;await loadMe();if(!ME)return;pendingH=ME.handle;openDash();}catch(x){console.error(x);}finally{if(window._t)bootDone();}})();
+/* ===== share preview (Discord / iMessage / X cards) ===== */
+function shareImg(){const sh=S.share||{};if(sh.img==="none")return"";if(sh.img==="bg")return(S.bgm&&S.bgm.kind==="image"&&S.bgm.url)||"";return S.pfp||"";}
+function shareSync(){const sh=S.share=S.share||{col:"",title:"",desc:"",img:"pfp",big:false};
+ $("sh-col").value=/^#[0-9a-f]{6}$/i.test(sh.col)?sh.col:(/^#[0-9a-f]{6}$/i.test(S.accent)?S.accent:"#f8cfed");$("sh-t").value=sh.title||"";$("sh-d").value=sh.desc||"";
+ $("sh-img").innerHTML=[["pfp","My picture"],["bg","Page background"],["none","No picture"]].map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${(sh.img||"pfp")===v}">${n}</button>`).join("");
+ $("sh-big").innerHTML=[[false,"Small, on the right"],[true,"Big, underneath"]].map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${!!sh.big===v}">${n}</button>`).join("");
+ shareMock();}
+function shareMock(){const sh=S.share||{},col=/^#[0-9a-f]{6}$/i.test(sh.col)?sh.col:(/^#[0-9a-f]{6}$/i.test(S.accent)?S.accent:"#f8cfed"),
+ name=S.name||S.handle||"you",title=(sh.title||"").trim()||`${name} (@${S.handle||"you"}) · needy`,desc=(sh.desc||"").trim()||S.bio||"come see my little corner of the internet",
+ img=shareImg(),big=!!sh.big&&!!img;
+ $("sh-mock").innerHTML=`<div class="shm" style="--sc:${col}"><div class="shm-body"><div class="shm-site">needy</div><div class="shm-title">${esc(title.slice(0,70))}</div><div class="shm-desc">${esc(desc.slice(0,200))}</div>${big?`<div class="shm-big" style="background-image:url('${esc(img)}')"></div>`:""}</div>${img&&!big?`<div class="shm-thumb" style="background-image:url('${esc(img)}')"></div>`:""}</div>`;}
+$("sh-col").oninput=e=>{(S.share=S.share||{}).col=e.target.value;shareMock();};
+$("sh-cx").onclick=()=>{(S.share=S.share||{}).col="";shareSync();};
+$("sh-t").oninput=e=>{(S.share=S.share||{}).title=e.target.value;shareMock();};
+$("sh-d").oninput=e=>{(S.share=S.share||{}).desc=e.target.value;shareMock();};
+$("sh-img").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share=S.share||{}).img=b.dataset.v;shareSync();};
+$("sh-big").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share=S.share||{}).big=b.dataset.v==="true";shareSync();};
+{const _se=syncEditor;syncEditor=function(){_se.apply(this,arguments);shareSync();};}
 </script>
 </body>
 </html>
