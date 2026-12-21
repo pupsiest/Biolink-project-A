@@ -773,6 +773,12 @@ html,body{max-width:100%;overflow-x:clip}
 .cb-sheet{display:grid;gap:6px;font-size:.88rem}
 .cb-sheet div{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--p1);padding:4px 0}
 .cb-sheet span{color:var(--ink)}
+.stc-grid{display:grid;gap:10px}
+.stc{display:grid;gap:4px;font-size:.88rem;font-weight:700}
+.stc em{font-style:normal;color:var(--mist);font-weight:400;margin-left:6px}
+.stc input[type=color]{width:100%;height:36px;padding:2px;border-radius:12px;border:2px solid var(--p1);background:var(--p3);cursor:pointer}
+.st-slots{display:grid;gap:8px}.st-row{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;align-items:center}
+.st-row input.hidden{visibility:hidden;display:block!important}
 </style>
 </head>
 <body>
@@ -1110,6 +1116,16 @@ html,body{max-width:100%;overflow-x:clip}
      <div class="bb-groups" id="bb-list"></div>
      <div class="bb-tip hidden" id="bb-tip" role="status"></div>
      <div class="bb-hint">The CSS here only styles <b>your block</b>, so use your own class names (these use <code>bb-</code>). To restyle your <b>main card</b> (name, links, bio…), use the helper in <b>Style &rarr; Effects &amp; CSS playground</b>.</div>
+    </div>
+   </details>
+   <details class="grp hidden" id="st-grp" open><summary>Style my blocks</summary>
+    <div class="bb-pick">
+     <div class="bb-hint">Appears once you add a layout or template. Pick a block, pick which part to style, then move the sliders. Every change is written into your CSS box, so you can still edit it by hand. Use the list at the bottom to swap any box between text and a picture.</div>
+     <div class="cb-row"><label>Block<select id="st-blk"></select></label><label>Part<select id="st-tg"></select></label></div>
+     <div class="stc-grid" id="st-ctl"></div>
+     <div class="lbtns"><button class="pill ghost sm" id="st-reset" type="button">Reset this part</button></div>
+     <div class="bb-gl">Boxes: text or picture</div>
+     <div class="st-slots" id="st-slots"></div>
     </div>
    </details>
    <label>HTML<textarea id="c-html" class="code" spellcheck="false"></textarea></label>
@@ -2854,6 +2870,12 @@ const say=m=>{try{toast(m)}catch(_){}};
 
 /* ---- building blocks: html + css (+ optional js). One css rule per line so repeats are skipped ---- */
 const COLS_CSS=[".bb-cols{display:flex;flex-wrap:wrap;gap:12px}",".bb-col{flex:1 1 140px;min-width:0;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.55);overflow-wrap:anywhere}",".bb-col h3{margin:0 0 4px;font-size:1rem}",".bb-col p{margin:0;opacity:.85}"];
+const PH="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2'%3E%3Crect width='3' height='2' fill='%23fbd3ee'/%3E%3C/svg%3E";
+const HM=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 80C44 76 6 54 6 29 6 14 17 6 29 6c9 0 17 5 21 13C54 11 62 6 71 6c12 0 23 8 23 23 0 25-38 47-44 51z'/%3E%3C/svg%3E") center/100% 100% no-repeat`;
+const XC=[".bbx-box{padding:14px;border:3px solid #e08cbd;border-radius:18px;background:rgba(255,255,255,.55);min-width:0;overflow-wrap:anywhere;text-align:center}",".bbx-title{margin:0 0 6px;font-size:1.1rem}",".bbx-line{border:0;border-top:3px solid currentColor;margin:6px 10% 10px;opacity:.5}",".bbx-text{margin:0 0 8px}",".bbx-img{display:block;width:100%;min-height:80px;object-fit:cover;border-radius:14px}"];
+const IM=c=>`<img class="bbx-slot bbx-img${c?" "+c:""}" src="${PH}" alt="">`;
+const TX=(t,c)=>`<p class="bbx-slot bbx-text${c?" "+c:""}">${t}</p>`;
+const CARD=c=>`<div class="bbx-box${c?" "+c:""}">\n    <h3 class="bbx-title">Title</h3>\n    <hr class="bbx-line">\n    ${TX("textextextext")}\n  </div>`;
 const BB=[
 {g:"Layout",n:"Two columns",
  h:`<div class="bb-cols">
@@ -2980,7 +3002,39 @@ document.getElementById("bb-cd").textContent=Math.max(0,Math.ceil((bbDate-Date.n
  h:`<button class="bb-tap" id="bb-tap" type="button">tap me: 0</button>`,c:[".bb-tap{display:block;margin:0 auto;border:0;border-radius:999px;padding:10px 22px;background:#fbd3ee;color:#7d4f6c;font:700 1rem inherit;cursor:pointer;transition:transform .12s}",".bb-tap:active{transform:scale(.94)}"].join("\n"),
  j:`var bbN=0,bbB=document.getElementById("bb-tap");
 bbB.onclick=function(){bbN++;bbB.textContent="tap me: "+bbN;};`,
- t:"Every tap adds one. Needs JavaScript access."}
+ t:"Every tap adds one. Needs JavaScript access."},
+{g:"Templates",n:"Cards (2 + wide)",x:1,
+ h:`<div class="bbx {ID} bbn-cards bbt-cards">\n  ${CARD()}\n  ${CARD()}\n  ${CARD("bbx-wide")}\n</div>`,
+ c:XC.concat([".bbt-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}",".bbt-cards .bbx-wide{grid-column:1/-1}"]).join("\n"),
+ t:"Two cards on top, one wide card under them. Use <b>Style my blocks</b> below to change borders, sizes and text, and swap any box to a picture."},
+{g:"Templates",n:"Split: big picture",x:1,
+ h:`<div class="bbx {ID} bbn-split-big bbt-sp">\n  <div class="bbx-box">\n    <h3 class="bbx-title">textextext</h3>\n    ${IM()}\n    ${TX("caption text")}\n  </div>\n  <div class="bbx-box">\n    ${IM()}\n  </div>\n</div>`,
+ c:XC.concat([".bbt-sp{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}",".bbt-sp .bbx-box:last-child .bbx-img{height:100%}"]).join("\n"),
+ t:"Text and a small picture on the left, a big picture on the right."},
+{g:"Templates",n:"Split: picture in the middle",x:1,
+ h:`<div class="bbx {ID} bbn-split-3 bbt-s3">\n  <div class="bbx-box">\n    <h3 class="bbx-title">Title</h3>\n    ${TX("textextextext")}\n  </div>\n  ${IM()}\n  <div class="bbx-box">\n    <h3 class="bbx-title">Title</h3>\n    ${TX("textextextext")}\n  </div>\n</div>`,
+ c:XC.concat([".bbt-s3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:stretch}",".bbt-s3>.bbx-img{height:100%}"]).join("\n"),
+ t:"A title and text on each side of a tall center picture."},
+{g:"Templates",n:"Hearts + banner",x:1,
+ h:`<div class="bbx {ID} bbn-hearts bbt-hearts">\n  ${IM("bbt-ban")}\n  <div class="bbt-hr">\n    <div class="bbx-box bbt-heart">${TX("text")}</div>\n    <div class="bbx-box bbt-heart">${TX("text")}</div>\n    <div class="bbx-box bbt-heart">${TX("text")}</div>\n  </div>\n  <div class="bbt-side">\n    ${IM()}\n    <div>\n      <h3 class="bbx-title">title</h3>\n      ${TX("textextextextextext")}\n    </div>\n  </div>\n</div>`,
+ c:XC.concat([".bbt-hearts{display:grid;gap:12px}",".bbt-ban{height:150px}",".bbt-hr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}",`.bbt-heart{aspect-ratio:1/.9;display:grid;place-items:center;border:0;border-radius:0;padding:16% 12% 20%;background:#fbd3ee;-webkit-mask:${HM};mask:${HM}}`,".bbt-heart .bbx-text{margin:0}",".bbt-side{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;align-items:center;min-width:0}",".bbt-side>div{min-width:0;overflow-wrap:anywhere;text-align:center}"]).join("\n"),
+ t:"Banner picture, three heart-shaped text boxes, then a picture with a title and text. Borders don't show on the hearts, but color, size and text settings do."},
+{g:"Templates",n:"Mosaic",x:1,
+ h:`<div class="bbx {ID} bbn-mosaic bbt-mo">\n  <div class="bbx-box bbt-a">${TX("textextextext")}</div>\n  <div class="bbx-box bbt-b">\n    <h3 class="bbx-title">title</h3>\n    ${TX("textextextextextext")}\n  </div>\n  ${IM("bbt-c")}\n  ${IM("bbt-d")}\n</div>`,
+ c:XC.concat([".bbt-mo{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:\"a c\" \"b c\" \"d d\";gap:10px}",".bbt-a{grid-area:a}",".bbt-b{grid-area:b}",".bbt-c{grid-area:c;height:100%}",".bbt-d{grid-area:d;height:120px}",".bbt-a .bbx-text,.bbt-b .bbx-text{margin:0}"]).join("\n"),
+ t:"Two text boxes beside a tall picture, with a banner picture underneath."},
+{g:"Templates",n:"Hero banner",x:1,
+ h:`<div class="bbx {ID} bbn-hero bbt-hero">\n  ${IM()}\n  <div class="bbx-box bbt-ov">\n    <h3 class="bbx-title">Big title</h3>\n    ${TX("a little line about it")}\n  </div>\n</div>`,
+ c:XC.concat([".bbt-hero{position:relative}",".bbt-hero>.bbx-img{height:180px}",".bbt-ov{position:absolute;left:10px;right:10px;bottom:10px;border-width:0}",".bbt-ov .bbx-text{margin:0}"]).join("\n"),
+ t:"A picture with a text box floating over the bottom."},
+{g:"Templates",n:"Picture gallery",x:1,
+ h:`<div class="bbx {ID} bbn-gallery bbt-gal">\n  ${IM()}\n  ${IM()}\n  ${IM()}\n  ${IM()}\n  ${IM()}\n  ${IM()}\n</div>`,
+ c:XC.slice(4).concat([".bbt-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}",".bbt-gal .bbx-img{height:90px;min-height:0}"]).join("\n"),
+ t:"Six pictures in a grid. Use Pictures in the style panel for height and corners."},
+{g:"Templates",n:"Timeline",x:1,
+ h:`<div class="bbx {ID} bbn-timeline bbt-tl">\n  <div class="bbx-box"><h3 class="bbx-title">2024</h3>${TX("something happened")}</div>\n  <div class="bbx-box"><h3 class="bbx-title">2025</h3>${TX("something else happened")}</div>\n  <div class="bbx-box"><h3 class="bbx-title">2026</h3>${TX("now")}</div>\n</div>`,
+ c:XC.concat([".bbt-tl{display:grid;gap:10px}",".bbt-tl .bbx-box{text-align:left;border-width:0 0 0 4px;border-radius:6px 18px 18px 6px}",".bbt-tl .bbx-text{margin:0}"]).join("\n"),
+ t:"Stacked entries with a line down the left side."}
 ];
 const car={};
 function put(id,txt,atCaret){const t=g(id);if(!t||!txt)return;let v=t.value,p=v.length;
@@ -3000,9 +3054,69 @@ if(list){
  list.innerHTML=gs.map(n=>`<div><div class="bb-gl">${n}</div><div class="chips">${BB.map((b,i)=>b.g===n?`<button type="button" class="${b.js?"js":""}" data-i="${i}">+ ${b.n}</button>`:"").join("")}</div></div>`).join("");
  list.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=BB[+b.dataset.i];
   if(k.js&&g("c-jsw")&&g("c-jsw").classList.contains("hidden")){say("That block needs JavaScript access");return;}
-  put("c-html",k.h,true);addCss("c-css",k.c);if(k.js)put("c-js",k.j,false);
+  const bid=nextId();if(k.x||STY.has(k.n))want=bid;put("c-html",deco(k,bid),true);addCss("c-css",k.c);if(k.js)put("c-js",k.j,false);
   if(tip){tip.innerHTML="<b>"+k.n+":</b> "+k.t;tip.classList.remove("hidden");}
   say(k.n+" added ♡");};
+}
+
+/* ---- style my blocks ---- */
+const STY=new Set(["Two columns","Three columns","Wide + narrow","2 x 2 grid","Image + text","Stat boxes","Text box"]);
+let want=null;
+function nextId(){const m=(g("c-html").value.match(/\bbbx-(\d+)\b/g)||[]).map(x=>+x.slice(4));return "bbx-"+((m.length?Math.max(...m):0)+1);}
+function deco(k,id){let h=k.h;if(k.x)return h.split("{ID}").join(id);if(!STY.has(k.n))return h;
+ const slug=k.n.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+ h=h.replace(/class="([^"]*)"/,(m,c)=>`class="${c} bbx ${id} bbn-${slug}${c==="bb-box"?" bbx-box":""}"`);
+ return h.replace(/class="bb-col/g,'class="bbx-box bb-col').replace(/<h3>/g,'<h3 class="bbx-title">').replace(/<p>/g,'<p class="bbx-text">').replace(/<b>/g,'<b class="bbx-title">').replace(/<span>/g,'<span class="bbx-text">').replace(/<img src/,'<img class="bbx-img" src');}
+const TGS=[["block","Whole block",".bbx@"],["box","Each box","@ .bbx-box"],["title","Titles","@ .bbx-title"],["text","Text","@ .bbx-text"],["pic","Pictures","@ .bbx-img"]];
+const selOf=(id,t)=>TGS.find(x=>x[0]===t)[2].replace("@","."+id);
+const Rg=(n,p,a,b,u,s)=>({n,p,k:"r",a,b,u,s}),Sl=(n,p,o,s)=>({n,p,k:"s",o:[["","(default)"]].concat(o),s}),Cl=(n,p,d,s)=>({n,p,k:"c",d,s});
+const CT=[Rg("Border width","border-width",0,12,"px","block,box,pic"),Sl("Border style","border-style",[["solid","solid"],["dashed","dashed"],["dotted","dotted"],["double","double"]],"block,box,pic"),Cl("Border color","border-color","#e08cbd","block,box,pic"),
+ Rg("Roundness","border-radius",0,60,"px","block,box,pic"),Rg("Text size","font-size",10,40,"px","block,title,text"),Cl("Text color","color","#8a6a80","block,box,title,text"),
+ Sl("Text align","text-align",[["left","left"],["center","center"],["right","right"]],"block,box,title,text"),Sl("Boldness","font-weight",[["400","thin"],["700","bold"],["800","extra bold"]],"title,text"),
+ Cl("Background","background-color","#fde6f5","block,box"),Rg("Padding","padding",0,40,"px","block,box"),Rg("Gap between boxes","gap",0,40,"px","block"),
+ Rg("Block width","width",30,100,"%","block"),Rg("Block height (0 = auto)","min-height",0,600,"px","block,box"),Rg("Picture height (0 = auto)","height",0,500,"px","pic"),
+ Sl("Shadow","box-shadow",[["0 4px 12px rgba(0,0,0,.15)","soft"],["4px 4px 0 rgba(0,0,0,.45)","hard"],["none","none"]],"block,box,pic")];
+const sgp=g("st-grp"),sb=g("st-blk"),sg=g("st-tg"),ctl=g("st-ctl"),ss=g("st-slots");
+const RE=id=>new RegExp("\\n?/\\* bb-style "+id+" \\*/([\\s\\S]*?)/\\* end bb-style \\*/");
+function rd(id){const r=g("c-css").value.match(RE(id)),m={};if(!r)return m;
+ TGS.forEach(x=>{const sel=selOf(id,x[0]),i=r[1].indexOf(sel+"{");if(i<0)return;const o={};r[1].slice(i+sel.length+1,r[1].indexOf("}",i)).split(";").forEach(d=>{const j=d.indexOf(":");if(j>0)o[d.slice(0,j).trim()]=d.slice(j+1).trim();});m[x[0]]=o;});return m;}
+function wr(id,m){const body=TGS.filter(x=>m[x[0]]&&Object.keys(m[x[0]]).length).map(x=>selOf(id,x[0])+"{"+Object.entries(m[x[0]]).map(e=>e[0]+":"+e[1]).join(";")+"}").join("\n");
+ const t=g("c-css");let css=t.value.replace(RE(id),"").replace(/\s+$/,"");
+ if(body)css+=(css?"\n":"")+"/* bb-style "+id+" */\n"+body+"\n/* end bb-style */";
+ t.value=css;t.dispatchEvent(new Event("input"));}
+function paint(){const id=sb.value,t=sg.value,o=(rd(id)[t])||{};
+ ctl.querySelectorAll(".stc").forEach(l=>{const c=CT[+l.dataset.i],on=c.s.split(",").includes(t);l.classList.toggle("hidden",!on);if(!on)return;
+  const i=l.querySelector("input,select"),v=o[c.p];
+  if(c.k==="r"){i.value=v?parseFloat(v):c.a;l.querySelector("em").textContent=v||"auto";}else i.value=v!==undefined?v:(c.k==="c"?c.d:"");});}
+function slots(){ss.innerHTML="";const id=sb.value;if(!id)return;const tp=document.createElement("template");tp.innerHTML=g("c-html").value;const root=tp.content.querySelector("."+id);if(!root)return;
+ root.querySelectorAll(".bbx-slot").forEach((el,i)=>{const im=el.tagName==="IMG",d=document.createElement("div"),src=el.getAttribute("src")||"";d.className="st-row";
+  d.innerHTML=`<select><option value="t">Box ${i+1}: text</option><option value="i">Box ${i+1}: picture</option></select><input type="url" data-i="${i}" placeholder="picture link (https://...)" class="${im?"":"hidden"}">`;
+  d.firstChild.value=im?"i":"t";d.firstChild.dataset.i=i;d.lastChild.value=im&&!/^data:/.test(src)?src:"";ss.appendChild(d);});
+ if(!ss.children.length)ss.innerHTML='<div class="bb-hint">This block has no swappable boxes.</div>';}
+function scan(){if(!sgp)return;const f=[];
+ g("c-html").value.replace(/class="([^"]*?)\b(bbx-\d+)\b([^"]*)"/g,(m,a,id,b)=>{if(!f.some(x=>x[0]===id)){const n=((a+b).match(/bbn-([a-z0-9-]+)/)||[])[1]||"block";f.push([id,n.replace(/-/g," ")+" ("+id.slice(4)+")"]);}return m;});
+ const cur=want||sb.value;sb.innerHTML=f.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");
+ if(f.some(x=>x[0]===cur))sb.value=cur;want=null;sgp.classList.toggle("hidden",!f.length);if(f.length){paint();slots();}}
+if(sgp){
+ sg.innerHTML=TGS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");
+ ctl.innerHTML=CT.map((c,i)=>`<label class="stc" data-i="${i}"><span>${c.n}<em></em></span>${c.k==="r"?`<input type="range" min="${c.a}" max="${c.b}">`:c.k==="c"?`<input type="color" value="${c.d}">`:`<select>${c.o.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}</select>`}</label>`).join("");
+ ctl.oninput=e=>{const l=e.target.closest(".stc");if(!l||!sb.value)return;const c=CT[+l.dataset.i],id=sb.value,t=sg.value,m=rd(id),o=m[t]=m[t]||{};let v=e.target.value;
+  if(c.k==="r"){l.querySelector("em").textContent=v+c.u;if((c.p==="min-height"||c.p==="height")&&+v===0)delete o[c.p];else o[c.p]=v+c.u;}
+  else if(v==="")delete o[c.p];else o[c.p]=v;
+  if(c.p==="width")o.margin="0 auto";
+  if(c.p==="border-width"){o["border-style"]=o["border-style"]||"solid";o["border-color"]=o["border-color"]||"#e08cbd";}
+  wr(id,m);};
+ sb.onchange=sg.onchange=()=>{paint();slots();};
+ g("st-reset").onclick=()=>{const id=sb.value,m=rd(id);delete m[sg.value];wr(id,m);paint();say("Reset ♡");};
+ ss.onchange=e=>{const row=e.target.parentNode,i=+row.firstChild.dataset.i,tp=document.createElement("template");tp.innerHTML=g("c-html").value;
+  const root=tp.content.querySelector("."+sb.value),s=root&&root.querySelectorAll(".bbx-slot")[i];if(!s)return;
+  const mode=row.firstChild.value,url=row.lastChild.value.trim();
+  if(mode==="i"){const src=/^https:\/\//i.test(url)?url:PH;if(s.tagName!=="IMG"){const im=document.createElement("img");im.className="bbx-slot bbx-img";im.alt="";im.dataset.was=s.textContent.trim();im.dataset.tag=s.tagName.toLowerCase();im.src=src;s.replaceWith(im);}else s.setAttribute("src",src);}
+  else if(s.tagName==="IMG"){const p=document.createElement(s.dataset.tag||"p");p.className="bbx-slot bbx-text";p.textContent=s.dataset.was||"text";s.replaceWith(p);}
+  const t=g("c-html");t.value=tp.innerHTML;t.dispatchEvent(new Event("input"));};
+ g("c-html").addEventListener("input",scan);
+ const pc2=g("p-code");if(pc2){pc2.addEventListener("click",scan);pc2.addEventListener("focusin",scan);}
+ setTimeout(scan,700);
 }
 
 /* ---- friendly checks + clear ---- */
