@@ -171,8 +171,7 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
  .art-side{height:90px;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%)}
  .art-side span{writing-mode:horizontal-tb;transform:none}
  .hero-main{grid-template-columns:1fr;padding:24px}
- .cards{grid-template-columns:1fr}
-}
+ }
 
 /* tile links + icon picker */
 .plinks{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:14px 0}
@@ -638,6 +637,20 @@ body.public .ent{position:fixed;inset:0;z-index:40}
 /* backgrounds and entrance cover the whole screen, even under phone toolbars */
 body.public .bgm{position:fixed;top:0;left:0;right:0;bottom:auto;width:100%;height:100vh;height:100lvh;border-radius:0}
 body.public .ent{position:fixed;top:0;left:0;right:0;bottom:auto;height:100vh;height:100lvh;border-radius:0}
+
+/* featured pages: 3 in a row on every screen size */
+.card{min-width:0}
+#fcards{transition:opacity .35s ease}#fcards.fade{opacity:0}
+@media (max-width:720px){
+ .featured{padding:44px 10px 14px}
+ .cards{gap:8px}
+ .card{padding:12px 6px;border-radius:16px;gap:4px}
+ .heart{width:100%;max-width:92px;height:auto;aspect-ratio:100/90}
+ .card .tag{font-size:.8rem;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .card .stats{gap:8px;font-size:.72rem;margin-bottom:4px;flex-wrap:wrap;justify-content:center}
+ .card .stats svg{width:12px;height:12px}
+ .card .pill{padding:6px 8px;font-size:.7rem;border-width:2px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -1842,7 +1855,10 @@ $("logout").onclick=()=>{sb.auth.signOut();ME=null;loadFeatured();exitVisit();$(
 $("socials").innerHTML=[["discord","Discord"],["tiktok","TikTok"],["pinterest","Pinterest"]].map(([n,l])=>`<a href="#" aria-label="${l}">${icoHTML(n)}</a>`).join("");probe($("socials"));
 /* featured: most views + likes first */
 const fmt=n=>(n||0).toLocaleString("en-US");
-function renderFeatured(){const L=[...FEAT].sort((a,b)=>((b.views||0)+(b.likes||0))-((a.views||0)+(a.likes||0))).slice(0,6);
+var FIDX=0,FALL=[],FLAST=0;
+function renderFeatured(){FALL=[...FEAT].sort((a,b)=>((b.views||0)+(b.likes||0))-((a.views||0)+(a.likes||0))).slice(0,30);
+ if(FIDX>=FALL.length)FIDX=0;
+ const L=FALL.length>3?[0,1,2].map(i=>FALL[(FIDX+i)%FALL.length]):FALL;
  $("fcards").innerHTML=L.length?L.map(p=>`<article class="card"><svg class="heart" viewBox="0 0 100 90" role="img" aria-label="${esc(p.handle)} profile picture">${p.pfp?`<image href="${p.pfp}" width="100" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#hclip)"/>`:`<use href="#hs" fill="${p.accent||"#fbd3ee"}"/><use href="#hs" fill="url(#polka)"/>`}<use href="#hs" fill="none" stroke="#f8cfed" stroke-width="5" stroke-linejoin="round"/></svg><div class="tag">${esc(p.name||p.handle)}</div><div class="stats"><span><svg><use href="#person"/></svg>${fmt(p.views)}</span><span><svg><use href="#love"/></svg>${fmt(p.likes)}</span></div><a class="pill ghost" href="#" data-visit="${esc(p.handle)}">Visit page</a></article>`).join(""):FEATERR?`<p class="fempty">couldn’t load featured pages: ${esc(FEATERR)}</p>`:`<p class="fempty">no featured pages yet ♡ turn on "Show me in featured pages" in your Layout section</p>`;}
 loadFeatured();
 $("fcards").onclick=e=>{const a=e.target.closest("[data-visit]");if(a){e.preventDefault();location.href="/"+encodeURIComponent(a.dataset.visit);}};
@@ -2303,6 +2319,20 @@ function syncBg(){
 if(typeof renderPreview==="function"){const _rp=renderPreview;renderPreview=function(){const r=_rp.apply(this,arguments);syncBg();setTimeout(syncBg,250);return r;};}
 new MutationObserver(syncBg).observe(document.body,{attributes:true,attributeFilter:["class"]});
 addEventListener("resize",syncBg);
+})();
+</script>
+
+<script>
+/* featured pages rotate through 3 at a time */
+(function(){
+const box=document.getElementById("fcards");if(!box)return;
+["pointerdown","pointerenter","focusin"].forEach(ev=>box.addEventListener(ev,()=>{FLAST=Date.now();}));
+setInterval(()=>{
+  if(document.hidden||FALL.length<=3||Date.now()-FLAST<10000)return;
+  if(document.getElementById("site")&&document.getElementById("site").classList.contains("hidden"))return;
+  box.classList.add("fade");
+  setTimeout(()=>{FIDX=(FIDX+3)%FALL.length;renderFeatured();box.classList.remove("fade");},350);
+},6000);
 })();
 </script>
 </body>
