@@ -16,8 +16,16 @@ module.exports = async (req, res) => {
     const sel = "select=handle,display_name,pfp_url,banned,bio:page->>bio,accent:page->>accent,share:page->share,bgurl:page->bgm->>url,bgkind:page->bgm->>kind&limit=1";
     let rows = await q("profiles?handle=eq." + encodeURIComponent(h) + "&" + sel);
     if (!rows.length) {
-      const x = await q("handles?handle=eq." + encodeURIComponent(h) + "&select=user_id&limit=1");
-      if (x.length) rows = await q("profiles?id=eq." + x[0].user_id + "&" + sel);
+      // an extra handle: use ITS OWN picture, color, bio and share settings
+      const hsel = "select=handle,user_id,display_name,pfp_url,bio:page->>bio,accent:page->>accent,share:page->share,bgurl:page->bgm->>url,bgkind:page->bgm->>kind&limit=1";
+      const hr = await q("handles?handle=eq." + encodeURIComponent(h) + "&" + hsel);
+      if (hr.length) {
+        const own = await q("profiles?id=eq." + hr[0].user_id + "&" + sel);
+        const o = own[0] || {};
+        const hp = hr[0];
+        const empty = !hp.accent && !hp.share && !hp.bio && !hp.pfp_url;
+        rows = [empty ? Object.assign({}, o, { handle: h }) : Object.assign({}, hp, { banned: o.banned, pfp_url: hp.pfp_url || o.pfp_url, display_name: hp.display_name || o.display_name })];
+      }
     }
     const p = rows[0];
     if (p && !p.banned) {
@@ -48,6 +56,6 @@ module.exports = async (req, res) => {
     }
   } catch (e) { /* fall back to the plain page */ }
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
   res.status(200).send(html);
 };
