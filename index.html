@@ -669,8 +669,10 @@ body.public .ent{position:fixed;inset:0;z-index:40}
 .shm.light .shm-thumb,.shm.light .shm-big{background-color:#e3e5e8}
 
 /* backgrounds and entrance cover the whole screen, even under phone toolbars */
-body.public .bgm{position:fixed;top:0;left:0;right:0;bottom:auto;width:100%;height:100vh;height:100lvh;border-radius:0}
-body.public .ent{position:fixed;top:0;left:0;right:0;bottom:auto;height:100vh;height:100lvh;border-radius:0}
+body.public .bgm{position:fixed;top:-160px;left:0;right:0;bottom:auto;width:100%;height:calc(100vh + 320px);height:calc(100lvh + 320px);border-radius:0}
+body.public .ent{position:fixed;top:-160px;left:0;right:0;bottom:-160px;height:auto;border-radius:0}
+/* nothing on the page (guestbook comments etc.) can show through while the entrance is up */
+body.ent-lock .pvcard,body.ent-lock .pvdeco,body.ent-lock .cdeco{visibility:hidden}
 
 /* featured pages: 3 in a row on every screen size */
 .card{min-width:0}
@@ -1576,14 +1578,14 @@ $("f-rad").addEventListener("input",e=>{S.rad=+e.target.value;renderPreview();})
 const OPENERS=[["split","Split"],["curtains","Curtains"],["clock","Clock"],["diagonal","Diagonal"],["flash","Flash"],["zoom","Zoom"],["glitch","Glitch"],["iris","Iris"],["blinds","Blinds"],["slide","Slide up"],["fade","Fade"],["spin","Spin"],["heart","Heart"]],ELOOKS=[["classic","Classic"],["frost","Frost"],["dark","Dark"]];
 function entRows(){const r=(id,l,k)=>$(id).innerHTML=l.map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${S.ent[k]===v}">${n}</button>`).join("");r("e-kind",OPENERS,"kind");r("e-look",ELOOKS,"look");}
 function playEntrance(){
- const E=S.ent,pv=$("pv");pv.querySelectorAll(".ent").forEach(x=>x.remove());
+ const E=S.ent,pv=$("pv");pv.querySelectorAll(".ent").forEach(x=>x.remove());document.body.classList.remove("ent-lock");
  if(!E.on)return toast("Entrance is switched off.");
  const o=document.createElement("div");o.className=`ent k-${E.kind} l-${E.look}`;const g=E.grad&&E.look==="classic"&&E.bg2;o.style.setProperty("--eb",g?`linear-gradient(${E.kind==="split"?"180deg":"90deg"},${E.bg},${E.bg2})`:E.bg);if(g)o.classList.add("grad");if(E.tc)o.style.color=E.tc;if(E.bgUrl){o.classList.add("has-bg");o.style.setProperty("--ei",`url("${E.bgUrl}")`);}
  o.innerHTML=`<i class="ea"></i><i class="eb"></i><div class="ent-in" role="button" tabindex="0">${picHTML()}<div class="ent-name">${esc(E.useName&&S.name?S.name:"@"+(S.handle||"you"))}</div><div class="ent-txt tf-${E.tfx||"none"}"></div></div>${E.spk?sparks():""}`;
- pv.appendChild(o);pv.scrollIntoView({behavior:"smooth",block:"center"});o.querySelector(".ent-in").focus({preventScroll:true});
+ pv.appendChild(o);document.body.classList.add("ent-lock");pv.scrollIntoView({behavior:"smooth",block:"center"});o.querySelector(".ent-in").focus({preventScroll:true});
  const t=o.querySelector(".ent-txt"),txt=E.txt||"click to enter";
  if(E.type){let n=0;const iv=setInterval(()=>{t.textContent=txt.slice(0,++n);if(n>=txt.length)clearInterval(iv);},70);}else t.textContent=txt;
- let done=false;const open=()=>{if(done)return;done=true;
+ let done=false;const open=()=>{if(done)return;done=true;document.body.classList.remove("ent-lock");
   playSong();if(matchMedia("(prefers-reduced-motion:reduce)").matches)return o.remove();
   o.classList.add("go");setTimeout(()=>o.remove(),1100);};
  o.onclick=open;o.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")open();};
@@ -2159,13 +2161,14 @@ try{const m=/^(\w+):(\w+)$/.exec(localStorage.getItem("needy_tab")||"");if(m)sho
 
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;d.setAttribute("popover","manual");document.body.appendChild(d);try{d.showPopover();}catch(x){}setTimeout(()=>d.remove(),2600);}
 $("save").onclick=async()=>{if(!ME||visiting)return toast("Log in first");
- const A=ACCT_OF[ME.handle]||ACCT,hs=A?A.handles.filter(Boolean):[ME.handle];let err=null;
+ const A=ACCT_OF[ME.handle]||ACCT,hs=A?[...A.handles.filter(Boolean),...(A.custom||[])]:[ME.handle];let err=null;
  for(const h of hs){const pg=PAGES[h];if(!pg)continue;
   try{await offload(pg,ME.id);}catch(x){return toast("Upload failed: "+x.message);}
   const r=h===ME.handle
-   ?await sb.from("profiles").update({display_name:pg.name||ME.handle,pfp_url:pg.pfp||null,page:pg}).eq("id",ME.id)
-   :await sb.from("handles").update({display_name:pg.name||h,pfp_url:pg.pfp||null,page:pg}).eq("handle",h).eq("user_id",ME.id);
-  if(r.error){err=r.error;break;}}
+   ?await sb.from("profiles").update({display_name:pg.name||ME.handle,pfp_url:pg.pfp||null,page:pg}).eq("id",ME.id).select("id")
+   :await sb.from("handles").update({display_name:pg.name||h,pfp_url:pg.pfp||null,page:pg}).eq("handle",h).eq("user_id",ME.id).select("handle");
+  if(r.error){err=r.error;break;}
+  if(!r.data||!r.data.length){err=new Error("the database blocked the update for @"+h+" (0 rows changed, check your RLS policy)");break;}}
  toast(err?"Couldn't save: "+err.message:hs.length>1?"Saved all "+hs.length+" pages ♡":"Saved ♡");if(!err){snapNow();loadFeatured();}};
 function openDash(){
  dlg.close();let h=pendingH;
