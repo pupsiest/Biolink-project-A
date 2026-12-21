@@ -308,6 +308,47 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
 .lay-sticker .plink{width:54px;height:54px;border:4px solid #fff;border-radius:22px;box-shadow:0 3px 8px rgba(143,106,128,.2)}
 .lay-sticker .plink:nth-child(3n+1){transform:rotate(-6deg)}.lay-sticker .plink:nth-child(3n+2){transform:rotate(4deg)}.lay-sticker .plink:nth-child(3n){transform:rotate(-2deg)}
 .lay-sticker .pvname{text-shadow:2px 2px 0 var(--pa)}
+
+/* ---- more layouts + fun extras ---- */
+.lay-receipt .plinks,.lay-lock .plinks,.lay-chat .plinks,.lay-cassette .plinks,.lay-term .plinks,.lay-bento .plinks{display:grid;grid-template-columns:1fr;gap:8px}
+.lay-receipt .plink,.lay-lock .plink,.lay-chat .plink,.lay-cassette .plink,.lay-term .plink,.lay-bento .plink{width:auto;height:auto;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.lay-receipt .plink .t,.lay-lock .plink .t,.lay-chat .plink .t,.lay-cassette .plink .t,.lay-term .plink .t,.lay-bento .plink .t{display:inline}
+.lay-receipt{font-family:"Space Mono",monospace!important;text-align:left;background:#fffdf8!important;border-radius:4px!important;color:#3b2b35;box-shadow:0 8px 20px rgba(143,106,128,.18)}
+.lay-receipt::before{content:"* RECEIPT *";display:block;text-align:center;font-weight:700;letter-spacing:.2em;border-bottom:2px dashed var(--pa);padding-bottom:8px;margin-bottom:10px}
+.lay-receipt .plink{background:none!important;border-radius:0;border-bottom:2px dotted var(--pa);flex-direction:row-reverse;justify-content:space-between;padding:8px 2px;color:inherit}
+.lay-receipt::after{content:"";display:block;height:34px;margin-top:14px;background:repeating-linear-gradient(90deg,#2b1a26 0 2px,transparent 2px 5px,#2b1a26 5px 6px,transparent 6px 10px)}
+.lay-receipt .pvstats{justify-content:flex-start}
+.lay-tcard{border:8px solid transparent!important;background:linear-gradient(#fffc,#fffc) padding-box,linear-gradient(135deg,#ffd6f0,#c9a7f5,#9bd3ff,#fff3a8,#ffd6f0) border-box!important;background-size:auto,300% 300%!important;animation:holo 6s linear infinite;border-radius:22px!important;box-shadow:0 12px 28px rgba(143,106,128,.25)}
+@keyframes holo{to{background-position:0 0,300% 300%}}
+.lay-tcard::before{content:"\2605  LEGENDARY  \2605";display:block;font-weight:700;font-size:.7rem;letter-spacing:.18em;margin-bottom:8px}
+.lay-tcard .pvstats{justify-content:center;border-top:2px solid var(--pa);padding-top:8px}
+.lay-lock{background:linear-gradient(160deg,#2b2140,#6c4a8f)!important;color:#fff;border-radius:34px!important}
+.lay-lock::before{content:attr(data-time);display:block;font-size:3.2rem;font-weight:700;line-height:1;margin:6px 0 14px}
+.lay-lock .plink{background:rgba(255,255,255,.18)!important;color:#fff;border-radius:16px;justify-content:flex-start;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lay-bento .plinks{grid-template-columns:1fr 1fr}
+.lay-bento .plink{flex-direction:column;justify-content:center;text-align:center;min-height:84px;border-radius:22px}
+.lay-bento .plink:nth-child(1),.lay-bento .plink:nth-child(4n){grid-column:span 2;flex-direction:row}
+.lay-bento .plink:nth-child(3n+2){background:color-mix(in srgb,var(--pa) 55%,#fff)}
+.lay-idcard{text-align:left;border-radius:18px!important;margin-top:46px}
+.lay-idcard::before{content:"";position:absolute;left:50%;top:-46px;width:22px;height:46px;margin-left:-11px;background:var(--pa);border-radius:4px 4px 0 0;z-index:2}
+.lay-idcard::after{content:"~ needy id card ~";display:block;text-align:center;font-size:.68rem;letter-spacing:.2em;font-weight:700;border-top:2px dashed var(--pa);margin-top:12px;padding-top:8px}
+.lay-idcard .pfpw{margin-left:0}.lay-idcard .plinks,.lay-idcard .pvstats{justify-content:flex-start}
+.lay-chat .plink{border-radius:20px 20px 20px 4px;background:var(--pa);width:max-content;max-width:88%}
+.lay-chat .plink:nth-child(even){border-radius:20px 20px 4px 20px;margin-left:auto;background:color-mix(in srgb,var(--pa) 45%,#fff)}
+.lay-cassette .plinks{counter-reset:t}
+.lay-cassette .plink{counter-increment:t;background:none!important;border-bottom:2px solid var(--pa);border-radius:0;color:inherit}
+.lay-cassette .plink::before{content:"A" counter(t);font-weight:700;font-size:.75rem;background:var(--pa);border-radius:6px;padding:2px 6px}
+.lay-cassette::before{content:"";display:block;height:46px;margin:0 0 12px;border-radius:10px;background:radial-gradient(circle at 25% 50%,#fff 0 9px,var(--pa) 9px 13px,transparent 13px),radial-gradient(circle at 75% 50%,#fff 0 9px,var(--pa) 9px 13px,transparent 13px),color-mix(in srgb,var(--pa) 40%,#fff)}
+.lay-term{background:#0e0b14!important;color:#8cffb4;font-family:"Space Mono",monospace!important;text-align:left;border-radius:10px!important;border:2px solid #8cffb4!important}
+.lay-term .pvname,.lay-term .pvhandle,.lay-term .pvbio,.lay-term .pvloc{color:#8cffb4;-webkit-text-fill-color:#8cffb4;background:none}
+.lay-term .pvhandle::before{content:"$ whoami > "}.lay-term .pvhandle::after{content:"_";animation:blk 1s steps(1) infinite}@keyframes blk{50%{opacity:0}}
+.lay-term .plink{background:none!important;color:#8cffb4;border:1px solid #8cffb4;border-radius:4px}.lay-term .plink::before{content:"> "}
+.xt-pin .plink:first-child{transform:scale(1.1);box-shadow:0 0 0 3px var(--pa)}
+.hitc{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin:8px 0;font-family:"Space Mono",monospace}
+.hitc small{width:100%;text-align:center;opacity:.7}.hitc b{background:#2b1a26;color:#9bffb0;padding:3px 6px;border-radius:3px;font-size:.9rem}
+.fxbit{position:fixed;pointer-events:none;z-index:9999;width:16px;height:16px;animation:fxb .9s ease-out forwards}.fxbit svg{width:100%;height:100%;fill:currentColor}
+@keyframes fxb{to{transform:translate(var(--dx,0),var(--dy,-40px)) scale(.2) rotate(120deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fxbit{display:none}.lay-tcard{animation:none}}
 /* players */
 .mplayer{background:var(--pb,#fff);color:var(--pt2,var(--ink));border-color:var(--pd,var(--line))}
 .mplayer.glass{background:color-mix(in srgb,var(--pb,#fff) 58%,transparent)}
@@ -668,6 +709,7 @@ body.public .pv,body.visiting .pv{border-radius:0}
   <h2>Layout</h2>
   <div class="chips" id="layouts"></div>
   <p class="note" id="lay-desc"></p>
+  <div class="lbl" style="margin-top:12px">Fun extras</div><div class="chips" id="xtras"></div>
   <div style="font-weight:700">Show or hide parts</div>
   <label class="tog"><input type="checkbox" data-sec="bio">Bio</label>
   <label class="tog"><input type="checkbox" data-sec="loc">Location &amp; footnote</label>
@@ -946,7 +988,7 @@ const PSVG={
  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L10 22l9-12h-6.5z"/></svg>',
  ember:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg>'};
 const PARTS={sparkles:["sparkle","star"],hearts:["heart"],petals:["petal"],snow:["snow","snow","flake"],stars:["star","sparkle"],bolts:["bolt"],embers:["ember","ember","sparkle"]};
-const LAYS={tiles:["Tiles","Links are little rounded squares with icons, side by side."],stacked:["Stacked","Wide buttons with the icon and the link name."],grid:["Grid","Buttons with names, two across."],left:["Left","Left-aligned profile with tiles."],banner:["Banner","A soft color strip across the top of your card, with tiles."],split:["Split","Picture on the left, name and bio on the right."],polaroid:["Polaroid","A tilted photo-frame card with a white border."],minimal:["Minimal","No card at all, just you on the background."],scrapbook:["Scrapbook","Dashed card with slightly tilted link tiles."],window:["Retro window","A cute desktop window with a title bar."],postcard:["Postcard","Your picture is a little stamp, with a dashed border."],diary:["Diary page","Lined paper with washi tape across the top."],menu:["Cafe menu","Links as menu lines with dotted leaders."],charms:["Charm string","Round charms hanging from a dotted string."],sticker:["Stickers","Tilted tiles with white sticker borders."]};
+const LAYS={tiles:["Tiles","Links are little rounded squares with icons, side by side."],stacked:["Stacked","Wide buttons with the icon and the link name."],grid:["Grid","Buttons with names, two across."],left:["Left","Left-aligned profile with tiles."],banner:["Banner","A soft color strip across the top of your card, with tiles."],split:["Split","Picture on the left, name and bio on the right."],polaroid:["Polaroid","A tilted photo-frame card with a white border."],minimal:["Minimal","No card at all, just you on the background."],scrapbook:["Scrapbook","Dashed card with slightly tilted link tiles."],window:["Retro window","A cute desktop window with a title bar."],postcard:["Postcard","Your picture is a little stamp, with a dashed border."],diary:["Diary page","Lined paper with washi tape across the top."],menu:["Cafe menu","Links as menu lines with dotted leaders."],charms:["Charm string","Round charms hanging from a dotted string."],sticker:["Stickers","Tilted tiles with white sticker borders."],receipt:["Receipt","Links as line items with a barcode at the bottom."],tcard:["Trading card","A shimmering holo card showing your stats."],lock:["Lock screen","A big clock on top, links as notifications."],bento:["Bento","Mixed-size link tiles, big and small."],idcard:["ID card","A lanyard ID card with tile links."],chat:["Chat","Links as text-message bubbles."],cassette:["Cassette","A tape on top, links as a tracklist."],term:["Terminal","Green-on-black retro computer."]};
 const ST='fill="none" stroke="black" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
 const SV=(i,vb)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb||"0 0 24 24"}" fill="black">${i}</svg>`;
 const LOCAL={
@@ -1046,14 +1088,23 @@ function renderPreview(){
  ${S.sec.bio&&S.bio?`<p class="pvbio">${esc(S.bio)}</p>`:""}
  ${S.sec.links&&!(S.deco&&S.deco.apart)?`<div class="plinks">${links}</div>`:""}
  ${codeBlock()}
- ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button></div>`:""}`;
+ ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button></div>`:""}
+ ${S.xt&&S.xt.hit?`<div class="hitc"><small>visitor no.</small>${String(S.views||0).padStart(6,"0").split("").map(d=>`<b>${d}</b>`).join("")}</div>`:""}`;
  probe(c);
  c.style.borderRadius=S.rad+"px";c.style.border=(S.bd==="none"||(S.nb&&(S.nb.card||S.nb.all)))?"0":`3px ${S.bd} var(--pa)`;c.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;
  pv.querySelectorAll(".parts").forEach(x=>x.remove());
  if(S.part!=="none"){const a=PARTS[S.part],d=document.createElement("div");d.className="parts";d.setAttribute("aria-hidden","true");
   d.innerHTML=Array.from({length:16},(_,i)=>`<i class="p-${a[i%a.length]}" style="left:${(i*37+11)%96}%;animation-delay:${-(i*.7)%9}s;animation-duration:${7+i%5}s;font-size:${12+i%4*5}px">${PSVG[a[i%a.length]]}</i>`).join("");pv.appendChild(d);}
- applyBgm();renderDeco();
+ applyBgm();renderDeco();applyXt(c,pv);
 }
+const XT=[["trail","Sparkle trail"],["burst","Tap hearts"],["type","Typewriter bio"],["hit","Hit counter"],["pin","Pin first link"]];
+function renderXt(){const el=$("xtras");if(!el)return;S.xt=S.xt||{};el.innerHTML=XT.map(([k,n])=>`<button type="button" data-xt="${k}" aria-pressed="${!!S.xt[k]}">${n}</button>`).join("");}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-xt]");if(!b)return;S.xt=S.xt||{};S.xt[b.dataset.xt]=!S.xt[b.dataset.xt];renderXt();renderPreview();});
+function applyXt(c,pv){const x=S.xt||{};pv.classList.toggle("xt-pin",!!x.pin);c.dataset.time=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}).replace(/\s?[AP]M/i,"");
+ const bio=c.querySelector(".pvbio");if(x.type&&visiting&&bio&&window._tyFor!==S.handle){window._tyFor=S.handle;const t=bio.textContent;bio.textContent="";let i=0;clearInterval(window._ty);window._ty=setInterval(()=>{bio.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(window._ty);},35);}}
+function fxBit(x,y,k,sp){const d=document.createElement("i");d.className="fxbit";d.style.cssText=`left:${x-8}px;top:${y-8}px;color:${S.accent};--dx:${(Math.random()-.5)*sp}px;--dy:${-20-Math.random()*sp}px`;d.innerHTML=PSVG[k];document.body.appendChild(d);setTimeout(()=>d.remove(),950);}
+let _lt=0;$("pv").addEventListener("pointermove",e=>{if(!(S.xt&&S.xt.trail)||e.pointerType==="touch")return;const n=Date.now();if(n-_lt<60)return;_lt=n;fxBit(e.clientX,e.clientY,"sparkle",30);});
+$("pv").addEventListener("pointerdown",e=>{if(!(S.xt&&S.xt.burst))return;for(let i=0;i<6;i++)fxBit(e.clientX,e.clientY,"heart",90);});
 function pickerHTML(i,cur){
  const btn=([v,n])=>`<button type="button" class="itile" data-ic="${i}" data-v="${v}" aria-label="${n}" title="${n}" aria-pressed="${cur===v}">${icoHTML(v)}</button>`;
  return `<div class="picker"><div class="plabel">Apps</div><div class="pgrid">${PLAT.map(btn).join("")}</div><div class="plabel">Fun</div><div class="pgrid">${CUTE.map(btn).join("")}</div></div>`;
@@ -1085,7 +1136,7 @@ function renderChoices(){
  $("themes").innerHTML=Object.keys(THEMES).map(k=>`<button type="button" data-th="${k}" aria-pressed="${S.theme===k}">${THEMES[k].n}</button>`).join("");
  $("fxs").innerHTML=FX.map(([k,n])=>`<button type="button" data-fx="${k}" aria-pressed="${S.fx===k}">${n}</button>`).join("");
  $("layouts").innerHTML=Object.keys(LAYS).map(k=>`<button type="button" data-lay="${k}" aria-pressed="${S.layout===k}">${LAYS[k][0]}</button>`).join("");
- $("lay-desc").textContent=LAYS[S.layout][1];
+ $("lay-desc").textContent=LAYS[S.layout][1];renderXt();
  const row=(id,list,k)=>$(id).innerHTML=list.map(([v,n])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${n}</button>`).join("");
  row("pats",[["none","None"],["dots","Dots"],["stripes","Stripes"],["gingham","Gingham"],["grid","Grid"],["checker","Checker"],["carbon","Carbon"],["blueprint","Blueprint"]],"pat");
  row("parts",[["none","None"],["sparkles","Sparkles"],["hearts","Hearts"],["petals","Petals"],["snow","Snow"],["stars","Stars"],["bolts","Bolts"],["embers","Embers"]],"part");
