@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>needy.cc</title>
+<title>needy.cc</title><meta name="description" content="make your own cute little link page"><meta property="og:site_name" content="needy"><meta property="og:title" content="needy.cc"><meta property="og:description" content="make your own cute little link page">
 <link rel="icon" href="favicon.png">
 <style>html.boot #site{display:none!important}html.boot body::after{content:"";position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:5px solid var(--p1,#fbd3ee);border-top-color:var(--rosed,#e79ac8);animation:bspin .8s linear infinite}@keyframes bspin{to{transform:rotate(360deg)}}</style>
 <script>window._bp=0;window.bootDone=function(){if(--window._bp<=0)document.documentElement.classList.remove("boot")};(function(){try{var d=document.documentElement,p=location.pathname.replace(/^\/+|\/+$/g,""),t=0,i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(/^sb-.*-auth-token/.test(k)){t=1;break}}var h=t&&/^#edit=/.test(location.hash)?1:0,r=p&&!/\.[a-z0-9]+$/i.test(p)?1:0;window._r=r;window._t=t;window._h=h;window._bp=r+t+h;if(window._bp){d.classList.add("boot");setTimeout(function(){d.classList.remove("boot")},8000)}}catch(e){}})();</script>
@@ -657,6 +657,7 @@ body.public .pv,body.visiting .pv{border-radius:0}
   <div><div class="lbl">Where extra sections show (guestbook, etc.)</div><div class="chips" id="d-where"></div></div>
   <div id="lrows" style="display:grid;gap:12px"></div>
   <button class="pill ghost" id="addlink" type="button">+ Add a link</button>
+  <div class="scard" id="ls-card"><b>Link stats</b><small>How many times visitors tapped each link. Your own taps don't count.</small><button type="button" class="pill sm" id="ls-load">show my link stats</button><div id="ls-out"></div></div>
  </section>
 
  <section class="panel hidden" id="p-looks">
@@ -1043,7 +1044,7 @@ const LOCAL={
 const CUTE=[["heart","Heart"],["paw","Paw"],["bow","Bow"],["ribbon","Outline bow"],["flower","Flower"],["note","Music note"],["bunny","Bunny"],["kitty","Kitty"],["star","Star"],["moon","Moon"],["sparkle","Sparkle"],["cloud","Cloud"],["butterfly","Butterfly"],["cherry","Cherry"],["ghost","Ghost"],["cupcake","Cupcake"],["strawberry","Strawberry"],["crown","Crown"],["rainbow","Rainbow"],["sun","Sun"],["mushroom","Mushroom"],["bear","Bear"],["gem","Gem"],["lollipop","Lollipop"],["boba","Boba tea"],["bolt","Bolt"],["flame","Flame"],["skull","Skull"],["gamepad","Gamepad"],["headphones","Headphones"],["mountain","Mountain"],["rocket","Rocket"],["dumbbell","Dumbbell"],["ball","Basketball"],["planet","Planet"],["camera","Camera"]];
 const svgURI=v=>"data:image/svg+xml,"+encodeURIComponent(v).replace(/'/g,"%27").replace(/\(/g,"%28").replace(/\)/g,"%29");
 function safeUrl(u){u=(u||"").trim().replace(/^#+(?=\S)/,"");if(!u||u==="#")return "";if(/^(https?:|mailto:|tel:)/i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u))return "";if(u.startsWith("//"))return "https:"+u;return "https://"+u.replace(/^\/+/,"");}
-function linkAttr(l){const u=visiting?safeUrl(l.u):"";return u?`href="${esc(u)}" target="_blank" rel="noopener noreferrer"`:`href="#" onclick="return false"`;}
+function linkAttr(l){const u=visiting?safeUrl(l.u):"";return u?`href="${esc(u)}" data-lt="${esc(l.t)}" target="_blank" rel="noopener noreferrer"`:`href="#" onclick="return false"`;}
 function icoHTML(s){const loc=LOCAL[s];
  return `<i class="ico${loc?" ok":""}" data-slug="${s}" style="--ic:url(${loc?svgURI(loc):ICON_URL(s)})"><b>${s[0].toUpperCase()}</b></i>`;}
 function probe(root){root.querySelectorAll(".ico:not(.ok)").forEach(el=>{const im=new Image();im.onload=()=>el.classList.add("ok");im.src=ICON_URL(el.dataset.slug);});}
@@ -1122,6 +1123,14 @@ function applyXt(c,pv){const x=S.xt||{},ab=S.ab||{},on=!!ab.s&&ab.s!=="none";pv.
 function fxBit(x,y,k,sp){const d=document.createElement("i");d.className="fxbit";d.style.cssText=`left:${x-8}px;top:${y-8}px;color:${S.accent};--dx:${(Math.random()-.5)*sp}px;--dy:${-20-Math.random()*sp}px`;d.innerHTML=PSVG[k];document.body.appendChild(d);setTimeout(()=>d.remove(),950);}
 let _lt=0;$("pv").addEventListener("pointermove",e=>{if(!(S.xt&&S.xt.trail)||e.pointerType==="touch")return;const n=Date.now();if(n-_lt<60)return;_lt=n;fxBit(e.clientX,e.clientY,"sparkle",30);});
 $("pv").addEventListener("pointerdown",e=>{if(!(S.xt&&S.xt.burst))return;for(let i=0;i<6;i++)fxBit(e.clientX,e.clientY,"heart",90);});
+$("ls-load").onclick=async()=>{if(!ME)return toast("Log in first");const o=$("ls-out");o.innerHTML="<small>loading...</small>";
+ const {data,error}=await sb.from("link_clicks").select("title,url,at").eq("page",ME.id).order("at",{ascending:false}).limit(5000);
+ if(error){o.innerHTML=`<small>Couldn't load stats: ${esc(error.message)}</small>`;return;}
+ const D=data||[],wk=Date.now()-6048e5,m={};D.forEach(r=>{const k=r.title+"|"+r.url,x=m[k]=m[k]||{t:r.title,a:0,w:0};x.a++;if(new Date(r.at)>wk)x.w++;});
+ const L=Object.values(m).sort((a,b)=>b.a-a.a),mx=L[0]?L[0].a:1;
+ o.innerHTML=`<p><b>${D.length}</b> total clicks · <b>${D.filter(r=>new Date(r.at)>wk).length}</b> in the last 7 days</p>`+(L.map(x=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.t)}</b><small>${x.a} total · ${x.w} this week</small></div><div style="height:8px;border-radius:99px;background:var(--p1,#fbd3ee)"><div style="height:8px;border-radius:99px;background:var(--rosed,#e79ac8);width:${Math.max(4,x.a/mx*100)}%"></div></div></div>`).join("")||"<small>No clicks yet. They show up once visitors tap your links.</small>");};
+$("pv").addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-lt]");if(!a||!visiting||!window.PUBH||(ME&&ME.handle===window.PUBH))return;const u=a.getAttribute("href");if(!u||u==="#")return;
+ sb.rpc("add_click",{p_handle:window.PUBH,p_title:a.dataset.lt,p_url:u,p_visitor:vid(),p_referrer:document.referrer||null,p_device:dev()}).then(r=>{if(r.error)console.error("add_click:",r.error.message);});});
 function pickerHTML(i,cur){
  const btn=([v,n])=>`<button type="button" class="itile" data-ic="${i}" data-v="${v}" aria-label="${n}" title="${n}" aria-pressed="${cur===v}">${icoHTML(v)}</button>`;
  return `<div class="picker"><div class="plabel">Apps</div><div class="pgrid">${PLAT.map(btn).join("")}</div><div class="plabel">Fun</div><div class="pgrid">${CUTE.map(btn).join("")}</div></div>`;
