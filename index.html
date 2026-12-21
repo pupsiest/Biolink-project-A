@@ -624,6 +624,16 @@ body.public .ent{position:fixed;inset:0;z-index:40}
 
 .msp{width:100%;max-width:430px;margin:14px auto 0;position:relative;z-index:6}
 .ml-rm{border:0;background:none;color:var(--rosed);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;padding:0 0 0 6px}
+
+/* player border follows theme (editable) */
+.mplayer{border-color:var(--po,var(--pd,var(--line)))}
+.rd-body,.cs-body,.vn-disc,.cd-disc{border-color:var(--po,var(--pd))}
+.ht-body::before{background:var(--po,var(--pd))}
+.ht-body{filter:drop-shadow(0 3px 0 var(--po,var(--pd)))}
+/* share preview light mode */
+.shm.light{background:#f2f3f5;color:#313338}
+.shm.light .shm-site{color:#5c5e66}.shm.light .shm-desc{color:#313338}.shm.light .shm-title{color:#0067e0}
+.shm.light .shm-thumb,.shm.light .shm-big{background-color:#e3e5e8}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -709,7 +719,9 @@ body.public .ent{position:fixed;inset:0;z-index:40}
   <label class="sbtn pill">upload profile picture<input type="file" accept="image/*,.gif" id="pfp-f" hidden></label><small>PNG, JPG or GIF, up to 8MB. GIFs stay animated.</small>
     <details class="grp"><summary>Share preview (Discord, iMessage, X)</summary>
     <p class="note">This is the little card people see when your link is pasted in chat.</p>
+    <div class="chips" id="sh-look"><button type="button" data-l="dark" aria-pressed="true">Preview: dark chat</button><button type="button" data-l="light" aria-pressed="false">Preview: light chat</button></div>
     <div id="sh-mock" aria-label="Preview of your link card"></div>
+    <small>Discord, iMessage and X draw the card background themselves (dark or light, depending on the viewer's settings), so it can't be changed. What you control is the color stripe, picture, title and description.</small>
     <label>Color stripe<span style="display:flex;gap:8px;align-items:center"><input type="color" id="sh-col" value="#f8cfed"><button type="button" class="pill sbtn" id="sh-cx">match my page</button></span></label>
     <small>Discord shows this color as the stripe on the card. Other apps ignore it.</small>
     <label>Title<input id="sh-t" maxlength="70" placeholder="leave blank to use your name"></label>
@@ -898,6 +910,7 @@ body.public .ent{position:fixed;inset:0;z-index:40}
    <label>Body<input type="color" data-mc="b" value="#ffffff"></label>
    <label>Buttons and accents<input type="color" data-mc="a" value="#f8cfed"></label>
    <label>Text<input type="color" data-mc="t" value="#8a6a80"></label>
+   <label>Border<input type="color" data-mc="o" value="#f8cfed"></label>
    <label>Details and screens<input type="color" data-mc="d" value="#f3c0e7"></label></div>
    <button class="pill sbtn" type="button" id="mc-reset">Reset player colors</button></details>
   <button class="pill solid" id="m-play" type="button">&#9654; Try it in the preview</button>
@@ -1064,7 +1077,17 @@ const THEMES={
  sand:{n:"Sand",bg:"linear-gradient(160deg,#efe6d8,#fbf8f2)",t:"#5b4b36",a:"#d7c3a0",c:"255,255,255"},
  denim:{n:"Denim",bg:"linear-gradient(160deg,#c9d8ea,#eef3f9)",t:"#2d4560",a:"#7ea1cc",c:"255,255,255"},
  olive:{n:"Olive",bg:"linear-gradient(160deg,#e1e6d3,#f6f8ef)",t:"#4a5236",a:"#aebb86",c:"255,255,255"},
- puppy:{n:"Puppy",bg:"linear-gradient(160deg,#ffffff,#fde6f5)",t:"#8a6a80",a:"#fbd3ee",c:"255,255,255"}};
+ puppy:{n:"Puppy",bg:"linear-gradient(160deg,#ffffff,#fde6f5)",t:"#8a6a80",a:"#fbd3ee",c:"255,255,255"},
+ white:{n:"White",bg:"linear-gradient(160deg,#ffffff,#f6f6f6)",t:"#1f1f1f",a:"#e4e4e4",c:"255,255,255"},
+ paper:{n:"Paper",bg:"linear-gradient(160deg,#faf7f1,#f1ebe0)",t:"#2b2824",a:"#e3d9c6",c:"255,255,255"},
+ ash:{n:"Ash",bg:"linear-gradient(160deg,#e6e6e6,#cfcfcf)",t:"#1a1a1a",a:"#b5b5b5",c:"255,255,255"},
+ lemon:{n:"Lemon",bg:"linear-gradient(160deg,#ffe600,#ffb300)",t:"#2b2300",a:"#ffd400",c:"255,255,255"},
+ cherry:{n:"Cherry",dk:1,bg:"linear-gradient(160deg,#ff4d6d,#b5173f)",t:"#ffffff",a:"#ff5c7a",c:"110,10,40"},
+ cobalt:{n:"Cobalt",dk:1,bg:"linear-gradient(160deg,#2f6bff,#0a2a8a)",t:"#ffffff",a:"#4f8dff",c:"8,28,100"},
+ sunset:{n:"Sunset",dk:1,bg:"linear-gradient(160deg,#ff9a3c,#ff3d7f 55%,#7a2cff)",t:"#ffffff",a:"#ff7a3c",c:"90,20,80"},
+ grape:{n:"Grape",dk:1,bg:"linear-gradient(160deg,#3a0ca3,#7209b7)",t:"#ffffff",a:"#f72585",c:"48,10,90"},
+ neon:{n:"Neon",dk:1,bg:"linear-gradient(160deg,#05070f,#0d1330)",t:"#e8fff7",a:"#00b37e",c:"8,14,32"},
+ coffee:{n:"Coffee",dk:1,bg:"linear-gradient(160deg,#3b2a20,#6b4a36)",t:"#f6e9dc",a:"#b9803f",c:"70,48,36"}};
 const PLAT=[["link","Website"],["instagram","Instagram"],["tiktok","TikTok"],["discord","Discord"],["youtube","YouTube"],["snapchat","Snapchat"],["x","X"],["pinterest","Pinterest"],["spotify","Spotify"],["twitch","Twitch"],["github","GitHub"],["reddit","Reddit"],["soundcloud","SoundCloud"],["tumblr","Tumblr"]];
 const ICON_URL=s=>"https://cdn.jsdelivr.net/npm/simple-icons@9.21.0/icons/"+s+".svg";
 const FX=[["none","None"],["glow","Glow"],["rainbow","Pastel rainbow"],["shimmer","Shimmer"],["float","Floaty"],["gradient","Gradient"],["aurora","Aurora"],["neon","Neon"],["chrome","Chrome"],["flame","Flame"],["sticker","Sticker"],["cotton","Cotton candy"],["pop","3D pop"],["hollow","Hollow"],["sparkle","Sparkle ✦"],["hearts","Hearts ♡"],["wave","Wave"],["bounce","Bounce"],["confetti","Confetti"],["glitch","Glitch"],["highlighter","Highlighter"],["squiggle","Squiggle"],["cursor","Cursor"]];
@@ -1437,7 +1460,7 @@ renderBdList();
 $("dl-rows").onclick=e=>{const b=e.target.closest("[data-copy]");if(!b)return;if(!navigator.clipboard)return toast("Couldn't copy. Select and copy it by hand.");navigator.clipboard.writeText(b.dataset.copy).then(()=>toast("Copied!"),()=>toast("Couldn't copy. Select and copy it by hand."));};
 $("copy-link").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("pagelink").textContent).then(()=>toast("Copied!"),()=>toast("Couldn't copy. Select and copy it by hand."));};
 skins();setTab("skins");
-Object.assign(S,{art:{url:"",fit:"cover",op:100,sc:25},col:{bg:"",card:"",text:"",name:"",tile:"",icon:"",bdc:""},pw:0,pc:"#fbd3ee",efx:{rb:0,tilt:0,out:0,scan:0,grade:"none",vig:0},mus:{look:"pill",col:{b:"",a:"",t:"",d:""},style:"under",corner:"left",title:"",vol:45,cover:"auto",coverUrl:"",glass:true,src:"",yt:"",sp:""}});
+Object.assign(S,{art:{url:"",fit:"cover",op:100,sc:25},col:{bg:"",card:"",text:"",name:"",tile:"",icon:"",bdc:""},pw:0,pc:"#fbd3ee",efx:{rb:0,tilt:0,out:0,scan:0,grade:"none",vig:0},mus:{look:"pill",col:{b:"",a:"",t:"",d:"",o:""},style:"under",corner:"left",title:"",vol:45,cover:"auto",coverUrl:"",glass:true,src:"",yt:"",sp:""}});
 Object.assign(S,{share:{col:"",title:"",desc:"",img:"pfp",big:false}});
 Object.assign(S.ent,{pic:"none",picUrl:"",bgUrl:"",useName:true,tc:"",bg2:"#ffd6f3",grad:false,tfx:"none",spk:false});S.bgm={url:"",kind:""};S.sbo={};S.bic=[];
 const NS={star:"<polygon points='50,5 61,38 96,38 68,58 78,92 50,71 22,92 32,58 4,38 39,38'/>",hexagon:"<polygon points='50,4 93,27 93,73 50,96 7,73 7,27'/>",diamond:"<polygon points='50,3 97,50 50,97 3,50'/>",sparkle:"<path d='M50 2C54 30 70 46 98 50 70 54 54 70 50 98 46 70 30 54 2 50 30 46 46 30 50 2Z'/>",cloud:"<circle cx='30' cy='60' r='22'/><circle cx='52' cy='42' r='26'/><circle cx='74' cy='60' r='22'/><rect x='30' y='60' width='44' height='22'/>",arch:"<path d='M10 96V50A40 40 0 0 1 90 50V96Z'/>",paw:"<ellipse cx='50' cy='68' rx='26' ry='22'/><circle cx='22' cy='42' r='10'/><circle cx='40' cy='26' r='11'/><circle cx='60' cy='26' r='11'/><circle cx='78' cy='42' r='10'/>",moon:"<path d='M62 4A46 46 0 1 0 96 70 38 38 0 0 1 62 4Z'/>",octagon:"<polygon points='93,68 68,93 32,93 7,68 7,32 32,7 68,7 93,32'/>",shield:"<path d='M50 4 90 18V50C90 74 70 90 50 97 30 90 10 74 10 50V18Z'/>",bolt:"<path d='M60 3 20 55h24l-6 42 42-58H56Z'/>",square:"<rect x='6' y='6' width='88' height='88' rx='10'/>"};
@@ -1498,7 +1521,7 @@ function renderPlayer(){const M=S.mus,pv=$("pv"),T=THEMES[S.theme];pv.querySelec
  if(M.sp&&!M.yt)return spRender();
  const pl=isPlaying(),C=M.col,p=document.createElement("div");
  p.className=`mplayer look-${M.look} m-${M.style} c-${M.corner}${M.glass?" glass":""}${pl?" playing":""}`;
- p.style.cssText=`--pb:${C.b||"#ffffff"};--pa2:${C.a||S.accent};--pt2:${C.t||T.t};--pd:${C.d||"#f3c0e7"}`;
+ p.style.cssText=`--pb:${C.b||`rgb(${T.c})`};--pa2:${C.a||S.accent};--pt2:${C.t||T.t};--pd:${C.d||S.accent};--po:${C.o||S.accent}`;
  const mine=M.cover==="mine"&&M.coverUrl,tt=esc(M.title||"no song yet"),
  btn=`<button type="button" class="mpb" aria-label="${pl?"Pause":"Play"}">${pl?`<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4.5" width="4.5" height="15" rx="2"/><rect x="14" y="4.5" width="4.5" height="15" rx="2"/></svg>`:`<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true" style="margin-left:2px"><path d="M7 5v14l12-7z"/></svg>`}</button>`,L={
   pill:`<span class="mcov">${mine?`<img src="${M.coverUrl}" alt="">`:"&#9835;"}</span><span class="mt">${tt}</span>${btn}`,
@@ -1535,7 +1558,7 @@ $("e-name").onchange=e=>S.ent.useName=e.target.checked;ePicRows();
 
 AUD.addEventListener("play",renderPlayer);AUD.addEventListener("pause",renderPlayer);
 $("m-cols").oninput=e=>{const k=e.target.dataset.mc;if(!k)return;S.mus.col[k]=e.target.value;renderPlayer();};
-$("mc-reset").onclick=()=>{S.mus.col={b:"",a:"",t:"",d:""};document.querySelectorAll("#m-cols input").forEach(i=>i.value=i.defaultValue);renderPlayer();};
+$("mc-reset").onclick=()=>{S.mus.col={b:"",a:"",t:"",d:"",o:""};document.querySelectorAll("#m-cols input").forEach(i=>i.value=i.defaultValue);renderPlayer();};
 const hexRGB=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255];};
 function applyArt(){const A=S.art,c=$("pvcard");c.querySelectorAll(".cardart").forEach(x=>x.remove());if(!A.url)return;
  const d=document.createElement("div");d.className="cardart";d.setAttribute("aria-hidden","true");
@@ -2279,6 +2302,24 @@ add.onclick=async()=>{
 q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add.click();}});
 if(typeof syncEditor==="function"){const _s=syncEditor;syncEditor=function(){_s.apply(this,arguments);mlCur();};}
 mlCur();
+})();
+</script>
+
+<script>
+(function(){
+let SHL=false;
+const box=document.getElementById("sh-look");
+if(typeof shareMock==="function"){const _sm=shareMock;shareMock=function(){_sm.apply(this,arguments);const m=document.querySelector("#sh-mock .shm");if(m)m.classList.toggle("light",SHL);};}
+if(box)box.onclick=e=>{const b=e.target.closest("button");if(!b)return;SHL=b.dataset.l==="light";box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));shareMock();};
+/* public page: paint the whole screen with the page background (no white strip at the bottom) */
+function syncBg(){
+  if(!document.body.classList.contains("public"))return;
+  const pv=document.getElementById("pv");if(!pv)return;const c=getComputedStyle(pv);
+  [document.documentElement,document.body].forEach(el=>{const st=el.style;st.backgroundColor=c.backgroundColor;st.backgroundImage=c.backgroundImage;st.backgroundSize=c.backgroundSize;st.backgroundPosition=c.backgroundPosition;st.backgroundRepeat=c.backgroundRepeat;});
+}
+if(typeof renderPreview==="function"){const _rp=renderPreview;renderPreview=function(){const r=_rp.apply(this,arguments);syncBg();setTimeout(syncBg,250);return r;};}
+new MutationObserver(syncBg).observe(document.body,{attributes:true,attributeFilter:["class"]});
+addEventListener("resize",syncBg);
 })();
 </script>
 </body>
