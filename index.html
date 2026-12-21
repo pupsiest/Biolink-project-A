@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>needy.cc</title><meta name="description" content="make your own cute little link page"><meta property="og:site_name" content="needy"><meta property="og:title" content="needy.cc"><meta property="og:description" content="make your own cute little link page">
 <link rel="icon" href="favicon.png">
 <style>html.boot #site{display:none!important}html.boot body::after{content:"";position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:5px solid var(--p1,#fbd3ee);border-top-color:var(--rosed,#e79ac8);animation:bspin .8s linear infinite}@keyframes bspin{to{transform:rotate(360deg)}}/* share preview editor */
@@ -596,6 +596,19 @@ body.public .pv,body.visiting .pv{border-radius:0}
 .art-bottom{display:block;padding:0;min-height:0;background:#fdf1f7}
 .art-bottom span{display:block;padding:70px 0;text-align:center}
 .art-bottom img{width:100%;max-width:none;height:auto;max-height:none;object-fit:fill;-webkit-mask-image:none;mask-image:none}
+
+/* ===== public page: full-screen, auto-centered card (no white cutoff) ===== */
+body.public{padding:0!important;min-height:100dvh}
+body.public .dash{max-width:none!important;margin:0!important;padding:0!important}
+body.public .pv{
+  min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:max(24px,env(safe-area-inset-top)) 14px max(96px,calc(env(safe-area-inset-bottom) + 84px));
+  border-radius:0;
+}
+body.public .pvcard{width:100%;margin:0 auto}
+body.public .pvdeco{width:100%}
+body.public .ent{position:fixed;inset:0;z-index:40}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
