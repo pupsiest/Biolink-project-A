@@ -752,6 +752,23 @@ html,body{max-width:100%;overflow-x:clip}
  .actions{margin-top:18px}
 }
 </style>
+<style id="bb-css">
+.bb-pick{display:grid;gap:10px}
+.bb-pick .chips button{padding:7px 14px;font-size:.9rem}
+.bb-pick .chips button.js::after{content:" JS";font-size:.65rem;opacity:.6}
+.bb-hint{color:var(--mist);font-size:.88rem;line-height:1.45}
+.bb-hint code,.cb-sheet code,.cb-out code{background:var(--p1);border-radius:8px;padding:1px 6px;font-size:.85em;overflow-wrap:anywhere}
+.cb{display:grid;gap:12px}
+.cb-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.cb-row{grid-template-columns:1fr}}
+.cb-val{display:flex;gap:8px;align-items:center}.cb-val input[type=text]{flex:1;min-width:0}
+.cb-val input[type=color]{width:46px;height:42px;padding:2px;border-radius:12px;border:2px solid var(--p1);background:var(--p3);flex:none;cursor:pointer}
+.cb-out{display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:var(--p2);border:2px dashed var(--line)}
+.cb-out code{display:block;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;padding:8px 10px}
+.cb-sheet{display:grid;gap:6px;font-size:.88rem}
+.cb-sheet div{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--p1);padding:4px 0}
+.cb-sheet span{color:var(--ink)}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -926,6 +943,16 @@ html,body{max-width:100%;overflow-x:clip}
    <label>Vignette<input type="range" id="fx-vig" min="0" max="120" value="0"></label>
    <label>Custom CSS<textarea id="fx-css" rows="5" spellcheck="false" placeholder=".pvcard{border-radius:40px}"></textarea></label>
    <div class="lbl">New to CSS? Tap one to try it</div><div class="chips" id="fx-try"></div>
+   <div class="cb" id="cb">
+    <div class="lbl" style="margin:6px 0 0">Change a part of my card</div>
+    <div class="cb-row">
+     <label>1. Which part?<select id="cb-part"></select></label>
+     <label>2. What to change?<select id="cb-prop"></select></label>
+    </div>
+    <label>3. New value<span class="cb-val" id="cb-val"></span></label>
+    <div class="cb-out"><small>This is what gets typed for you:</small><code id="cb-code"></code><button class="pill sbtn solid" type="button" id="cb-add">Add to my CSS</button></div>
+    <details><summary class="bb-hint" style="cursor:pointer">What is each part called?</summary><div class="cb-sheet" id="cb-sheet"></div></details>
+   </div>
    <small>This only changes your preview card. If something looks broken, clear the box.</small>
   </details>
  </section>
@@ -1076,6 +1103,13 @@ html,body{max-width:100%;overflow-x:clip}
    <div id="c-jsopt"><div class="lbl">Where JavaScript runs</div><div class="chips" id="c-jsplace"></div>
     <small>With my block = runs inside the block. On my page = runs on the whole-page layer, so it never needs a block.</small></div>
    <label class="tog" id="c-clickw"><input type="checkbox" id="c-click">Let the page layer be clickable (turn off if it blocks your links)</label>
+   <details class="grp" id="bb-grp" open><summary>Building blocks (tap to add)</summary>
+    <div class="bb-pick">
+     <div class="bb-hint">Each block adds its HTML <b>and</b> its matching CSS together. Then just change the words and colors. Blocks marked JS need JavaScript access.</div>
+     <div class="chips" id="bb-list"></div>
+     <div class="bb-hint">The CSS here only styles <b>your block</b>, so use your own class names (these use <code>bb-</code>). To restyle your <b>main card</b> (name, links, bio…), use the helper in <b>Style &rarr; Effects &amp; CSS playground</b>.</div>
+    </div>
+   </details>
    <label>HTML<textarea id="c-html" class="code" spellcheck="false"></textarea></label>
    <label>CSS<textarea id="c-css" class="code" spellcheck="false"></textarea></label>
    <label id="c-jsw">JavaScript<textarea id="c-js" class="code" spellcheck="false"></textarea></label>
@@ -2802,6 +2836,108 @@ if(HOV)document.addEventListener("mouseover",e=>{const b=badge(e);if(b&&b!==cur)
 document.addEventListener("click",e=>{const b=badge(e);if(!b){hide();return;}if(HOV)return;cur===b?hide():show(b);});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")hide();if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".pbadge.io")){e.preventDefault();cur===e.target?hide():show(e.target);}});
 addEventListener("scroll",hide,true);addEventListener("resize",hide);
+})();
+</script>
+<script>
+/* advanced code: building blocks + "change a part of my card" helper */
+(function(){
+const g=id=>document.getElementById(id);
+const say=m=>{try{toast(m)}catch(_){}};
+function add(id,txt){const t=g(id);if(!t||!txt)return;t.value+=(t.value&&!/\n$/.test(t.value)?"\n\n":"")+txt;t.dispatchEvent(new Event("input"));t.scrollTop=t.scrollHeight;}
+
+/* ---- premade blocks: html + css (+ optional js) ---- */
+const BB=[
+{n:"Note box",
+ h:'<div class="bb-note">\n  <b>my little note</b>\n  <p>write anything here ♡</p>\n</div>',
+ c:'.bb-note{padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.55);border:2px dashed currentColor;text-align:center}\n.bb-note b{display:block;font-size:1.05rem}\n.bb-note p{margin:4px 0 0;opacity:.8}'},
+{n:"Quote",
+ h:'<blockquote class="bb-quote">\n  “a sweet little quote goes here”\n  <cite>— me</cite>\n</blockquote>',
+ c:'.bb-quote{margin:0;padding:10px 16px;border-left:5px solid #e08cbd;border-radius:6px 16px 16px 6px;background:rgba(255,255,255,.5);font-style:italic}\n.bb-quote cite{display:block;margin-top:4px;font-size:.85rem;opacity:.7;font-style:normal}'},
+{n:"Sticker",
+ h:'<div class="bb-sticker">new!</div>',
+ c:'.bb-sticker{display:inline-block;padding:6px 16px;border-radius:999px;background:#fbd3ee;color:#7d4f6c;font-weight:700;transform:rotate(-6deg);box-shadow:0 3px 0 #e08cbd}'},
+{n:"Sparkle divider",
+ h:'<div class="bb-div">✦ ✦ ✦</div>',
+ c:'.bb-div{text-align:center;letter-spacing:.6em;opacity:.7;margin:4px 0}'},
+{n:"Scrolling text",
+ h:'<div class="bb-mq"><span>✦ welcome to my page ✦ thanks for stopping by ✦ welcome to my page ✦</span></div>',
+ c:'.bb-mq{overflow:hidden;white-space:nowrap;border-radius:999px;background:rgba(255,255,255,.5);padding:6px 0}\n.bb-mq span{display:inline-block;padding-left:100%;animation:bbmq 12s linear infinite}\n@keyframes bbmq{to{transform:translateX(-100%)}}\n@media(prefers-reduced-motion:reduce){.bb-mq span{animation:none;padding-left:12px}}'},
+{n:"Online dot",
+ h:'<div class="bb-on"><i></i> online right now</div>',
+ c:'.bb-on{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}\n.bb-on i{width:10px;height:10px;border-radius:50%;background:#4da77a;animation:bbp 1.6s ease-in-out infinite}\n@keyframes bbp{50%{box-shadow:0 0 0 6px rgba(77,167,122,0);transform:scale(1.2)}0%{box-shadow:0 0 0 0 rgba(77,167,122,.5)}}\n@media(prefers-reduced-motion:reduce){.bb-on i{animation:none}}'},
+{n:"Progress bar",
+ h:'<div class="bb-prog">\n  <span>my goal: 70%</span>\n  <div><i style="width:70%"></i></div>\n</div>',
+ c:'.bb-prog span{display:block;font-weight:700;margin-bottom:4px}\n.bb-prog div{height:12px;border-radius:99px;background:rgba(255,255,255,.6);overflow:hidden}\n.bb-prog i{display:block;height:100%;border-radius:99px;background:#e08cbd}'},
+{n:"Countdown",js:1,
+ h:'<div class="bb-cd">\n  <b id="bb-cd">0</b>\n  <small>days until my birthday</small>\n</div>',
+ c:'.bb-cd{text-align:center}\n.bb-cd b{display:block;font-size:2.4rem;line-height:1.1}\n.bb-cd small{opacity:.75}',
+ j:'/* change the date below: year-month-day */\nvar bbDate=new Date("2027-01-01T00:00:00");\ndocument.getElementById("bb-cd").textContent=Math.max(0,Math.ceil((bbDate-Date.now())/864e5));'},
+{n:"Tap counter",js:1,
+ h:'<button class="bb-tap" id="bb-tap" type="button">tap me: 0</button>',
+ c:'.bb-tap{display:block;margin:0 auto;border:0;border-radius:999px;padding:10px 22px;background:#fbd3ee;color:#7d4f6c;font:700 1rem inherit;cursor:pointer;transition:transform .12s}\n.bb-tap:active{transform:scale(.94)}',
+ j:'var bbN=0,bbB=document.getElementById("bb-tap");\nbbB.onclick=function(){bbN++;bbB.textContent="tap me: "+bbN;};'}
+];
+const list=g("bb-list");
+if(list){
+ list.innerHTML=BB.map((b,i)=>`<button type="button" class="${b.js?"js":""}" data-i="${i}">+ ${b.n}</button>`).join("");
+ list.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=BB[+b.dataset.i];
+  if(k.js&&g("c-jsw")&&g("c-jsw").classList.contains("hidden")){say("That block needs JavaScript access");return;}
+  add("c-html",k.h);add("c-css",k.c);if(k.js)add("c-js",k.j);say(k.n+" added ♡");};
+}
+
+/* ---- "change a part of my card" ---- */
+const PARTS=[
+["Whole card",".pvcard","the big card everything sits in"],
+["Name",".pvname","your display name"],
+["@handle",".pvhandle","the @name under it"],
+["Bio",".pvbio","your bio text"],
+["Profile picture",".pfp","the avatar"],
+["Link buttons",".plink","each link tile"],
+["Link words",".plink .t","the text inside a link"],
+["Badges",".pbadge","each badge"],
+["Location / time pills",".pvloc","location, time, discord pills"],
+["Views & likes row",".pvstats","the little stats at the bottom"],
+["Like button",".pvlike","the heart button"],
+["Whole page","","the background behind your card"]
+];
+const PROPS=[
+["Text color","color:{v}","color","#e0509a"],
+["Text size","font-size:{v}","text","1.3rem"],
+["Bold or thin","font-weight:{v}","text","800"],
+["Space between letters","letter-spacing:{v}","text","0.08em"],
+["Background color","background:{v}","color","#fde0f5"],
+["Rounded corners","border-radius:{v}","text","24px"],
+["Outline","border:{v}","text","3px dashed #e08cbd"],
+["Space inside","padding:{v}","text","16px"],
+["Soft shadow","box-shadow:0 8px 24px {v}","color","#e08cbd"],
+["Text glow","text-shadow:0 0 10px {v}, 0 0 22px {v}","color","#ff8ad8"],
+["Transparency","opacity:{v}","text","0.8"],
+["Tilt","transform:rotate({v})","text","-2deg"],
+["On hover: lift up","transform:translateY({v})","text","-4px","h"],
+["On hover: grow","transform:scale({v})","text","1.06","h"],
+["On hover: change color","color:{v}","color","#e0509a","h"],
+["Hide it","display:none","none","","" ]
+];
+const ps=g("cb-part"),pp=g("cb-prop"),pv=g("cb-val"),pc=g("cb-code");
+if(ps&&pp&&pv&&pc){
+ ps.innerHTML=PARTS.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
+ pp.innerHTML=PROPS.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
+ g("cb-sheet").innerHTML=PARTS.map(p=>`<div><span>${p[0]}</span><code>${p[1]||"(page)"}</code></div>`).join("");
+ function buildVal(){const p=PROPS[+pp.value];
+  if(p[2]==="none")pv.innerHTML='<small class="bb-hint">nothing to type</small>';
+  else if(p[2]==="color")pv.innerHTML=`<input type="color" id="cb-v" value="${p[3]}" aria-label="Pick a color"><input type="text" id="cb-vt" value="${p[3]}" aria-label="Color value">`;
+  else pv.innerHTML=`<input type="text" id="cb-v" value="${p[3]}" aria-label="Value">`;
+  const c=g("cb-v"),t=g("cb-vt");
+  if(c&&t){c.oninput=()=>{t.value=c.value;line();};t.oninput=()=>{if(/^#[0-9a-f]{6}$/i.test(t.value))c.value=t.value;line();};}
+  else if(c)c.oninput=line;
+  line();}
+ function line(){const part=PARTS[+ps.value],p=PROPS[+pp.value],el=g("cb-vt")||g("cb-v"),v=el?el.value.trim():"";
+  const d=p[1].split("{v}").join(v||p[3]);
+  if(!part[1]){pc.textContent=p[4]==="h"?`&:hover{${d}}`:d+";";}
+  else pc.textContent=`${part[1]}${p[4]==="h"?":hover":""}{${d}}`;}
+ ps.onchange=line;pp.onchange=buildVal;buildVal();
+ g("cb-add").onclick=()=>{add("fx-css",pc.textContent);say("Added to your CSS ♡");};
+}
 })();
 </script>
 </body>
