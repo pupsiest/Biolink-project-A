@@ -545,6 +545,8 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
 .nb-links .plink{border:0!important;box-shadow:none!important}.nb-alts .halt{border:0!important;box-shadow:none!important}.nb-badges .pbadge{border:0!important;box-shadow:none!important}.nb-deco .dsec{border:0!important;box-shadow:none!important}
 .nb-all .pvcard,.nb-all .pvcard *,.nb-all .pvdeco *{border:0!important;box-shadow:none!important}
 
+/* links: just the icon, no tile behind it */
+#pv.lk-bare .plink{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* ===== v2 additions ===== */
 .pv{isolation:isolate;border:0;border-radius:22px;padding:30px 14px;background-image:none}
 body.public .pv,body.visiting .pv{border-radius:0}
@@ -754,6 +756,7 @@ body.public .ent{position:fixed;top:0;left:0;right:0;bottom:auto;height:100vh;he
   <div><div class="lbl">Where your links show</div><div class="chips" id="l-where"></div>
    <small>Apart = links become their own section under your card (like a list of wide rows). Move or recolor it in the Decor section.</small></div>
   <div><div class="lbl">Where extra sections show (guestbook, etc.)</div><div class="chips" id="d-where"></div></div>
+  <div class="scard"><label class="srow"><span><b>Just the icons</b><small>Makes the tile behind each link icon transparent, with no border, so only the app icon shows.</small></span><input type="checkbox" class="sw" role="switch" id="l-bare"></label></div>
   <div id="lrows" style="display:grid;gap:12px"></div>
   <button class="pill ghost" id="addlink" type="button">+ Add a link</button>
   <div class="scard" id="ls-card"><b>Link stats</b><small>How many times visitors tapped each link. Your own taps don't count.</small><button type="button" class="pill sm" id="ls-load">show my link stats</button><div id="ls-out"></div></div>
@@ -1208,7 +1211,7 @@ function renderPreview(){
  const T=THEMES[S.theme],pv=$("pv"),c=$("pvcard");
  pv.style.setProperty("--pfpbg",S.pfp?`url(${S.pfp}) center/cover no-repeat`:"");
  pv.style.background=(PATS[S.pat]?PATS[S.pat]+",":"")+T.bg;pv.style.setProperty("--pa",S.accent);pv.style.setProperty("--pt",T.t);
- pv.className="pv hv-"+S.hover;c.className="pvcard lay-"+S.layout;["alts","badges","links","deco"].forEach(k=>pv.classList.toggle("tr-"+k,!!(S.tr&&S.tr[k])));["links","alts","badges","deco","all"].forEach(k=>pv.classList.toggle("nb-"+k,!!(S.nb&&S.nb[k])));
+ pv.className="pv hv-"+S.hover;c.className="pvcard lay-"+S.layout;["alts","badges","links","deco"].forEach(k=>pv.classList.toggle("tr-"+k,!!(S.tr&&S.tr[k])));["links","alts","badges","deco","all"].forEach(k=>pv.classList.toggle("nb-"+k,!!(S.nb&&S.nb[k])));pv.classList.toggle("lk-bare",!!(S.lk&&S.lk.bare));if(S.lk&&S.lk.bare)pv.classList.add("nb-links");
  c.style.background=`rgba(${T.c},${S.op/100})`;c.style.backdropFilter=c.style.webkitBackdropFilter=`blur(${S.bl}px)`;
  const links=S.links.filter(l=>l.on&&l.t.trim()).map(l=>`<a class="plink" ${linkAttr(l)} aria-label="${esc(l.t)}">${icoHTML(l.p||"link")}<span class="t">${esc(l.t)}</span></a>`).join("");
  c.innerHTML=`<div class="pfpw" style="${pbdStyle()}"><div class="pfp" data-shape="${S.shape}"></div></div>
@@ -1256,7 +1259,7 @@ function pickerHTML(i,cur){
  const btn=([v,n])=>`<button type="button" class="itile" data-ic="${i}" data-v="${v}" aria-label="${n}" title="${n}" aria-pressed="${cur===v}">${icoHTML(v)}</button>`;
  return `<div class="picker"><div class="plabel">Apps</div><div class="pgrid">${PLAT.map(btn).join("")}</div><div class="plabel">Fun</div><div class="pgrid">${CUTE.map(btn).join("")}</div></div>`;
 }
-function renderLinks(){
+function renderLinks(){{const lb=document.getElementById("l-bare");if(lb)lb.checked=!!(S.lk&&S.lk.bare);}
  $("lrows").innerHTML=S.links.map((l,i)=>`<div class="lrow">
   <div class="lbtns" style="flex-wrap:nowrap"><button type="button" class="itile" data-pick="${i}" aria-expanded="${S.pick===i}" aria-label="Choose icon">${icoHTML(l.p||"link")}</button>
   <input aria-label="Link title" data-i="${i}" data-k="t" value="${esc(l.t)}" placeholder="Link title" style="flex:1;min-width:0"></div>
@@ -1276,6 +1279,7 @@ $("lrows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
  if(b.dataset.del!==undefined)S.links.splice(+b.dataset.del,1);
  else if(b.dataset.mv!==undefined){const i=+b.dataset.mv,j=i+ +b.dataset.d;if(j<0||j>=S.links.length)return;[S.links[i],S.links[j]]=[S.links[j],S.links[i]];}
  renderLinks();renderPreview();});
+$("l-bare").onchange=e=>{S.lk=S.lk||{};S.lk.bare=e.target.checked;renderPreview();};
 $("addlink").onclick=()=>{if(S.links.length>=12)return;S.links.push({t:"new link",u:"",on:true,p:"link"});renderLinks();renderPreview();};
 
 function renderChoices(){
@@ -1421,10 +1425,10 @@ const bdIcon=(k,img)=>img?`<img class="bi" src="${esc(img)}" alt="">`:(BG[k]?`<s
 function bdInk(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||"");if(!m)return "#2b1a26";const n=parseInt(m[1],16),l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;return l>.62?"#2b1a26":"#fff";}
 function bdPill(x){const b=bdN(x),o=S.bdo||{},st=b.s||o.st||"soft",k=b.k||BDI[b.n]||"star",c=b.c||o.cc||"";
  const sty=c?`--bc:${c};--bt:${bdInk(c)};--bsc:color-mix(in srgb,${c} 35%,#2b1a26);`:"";
- return `<span class="pbadge bs-${st}${b.io?" io":""}" style="${sty}"${b.io?` aria-label="${esc(b.n)}" title="${esc(b.n)}"`:""}>${o.ic===false&&!b.io?"":bdIcon(k,b.img)}${b.io?"":esc(b.n)}</span>`;}
+ return `<span class="pbadge bs-${st}${b.io?" io":""}" style="${sty}"${b.io?` aria-label="${esc(b.n)}" role="button" tabindex="0" data-bn="${esc(b.n)}"`:""}>${o.ic===false&&!b.io?"":bdIcon(k,b.img)}${b.io?"":esc(b.n)}</span>`;}
 function spPill(k){const v=(S.sbo||{})[k]||{};if(v.off)return"";const d=SPECIAL[k];
- if(v.c||v.s||d[2])return bdPill({n:v.n||d[1],k:v.k||d[0],c:v.c||d[2],s:v.s,img:v.img,io:v.io});
- const n=v.n||d[1];return `<span class="pbadge sp${v.io?" io":""}"${v.io?` aria-label="${esc(n)}" title="${esc(n)}"`:""}>${bdIcon(v.k||d[0],v.img)}${v.io?"":esc(n)}</span>`;}
+ if(v.c||v.s||d[2])return bdPill({n:v.n||d[1],k:v.k||d[0],c:v.c||d[2],s:v.s,img:v.img,io:v.io}).replace('<span class="pbadge','<span data-bs="'+esc(k)+'" class="pbadge');
+ const n=v.n||d[1];return `<span data-bs="${esc(k)}" class="pbadge sp${v.io?" io":""}"${v.io?` aria-label="${esc(n)}" role="button" tabindex="0"`:""}>${bdIcon(v.k||d[0],v.img)}${v.io?"":esc(n)}</span>`;}
 function badgesHTML(){const o=S.bdo||{};if(o.hide)return"";
  const sp=(S.sbd||[]).filter(k=>SPECIAL[k]).map(spPill).filter(Boolean),own=(S.pbd||[]).filter(x=>!bdN(x).off).map(bdPill);
  return sp.length+own.length?`<div class="pvbadges bz-${o.z||"m"}">${sp.concat(own).join("")}</div>`:"";}
@@ -2364,6 +2368,60 @@ setInterval(()=>{
   box.classList.add("fade");
   setTimeout(()=>{FIDX=(FIDX+3)%FALL.length;renderFeatured();box.classList.remove("fade");},350);
 },6000);
+})();
+</script>
+<script>
+/* badge info box: hover (computer) or tap (phone) an icon-only badge to see its name, a short note and how rare it is */
+(function(){
+const st=document.createElement("style");st.textContent=`
+#btip{position:fixed;z-index:9998;left:0;top:0;max-width:min(260px,86vw);background:#fff;color:#8a6a80;border:2px solid #f3d9ec;border-radius:16px;padding:10px 14px;box-shadow:0 10px 28px rgba(80,40,70,.22);font:500 .85rem/1.35 "Quicksand",system-ui,sans-serif;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#btip.on{opacity:1;transform:none}
+#btip b{display:block;font-size:.98rem;color:#6e4d63}
+#btip .bt-i{margin:2px 0 7px}
+#btip .bt-r{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.78rem}
+#btip .bt-t{padding:1px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em;font-size:.68rem;background:var(--tc,#fde6f5);color:#5b3b50}
+#btip .bt-bar{height:5px;border-radius:99px;background:#f6e6f0;margin-top:7px;overflow:hidden}
+#btip .bt-bar i{display:block;height:100%;background:var(--tcd,#e08cbd);border-radius:99px}
+.pbadge.io{cursor:pointer}`;
+document.head.appendChild(st);
+const tip=document.createElement("div");tip.id="btip";tip.setAttribute("role","tooltip");document.body.appendChild(tip);
+const INFO_SP={admin:"Runs needy.cc.",staff:"Part of the needy team.",founder:"Here from the very beginning.",verified:"Confirmed to be who they say they are.",friend:"A friend of the needy team.",vip:"A very important needy.",early:"Joined in the early days.",supporter:"Helps keep needy going."};
+const INFO_CAT={Cute:"Soft, sweet energy.",Neutral:"A little about who they are.",Masc:"Bold, confident energy.",Cash:"Money-minded energy.",Dark:"Moody, edgy energy."};
+const TIERS=[[1,"legendary","#ffe8a8","#e0a000"],[3,"epic","#e6d9fa","#8a63d2"],[10,"rare","#d3e6fb","#4a8fd6"],[25,"uncommon","#d6f2e3","#4da77a"],[101,"common","#ece7f0","#9a8fa3"]];
+let cur=null,RC=null,RT=0,RP=null;
+/* counts how many pages have each badge (cached for 5 minutes) */
+function loadRarity(){if(RC&&Date.now()-RT<300000)return Promise.resolve(RC);if(RP)return RP;
+ RP=(async()=>{try{
+  const r=await sb.from("profiles").select("badges,pbd:page->pbd,sbo:page->sbo").eq("banned",false).limit(2000);if(r.error)throw r.error;
+  const rows=r.data||[],own={},sp={};
+  rows.forEach(p=>{const so=p.sbo&&typeof p.sbo==="object"?p.sbo:{};
+   (Array.isArray(p.badges)?p.badges:[]).forEach(k=>{if(!(so[k]&&so[k].off))sp[k]=(sp[k]||0)+1;});
+   const seen=new Set();(Array.isArray(p.pbd)?p.pbd:[]).forEach(x=>{const o=typeof x==="string"?{n:x}:x;if(o&&o.n&&!o.off)seen.add(String(o.n).toLowerCase());});
+   seen.forEach(n=>{own[n]=(own[n]||0)+1;});});
+  RC={total:rows.length,own,sp};RT=Date.now();return RC;
+ }catch(_){return null;}finally{RP=null;}})();return RP;}
+function info(el){const sp=el.dataset.bs,name=el.getAttribute("aria-label")||el.dataset.bn||"badge";
+ if(sp)return{name,text:INFO_SP[sp]||"A special badge from the needy team.",kind:"sp",key:sp};
+ const low=String(el.dataset.bn||name).toLowerCase();let cat=null;try{for(const g in GB)if(GB[g].includes(low))cat=g;}catch(_){}
+ return{name,text:cat?INFO_CAT[cat]:"A custom badge picked by this page's owner.",kind:"own",key:low};}
+function place(el){const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(innerWidth-w-8,x));let y=r.top-h-10;if(y<8)y=r.bottom+10;tip.style.left=x+"px";tip.style.top=y+"px";}
+function hide(){cur=null;tip.classList.remove("on");}
+async function show(el){cur=el;const d=info(el);
+ tip.innerHTML=`<b>${esc(d.name)}</b><div class="bt-i">${esc(d.text)}</div><div class="bt-r">checking how rare it is…</div>`;
+ tip.classList.add("on");place(el);
+ const R=await loadRarity();if(cur!==el)return;const box=tip.querySelector(".bt-r");if(!box)return;
+ if(!R||!R.total){box.textContent="rarity isn't available right now";place(el);return;}
+ const n=(d.kind==="sp"?R.sp:R.own)[d.key]||0;
+ if(!n){box.textContent="rarity shows up once this badge is saved";place(el);return;}
+ const p=n/R.total*100,t=TIERS.find(x=>p<x[0]),pt=p<10?p.toFixed(1):String(Math.round(p));
+ box.innerHTML=`<span class="bt-t" style="--tc:${t[2]}">${t[1]}</span><span>${pt}% of pages have this</span>`;
+ box.insertAdjacentHTML("afterend",`<div class="bt-bar"><i style="width:${Math.max(3,Math.min(100,p))}%;--tcd:${t[3]}"></i></div>`);
+ place(el);}
+const HOV=matchMedia("(hover:hover)").matches,badge=e=>e.target.closest&&e.target.closest(".pbadge.io");
+if(HOV)document.addEventListener("mouseover",e=>{const b=badge(e);if(b&&b!==cur)show(b);else if(!b&&cur)hide();});
+document.addEventListener("click",e=>{const b=badge(e);if(!b){hide();return;}if(HOV)return;cur===b?hide():show(b);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hide();if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".pbadge.io")){e.preventDefault();cur===e.target?hide():show(e.target);}});
+addEventListener("scroll",hide,true);addEventListener("resize",hide);
 })();
 </script>
 </body>
