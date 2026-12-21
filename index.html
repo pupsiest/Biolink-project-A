@@ -632,7 +632,6 @@ body.public .pv,body.visiting .pv{border-radius:0}
   <p class="note" id="h-for"></p>
   <div><div class="lbl">How your other handles look</div><div class="chips" id="alt-st"></div></div>
   <div><div class="lbl">Transparent backgrounds</div><div class="chips" id="tr-list"></div><small>Turns the fill off and keeps a soft outline.</small></div>
-  <div><div class="lbl">Turn borders off</div><div class="chips" id="nb-list"></div><small>Pick what should have no outline. "Everything" removes them all.</small></div>
   <label>Display name<input id="f-name" maxlength="30"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Name effect</div><div class="chips" id="fxs"></div></div>
   <div id="bd-sec"><div style="font-weight:700;margin-bottom:4px">Badges</div>
@@ -686,7 +685,6 @@ body.public .pv,body.visiting .pv{border-radius:0}
     <label>Name color<input type="color" data-col="name" value="#8a6a80"></label>
     <label>Link tile color<input type="color" data-col="tile" value="#f8cfed"></label>
     <label>Link icon color<input type="color" data-col="icon" value="#8a6a80"></label>
-    <label>Card border color<input type="color" data-col="bdc" value="#f8cfed"></label>
    </div>
    <button class="pill sbtn" type="button" id="col-reset">Reset all colors</button>
   </details>
@@ -694,10 +692,6 @@ body.public .pv,body.visiting .pv{border-radius:0}
   <div><div class="lbl">Font</div><div class="chips" id="fonts"></div></div>
   <div><div class="lbl">Background pattern</div><div class="chips" id="pats"></div></div>
   <div><div class="lbl">Falling particles</div><div class="chips" id="parts"></div></div>
-  <div><div class="lbl">Card border</div><div class="chips" id="bds"></div></div>
-  <div><div class="lbl">Card border thickness</div><input type="range" id="bw" min="1" max="8" value="3" aria-label="Card border thickness"></div>
-  <div><div class="lbl">Little assets border</div><div class="chips" id="abs"></div><small>Link tiles, handle pills and badges. Plain means no outline.</small>
-   <label>Asset border color<input type="color" id="ab-c" value="#f8cfed"></label><label>Asset border thickness<input type="range" id="ab-w" min="1" max="6" value="2" aria-label="Asset border thickness"></label></div>
   <label>Card corners<input type="range" id="f-rad" min="0" max="44"></label>
   </details>
   <details class="grp"><summary>Effects &amp; CSS playground</summary>
@@ -717,6 +711,13 @@ body.public .pv,body.visiting .pv{border-radius:0}
   <h2>Layout</h2>
   <div class="chips" id="layouts"></div>
   <p class="note" id="lay-desc"></p>
+  <div class="lbl" style="margin-top:14px">Borders</div>
+  <div><div class="lbl">Card border</div><div class="chips" id="bds"></div></div>
+  <label>Card border color<input type="color" data-col="bdc" value="#f8cfed"></label>
+  <div><div class="lbl">Card border thickness</div><input type="range" id="bw" min="1" max="8" value="3" aria-label="Card border thickness"></div>
+  <div><div class="lbl">Little assets border</div><div class="chips" id="abs"></div><small>Link tiles, handle pills and badges. Plain means no outline.</small>
+   <label>Asset border color<input type="color" id="ab-c" value="#f8cfed"></label><label>Asset border thickness<input type="range" id="ab-w" min="1" max="6" value="2" aria-label="Asset border thickness"></label></div>
+  <div><div class="lbl">Turn borders off</div><div class="chips" id="nb-list"></div><small>Pick what should have no outline. "Everything" removes them all.</small></div>
   <div class="lbl" style="margin-top:12px">Fun extras</div><div class="chips" id="xtras"></div>
   <div style="font-weight:700">Show or hide parts</div>
   <label class="tog"><input type="checkbox" data-sec="bio">Bio</label>
