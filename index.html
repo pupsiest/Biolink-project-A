@@ -735,6 +735,21 @@ body.public .ent{position:fixed;top:0;left:0;right:0;bottom:auto;height:100vh;he
 @keyframes ldtr{0%{opacity:.95;transform:translate(var(--x),var(--y)) translate(-50%,-50%) scale(.6)}100%{opacity:0;transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) - 38px)) translate(-50%,-50%) scale(1.15)}}
 @media (max-width:720px){.why{grid-template-columns:1fr}.bub{right:auto;left:55%}}
 @media (prefers-reduced-motion:reduce){.hdeco i,.tick-in,.hero .mwrap:hover img.mascot{animation:none}.tick{overflow-x:auto}}
+
+/* mobile overflow fix: stop wide rows (ticker, look picker) from stretching the page grid */
+html,body{max-width:100%;overflow-x:clip}
+.wrap{grid-template-columns:minmax(0,1fr)}
+.wrap>*{min-width:0;max-width:100%}
+.tick,.tpl-row{max-width:100%}
+.tpl-row{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.claim .handle-row{flex:1 1 180px}
+@media (max-width:720px){
+ .hero-main{padding:22px 18px;gap:8px}
+ .intro p{max-width:100%}
+ .claim{max-width:100%}
+ .claim .pill{flex:1 1 100%;text-align:center}
+ .actions{margin-top:18px}
+}
 </style>
 </head>
 <body>
