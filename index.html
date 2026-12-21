@@ -1081,7 +1081,7 @@ html,body{max-width:100%;overflow-x:clip}
   <div><div class="lbl">Player corner</div><div class="chips" id="m-corner"></div></div>
   <label class="sbtn pill">upload a song<input type="file" accept="audio/*" id="m-file" hidden></label>
   <label>Track title<input id="m-title" type="text" maxlength="40" placeholder="shown in the player"></label>
-  <label>Start the song at<input id="m-st" type="text" inputmode="numeric" maxlength="8" placeholder="0:00 (like 1:05)" autocomplete="off"><small>Works for YouTube links and uploaded songs. Apple search results are only 30 seconds long, so there it picks where inside those 30 seconds the clip starts.</small></label>
+  <label>Start the song at<input id="m-st" type="text" inputmode="text" enterkeyhint="done" maxlength="10" placeholder="0:00 (like 1:05)" autocomplete="off"><small>Works for YouTube links and uploaded songs. Apple search results are only 30 seconds long, so there it picks where inside those 30 seconds the clip starts.</small></label>
   <label>Starting volume <span id="m-vol-v">45</span><input type="range" id="m-vol" min="0" max="100" value="45"></label>
   <div><div class="lbl">Cover art</div><div class="chips" id="m-cov"></div><label class="sbtn pill" id="m-covl" hidden>choose cover<input type="file" accept="image/*" id="m-covf" hidden></label><small>Automatic uses the song's own cover once your backend can read it. Until then it shows a music note.</small></div>
   <label class="tog"><input type="checkbox" id="m-glass" checked>Translucent (glass) pill player</label>
@@ -1794,10 +1794,11 @@ $("fx-try").innerHTML=TRY.map(([n],i)=>`<button type="button" data-i="${i}">+ ${
 $("fx-try").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=$("fx-css");t.value+=(t.value?"\n":"")+TRY[b.dataset.i][1];t.dispatchEvent(new Event("input"));};}
 const AUD=new Audio();AUD.loop=true;
 /* start point ("1:05" or seconds). Apple previews are 30s long, so there it picks a spot inside the clip. */
-const parseT=v=>{v=String(v||"").trim();if(!v)return 0;const p=v.split(":");if(p.length>3||p.some(x=>x===""||isNaN(+x)))return 0;return Math.max(0,Math.floor(p.reduce((a,x)=>a*60+ +x,0)));};
+const parseT=v=>{v=String(v||"").trim().toLowerCase().replace(/[.;]/g,":");if(!v)return 0;const hm=/^(?:(\d+)h)?\s*(?:(\d+)m(?:in)?)?\s*(?:(\d+)s(?:ec)?)?$/.exec(v);if(hm&&/[hms]/.test(v))return (+hm[1]||0)*3600+(+hm[2]||0)*60+(+hm[3]||0);const p=v.split(":");if(p.length>3||p.some(x=>x===""||isNaN(+x)))return 0;return Math.max(0,Math.floor(p.reduce((a,x)=>a*60+ +x,0)));};
 const fmtT=n=>{n=Math.max(0,n|0);return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");};
 const mStart=()=>{const n=(S.mus&&S.mus.start)||0;if(S.mus&&S.mus.src&&!S.mus.yt&&AUD.duration&&isFinite(AUD.duration))return Math.min(n,Math.max(0,AUD.duration-3));return n;};
-function audStart(){AUD.loop=!(S.mus.start>0);try{AUD.currentTime=mStart();}catch(_){}}
+function audSeek(){const go=()=>{try{AUD.currentTime=mStart();}catch(_){}};if(AUD.readyState>=1)go();else AUD.addEventListener("loadedmetadata",go,{once:true});}
+function audStart(){AUD.loop=!(S.mus.start>0);audSeek();}
 function audFresh(){if(AUD._fresh){AUD._fresh=0;audStart();}else AUD.loop=!(S.mus.start>0);}
 function setStart(n){S.mus.start=n;const i=document.getElementById("m-st");if(i)i.value=n?fmtT(n):"";}
 AUD.addEventListener("loadstart",()=>{AUD._fresh=1;});
@@ -1808,7 +1809,7 @@ const YT_OK=/^[\w-]{11}$/,SP_OK=/^(track|album|playlist|episode):[A-Za-z0-9]{10,
 function ytApi(cb){if(window.YT&&YT.Player)return cb();(window._ytq=window._ytq||[]).push(cb);if(YTLOADING)return;YTLOADING=true;const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){try{prev&&prev();}catch(_){}(window._ytq||[]).splice(0).forEach(f=>f());};const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";document.head.appendChild(sc);}
 function ytMake(id){let box=document.getElementById("ytp");if(!box){box=document.createElement("div");box.id="ytp";box.style.cssText="position:fixed;left:-9999px;top:0;width:200px;height:200px;pointer-events:none;opacity:0";box.innerHTML='<div id="ytp-i"></div>';document.body.appendChild(box);}
  YTP=new YT.Player("ytp-i",{width:200,height:200,videoId:id,playerVars:{playsinline:1,start:(S.mus.start||0),controls:0,disablekb:1,fs:0,rel:0,origin:location.origin},events:{
-  onReady:()=>{YTR=true;try{YTP.setVolume(S.mus.vol);if(YTID&&YTID!==id)YTP.cueVideoById({videoId:YTID,startSeconds:S.mus.start||0});if(YTWANT){YTWANT=false;YTP.playVideo();}}catch(_){}},
+  onReady:()=>{YTR=true;try{YTP.setVolume(S.mus.vol);const vid=YTID||id;if(YTWANT){YTWANT=false;YTP.loadVideoById({videoId:vid,startSeconds:S.mus.start||0});}else YTP.cueVideoById({videoId:vid,startSeconds:S.mus.start||0});}catch(_){}},
   onStateChange:e=>{YTST=e.data;if(e.data===0){try{YTP.seekTo(S.mus.start||0);YTP.playVideo();}catch(_){}}renderPlayer();},
   onError:()=>{YTST=-1;renderPlayer();toast("That video can't play outside YouTube, try another one ♡");}}});}
 function ytLoad(id){if(!YT_OK.test(id||""))return;YTID=id;ytApi(()=>{if(!YTP)ytMake(id);else if(YTR){try{if(YTP.getVideoData().video_id!==id)YTP.cueVideoById({videoId:id,startSeconds:S.mus.start||0});}catch(_){}}});}
@@ -1852,7 +1853,7 @@ $("m-covf").onchange=e=>getImg(e.target,u=>{S.mus.coverUrl=u;renderPlayer();});
 $("m-title").oninput=e=>{S.mus.title=e.target.value;renderPlayer();};
 $("m-st").onchange=e=>{const n=parseT(e.target.value);S.mus.start=n;e.target.value=n?fmtT(n):"";
  if(S.mus.yt){try{if(YTP&&YTR){if(isPlaying())YTP.seekTo(n,true);else YTP.cueVideoById({videoId:S.mus.yt,startSeconds:n});}}catch(_){}}
- else if(S.mus.src){AUD.loop=!(n>0);if(!AUD.paused){try{AUD.currentTime=mStart();}catch(_){}}else AUD._fresh=1;}
+ else if(S.mus.src){AUD.loop=!(n>0);if(!AUD.paused)audSeek();else AUD._fresh=1;}
  toast(n?"starts at "+fmtT(n)+" ♡":"starts at the beginning ♡");};
 $("m-vol").oninput=e=>{S.mus.vol=+e.target.value;$("m-vol-v").textContent=S.mus.vol;AUD.volume=S.mus.vol/100;ytVol();};
 $("m-glass").onchange=e=>{S.mus.glass=e.target.checked;renderPlayer();};
@@ -2767,9 +2768,9 @@ window.mlCur=function(){const M=S.mus;cur.innerHTML=(M.yt||M.sp)?`using ${M.yt?"
 cur.addEventListener("click",e=>{if(!e.target.closest("#ml-rm"))return;const M=S.mus;M.yt=M.sp="";stopYT();mlCur();renderPlayer();});
 add.onclick=async()=>{
   const r=parse(q.value);if(!r)return toast("That doesn't look like a YouTube or Spotify song link ♡");
-  const M=S.mus,tm=(q.value.match(/[?&#](?:t|start)=(\d+)/)||[])[1];AUD.pause();M.src="";stopYT();
+  const M=S.mus,tm=parseT(((q.value.match(/[?&#](?:t|start)=([0-9hms]+)/i)||[])[1]||"").replace(/^(\d+)$/,"$1s"));AUD.pause();M.src="";stopYT();
   if(r.sp){M.sp=r.sp;M.yt="";mRows();mlCur();renderPlayer();q.value="";return toast("Spotify player added ♡ tap play on it");}
-  M.yt=r.yt;M.sp="";setStart(tm?+tm:0);M.coverUrl="https://i.ytimg.com/vi/"+r.yt+"/hqdefault.jpg";M.cover="mine";
+  M.yt=r.yt;M.sp="";setStart(tm||0);M.coverUrl="https://i.ytimg.com/vi/"+r.yt+"/hqdefault.jpg";M.cover="mine";
   ytLoad(r.yt);mRows();mlCur();renderPlayer();ytGo(true);q.value="";toast("YouTube song added ♡");
   try{const d=await (await fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+r.yt))).json();
     if(d&&d.title&&M.yt===r.yt){M.title=d.title.slice(0,40);document.getElementById("m-title").value=M.title;renderPlayer();}}catch(_){}
