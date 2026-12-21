@@ -322,9 +322,9 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
 @keyframes holo{to{background-position:0 0,300% 300%}}
 .lay-tcard::before{content:"\2605  LEGENDARY  \2605";display:block;font-weight:700;font-size:.7rem;letter-spacing:.18em;margin-bottom:8px}
 .lay-tcard .pvstats{justify-content:center;border-top:2px solid var(--pa);padding-top:8px}
-.lay-lock{background:linear-gradient(160deg,#2b2140,#6c4a8f)!important;color:#fff;border-radius:34px!important}
+.lay-lock{border-radius:34px!important}.lay-lock:not(.lsync){background:linear-gradient(160deg,#2b2140,#6c4a8f)!important;color:#fff}
 .lay-lock::before{content:attr(data-time);display:block;font-size:3.2rem;font-weight:700;line-height:1;margin:6px 0 14px}
-.lay-lock .plink{background:rgba(255,255,255,.18)!important;color:#fff;border-radius:16px;justify-content:flex-start;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lay-lock .plink{border-radius:16px;justify-content:flex-start;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.lay-lock:not(.lsync) .plink{background:rgba(255,255,255,.18)!important;color:#fff}
 .lay-bento .plinks{grid-template-columns:1fr 1fr}
 .lay-bento .plink{flex-direction:column;justify-content:center;text-align:center;min-height:84px;border-radius:22px}
 .lay-bento .plink:nth-child(1),.lay-bento .plink:nth-child(4n){grid-column:span 2;flex-direction:row}
@@ -343,6 +343,11 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
 .lay-term .pvname,.lay-term .pvhandle,.lay-term .pvbio,.lay-term .pvloc{color:#8cffb4;-webkit-text-fill-color:#8cffb4;background:none}
 .lay-term .pvhandle::before{content:"$ whoami > "}.lay-term .pvhandle::after{content:"_";animation:blk 1s steps(1) infinite}@keyframes blk{50%{opacity:0}}
 .lay-term .plink{background:none!important;color:#8cffb4;border:1px solid #8cffb4;border-radius:4px}.lay-term .plink::before{content:"> "}
+.lay-tcard.lsync{background:linear-gradient(rgba(var(--cc),.85),rgba(var(--cc),.85)) padding-box,linear-gradient(135deg,var(--pa),#fff,var(--pa),#fff,var(--pa)) border-box!important;background-size:auto,300% 300%!important}
+.lay-term.lsync{background:rgba(var(--cc),.92)!important;color:var(--pt);border-color:var(--pa)!important}
+.lay-term.lsync .pvname,.lay-term.lsync .pvhandle,.lay-term.lsync .pvbio,.lay-term.lsync .pvloc{color:var(--pt);-webkit-text-fill-color:var(--pt)}
+.lay-term.lsync .plink{color:var(--pt);border-color:var(--pa);background:color-mix(in srgb,var(--pa) 30%,transparent)!important}
+.ab-on:not(.nb-all):not(.nb-links) .plink,.ab-on:not(.nb-all):not(.nb-alts) .halt,.ab-on:not(.nb-all):not(.nb-badges) .pbadge,.ab-on:not(.nb-all):not(.nb-deco) .dsec{border:var(--ab-w,2px) var(--ab-s,solid) var(--ab-c,var(--pa))!important}
 .xt-pin .plink:first-child{transform:scale(1.1);box-shadow:0 0 0 3px var(--pa)}
 .hitc{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin:8px 0;font-family:"Space Mono",monospace}
 .hitc small{width:100%;text-align:center;opacity:.7}.hitc b{background:#2b1a26;color:#9bffb0;padding:3px 6px;border-radius:3px;font-size:.9rem}
@@ -690,6 +695,9 @@ body.public .pv,body.visiting .pv{border-radius:0}
   <div><div class="lbl">Background pattern</div><div class="chips" id="pats"></div></div>
   <div><div class="lbl">Falling particles</div><div class="chips" id="parts"></div></div>
   <div><div class="lbl">Card border</div><div class="chips" id="bds"></div></div>
+  <div><div class="lbl">Card border thickness</div><input type="range" id="bw" min="1" max="8" value="3" aria-label="Card border thickness"></div>
+  <div><div class="lbl">Little assets border</div><div class="chips" id="abs"></div><small>Link tiles, handle pills and badges. Plain means no outline.</small>
+   <label>Asset border color<input type="color" id="ab-c" value="#f8cfed"></label><label>Asset border thickness<input type="range" id="ab-w" min="1" max="6" value="2" aria-label="Asset border thickness"></label></div>
   <label>Card corners<input type="range" id="f-rad" min="0" max="44"></label>
   </details>
   <details class="grp"><summary>Effects &amp; CSS playground</summary>
@@ -1091,16 +1099,22 @@ function renderPreview(){
  ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button></div>`:""}
  ${S.xt&&S.xt.hit?`<div class="hitc"><small>visitor no.</small>${String(S.views||0).padStart(6,"0").split("").map(d=>`<b>${d}</b>`).join("")}</div>`:""}`;
  probe(c);
- c.style.borderRadius=S.rad+"px";c.style.border=(S.bd==="none"||(S.nb&&(S.nb.card||S.nb.all)))?"0":`3px ${S.bd} var(--pa)`;c.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;
+ c.style.borderRadius=S.rad+"px";c.style.border=(S.bd==="none"||(S.nb&&(S.nb.card||S.nb.all)))?"0":`${S.bd==="double"?Math.max(3,S.bw||3):(S.bw||3)}px ${S.bd} var(--pa)`;c.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;
  pv.querySelectorAll(".parts").forEach(x=>x.remove());
  if(S.part!=="none"){const a=PARTS[S.part],d=document.createElement("div");d.className="parts";d.setAttribute("aria-hidden","true");
   d.innerHTML=Array.from({length:16},(_,i)=>`<i class="p-${a[i%a.length]}" style="left:${(i*37+11)%96}%;animation-delay:${-(i*.7)%9}s;animation-duration:${7+i%5}s;font-size:${12+i%4*5}px">${PSVG[a[i%a.length]]}</i>`).join("");pv.appendChild(d);}
  applyBgm();renderDeco();applyXt(c,pv);
 }
 const XT=[["trail","Sparkle trail"],["burst","Tap hearts"],["type","Typewriter bio"],["hit","Hit counter"],["pin","Pin first link"]];
-function renderXt(){const el=$("xtras");if(!el)return;S.xt=S.xt||{};el.innerHTML=XT.map(([k,n])=>`<button type="button" data-xt="${k}" aria-pressed="${!!S.xt[k]}">${n}</button>`).join("");}
+function renderXt(){const el=$("xtras");if(!el)return;S.xt=S.xt||{};const L=["lock","tcard","term"].includes(S.layout)?[...XT,["sync","Match my theme colors"]]:XT;el.innerHTML=L.map(([k,n])=>`<button type="button" data-xt="${k}" aria-pressed="${!!S.xt[k]}">${n}</button>`).join("");
+ const a=S.ab||{},ab=$("abs");if(ab)ab.innerHTML=[["none","Plain"],["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"],["double","Double"]].map(([k,n])=>`<button type="button" data-abs="${k}" aria-pressed="${(a.s||"none")===k}">${n}</button>`).join("");
+ if($("bw"))$("bw").value=S.bw||3;if($("ab-c"))$("ab-c").value=a.c||S.accent||"#f8cfed";if($("ab-w"))$("ab-w").value=a.w||2;}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-abs]");if(!b)return;S.ab=S.ab||{};S.ab.s=b.dataset.abs;renderXt();renderPreview();});
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="ab-c"||t.id==="ab-w"){S.ab=S.ab||{};if(t.id==="ab-c")S.ab.c=t.value;else S.ab.w=+t.value;renderPreview();}else if(t.id==="bw"){S.bw=+t.value;renderPreview();}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-xt]");if(!b)return;S.xt=S.xt||{};S.xt[b.dataset.xt]=!S.xt[b.dataset.xt];renderXt();renderPreview();});
-function applyXt(c,pv){const x=S.xt||{};pv.classList.toggle("xt-pin",!!x.pin);c.dataset.time=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}).replace(/\s?[AP]M/i,"");
+function applyXt(c,pv){const x=S.xt||{},ab=S.ab||{},on=!!ab.s&&ab.s!=="none";pv.classList.toggle("xt-pin",!!x.pin);c.classList.toggle("lsync",!!x.sync);c.style.setProperty("--cc",THEMES[S.theme].c);
+ pv.classList.toggle("ab-on",on);if(on){pv.style.setProperty("--ab-s",ab.s);pv.style.setProperty("--ab-w",(ab.s==="double"?Math.max(3,ab.w||2):(ab.w||2))+"px");if(ab.c)pv.style.setProperty("--ab-c",ab.c);else pv.style.removeProperty("--ab-c");}
+ c.dataset.time=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}).replace(/\s?[AP]M/i,"");
  const bio=c.querySelector(".pvbio");if(x.type&&visiting&&bio&&window._tyFor!==S.handle){window._tyFor=S.handle;const t=bio.textContent;bio.textContent="";let i=0;clearInterval(window._ty);window._ty=setInterval(()=>{bio.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(window._ty);},35);}}
 function fxBit(x,y,k,sp){const d=document.createElement("i");d.className="fxbit";d.style.cssText=`left:${x-8}px;top:${y-8}px;color:${S.accent};--dx:${(Math.random()-.5)*sp}px;--dy:${-20-Math.random()*sp}px`;d.innerHTML=PSVG[k];document.body.appendChild(d);setTimeout(()=>d.remove(),950);}
 let _lt=0;$("pv").addEventListener("pointermove",e=>{if(!(S.xt&&S.xt.trail)||e.pointerType==="touch")return;const n=Date.now();if(n-_lt<60)return;_lt=n;fxBit(e.clientX,e.clientY,"sparkle",30);});
@@ -1140,7 +1154,7 @@ function renderChoices(){
  const row=(id,list,k)=>$(id).innerHTML=list.map(([v,n])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${n}</button>`).join("");
  row("pats",[["none","None"],["dots","Dots"],["stripes","Stripes"],["gingham","Gingham"],["grid","Grid"],["checker","Checker"],["carbon","Carbon"],["blueprint","Blueprint"]],"pat");
  row("parts",[["none","None"],["sparkles","Sparkles"],["hearts","Hearts"],["petals","Petals"],["snow","Snow"],["stars","Stars"],["bolts","Bolts"],["embers","Embers"]],"part");
- row("bds",[["none","None"],["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"]],"bd");
+ row("bds",[["none","None"],["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"],["double","Double"]],"bd");
  row("fonts",Object.keys(FONTS).map(k=>[k,`<span style="font-family:'${FONTS[k]}'">${FONTS[k]}</span>`]),"font");
  $("hovers").innerHTML=HOVERS.map(h=>`<button type="button" data-hv="${h}" aria-pressed="${S.hover===h}">${h}</button>`).join("");
 }
