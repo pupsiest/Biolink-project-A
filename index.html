@@ -2301,6 +2301,8 @@ $("n-chat").onchange=async e=>{if(ME){await sb.from("profiles").update({chat_ope
 
 /* true when the person looking at the page is its owner (logged in, or logged out on a browser that logged in before) */
 function isMine(owner,h){try{if(ME&&ME.id===owner.id)return true;const m=JSON.parse(localStorage.getItem("needy_mine")||"[]");return m.includes(h)||m.includes(owner.handle);}catch(_){return false;}}
+/* count a visitor at most once per page every 30 minutes, so refreshing doesn't pump the view count */
+function seenRecently(h){try{const k="needy_seen_"+h,t=+localStorage.getItem(k)||0,n=Date.now();if(n-t<18e5)return true;localStorage.setItem(k,n);return false;}catch(_){return false;}}
 function vid(){try{let v=localStorage.getItem("needy_vid");if(!v){v=crypto.randomUUID();localStorage.setItem("needy_vid",v);}return v;}catch(x){return "anon-"+Math.random().toString(36).slice(2);}}
 function bootR(){if(window._r&&!window._rd){window._rd=1;bootDone();}}
 async function route(){try{await _route();}finally{bootR();}}
@@ -2318,7 +2320,7 @@ async function _route(){const h=pathH();if(!isHandle(h))return;
  const data=owner;S=PAGES[h];editH=h;visiting=true;
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");document.body.classList.add("visiting","public");
  bindAudio();renderPreview();bootR();document.title=(S.name||h)+" · needy";
- (isMine(owner,h)?Promise.resolve({}):sb.rpc("add_view",{p_handle:owner.handle,p_page_handle:h,p_visitor:vid(),p_referrer:document.referrer||null,p_device:dev(),p_domain:location.hostname})).then(r=>{if(r.error)console.error("add_view:",r.error.message);});
+ (isMine(owner,h)||seenRecently(h)?Promise.resolve({}):sb.rpc("add_view",{p_handle:owner.handle,p_page_handle:h,p_visitor:vid(),p_referrer:document.referrer||null,p_device:dev(),p_domain:location.hostname})).then(r=>{if(r.error)console.error("add_view:",r.error.message);});
  try{if(S.ent&&S.ent.on)playEntrance();}catch(x){}
  window.PUBH=owner.handle;
  if(ME){const r=await sb.from("page_likes").select("page").eq("page",owner.id);S._liked=!!(r.data&&r.data.length);renderPreview();}
