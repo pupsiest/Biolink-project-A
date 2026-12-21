@@ -1454,10 +1454,10 @@ function rbWidget(){const c=$("pvcard");let w=document.getElementById("rbw");con
  const top=mk("div",null,"display:flex;gap:12px;align-items:center");
  if(d.avatar&&/^https:\/\//.test(d.avatar)){const im=mk("img",null,"width:84px;height:84px;border-radius:18px;object-fit:cover;background:rgba(0,0,0,.08);flex:none");im.src=d.avatar;im.alt="";top.appendChild(im);}
  const t=mk("div",null,"min-width:0;display:grid;gap:2px");t.append(mk("div",d.display,"font-weight:800;overflow:hidden;text-overflow:ellipsis"),mk("div","@"+d.username,"opacity:.7;font-size:.85rem"));
- if(S.rbp)t.append(mk("div","Avatar worth R$ "+d.total.toLocaleString(),"font-weight:700;margin-top:4px"),...(d.unpriced?[mk("small","+ "+d.unpriced+" free or off-sale item"+(d.unpriced>1?"s":"")+" not counted","opacity:.65")]:[]));
+ if(S.rbp)t.append(mk("div","Avatar worth R$ "+d.total.toLocaleString(),"font-weight:700;margin-top:4px"));
  top.appendChild(t);w.appendChild(top);
  if(S.rbi&&d.items&&d.items.length){const g=mk("div",null,"display:flex;flex-wrap:wrap;gap:6px");
-  d.items.forEach(i=>{if(!i.img||!/^https:\/\//.test(i.img))return;const im=mk("img",null,"width:44px;height:44px;border-radius:10px;background:rgba(0,0,0,.08)");im.src=i.img;im.alt=i.name;im.loading="lazy";im.title=i.name+(S.rbp&&i.sale&&i.price>0?" \u00b7 R$ "+i.price:"");g.appendChild(im);});w.appendChild(g);}
+  d.items.forEach(i=>{if(!i.img||!/^https:\/\//.test(i.img))return;const im=mk("img",null,"width:38px;height:38px;border-radius:10px;background:rgba(0,0,0,.08)");im.src=i.img;im.alt=i.name;im.loading="lazy";im.title=i.name+(S.rbp&&i.sale&&i.price>0?" \u00b7 R$ "+i.price:"");g.appendChild(im);});w.appendChild(g);}
 }
 window.DC_API=window.DC_API||""; // paste your bot URL here once it is running, e.g. "https://needy-bot.up.railway.app"
 const DCC={};
@@ -1491,9 +1491,13 @@ function dcText(id){const d=DCC[id];if(!d)return "discord \u2026";if(d.err)retur
  if(d.listening_to_spotify&&d.spotify)t="listening to "+d.spotify.song+" \u00b7 "+d.spotify.artist;
  else{const g=a.find(x=>x.type===0);const c=a.find(x=>x.type===4&&x.state);if(g)t="playing "+g.name;else if(c)t=c.state;}
  return dot+" "+t;}
-async function dcRefresh(){const els=[...document.querySelectorAll(".pvdc")];
- for(const el of els){const id=el.dataset.id,c=DCC[id];
-  if(!c||Date.now()-(c.at||0)>25000){try{const r=await fetch((window.DC_API||"https://api.lanyard.rest")+"/v1/users/"+id),j=await r.json();DCC[id]=j.success?Object.assign(j.data,{at:Date.now()}):{err:1,at:Date.now()};}catch(_){DCC[id]={err:1,at:Date.now()};}}
+const DCB={};
+async function dcRefresh(){const ids=new Set([...document.querySelectorAll(".pvdc")].map(e=>e.dataset.id));if(S.dcw&&/^\d{15,22}$/.test(S.dc||""))ids.add(S.dc);
+ for(const id of ids){const c=DCC[id];
+  if((!c||Date.now()-(c.at||0)>25000)&&!DCB[id]){DCB[id]=1;
+   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);const r=await fetch((window.DC_API||"https://api.lanyard.rest")+"/v1/users/"+id,{signal:ac.signal});clearTimeout(tm);const j=await r.json();if(!j.success)throw 0;DCC[id]=Object.assign(j.data,{at:Date.now()});}
+   catch(_){DCC[id]=c&&!c.err?Object.assign(c,{at:Date.now()}):{err:1,at:Date.now()};}
+   DCB[id]=0;}
   document.querySelectorAll('.pvdc[data-id="'+id+'"]').forEach(e=>{e.textContent=dcText(id);});dcWidget();}}
 {const _rp=renderPreview;renderPreview=function(){const r=_rp.apply(this,arguments);try{dcWidget();dcRefresh();}catch(_){}try{rbWidget();}catch(_){}return r;};}
 setInterval(dcRefresh,30000);
