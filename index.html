@@ -161,7 +161,7 @@ input[type=color]{width:100%;height:44px;border:2px solid var(--p1);border-radiu
 .bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(94vw,520px);background:var(--w,#fff);border:3px solid var(--line);border-radius:999px;display:flex;gap:4px;padding:6px;box-shadow:0 8px 24px rgba(143,106,128,.12)}
 .bnav button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 4px;font-weight:700;color:var(--mist);cursor:pointer}
 .bnav button[aria-selected=true]{background:var(--rose);color:#7d4f6c}
-.toast{right:auto;bottom:auto;margin:0;border:0;width:max-content;max-width:90vw;position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;z-index:50}
+.toast{right:auto;bottom:auto;margin:0;border:0;width:max-content;max-width:90vw;position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--w,#fff);padding:10px 20px;border-radius:999px;font-weight:700;z-index:50}
 .ico{width:22px;height:22px;display:inline-grid;place-items:center;position:relative;flex:none;font-size:.8rem}
 .ico::after{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;opacity:0}
 .ico.ok::after{opacity:1}.ico.ok b{opacity:0}
@@ -2286,7 +2286,7 @@ const ADM_CSS=`
 #adm .tcode{border:2px solid var(--p1);background:var(--p3);border-radius:14px;padding:10px 12px;display:grid;gap:3px}
 #adm .tcode code{font-weight:800;letter-spacing:.03em;word-break:break-all}
 #adm .tcode small{color:var(--mist);font-weight:600}
-#adm details.mcard{border:2px solid var(--line);border-radius:20px;background:#fff;margin-bottom:10px;overflow:hidden}
+#adm details.mcard{border:2px solid var(--line);border-radius:20px;background:var(--w,#fff);margin-bottom:10px;overflow:hidden}
 #adm details.mcard[open]{border-color:var(--rosed)}
 #adm details.mcard>summary{cursor:pointer;padding:12px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none}
 #adm details.mcard>summary::-webkit-details-marker{display:none}
@@ -2300,11 +2300,11 @@ const ADM_CSS=`
 #adm .sec{display:grid;gap:8px}
 #adm .sec>h5{margin:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mist)}
 #adm .banbox{background:#fde2e2;color:#a33;border-radius:12px;padding:8px 12px;font-weight:700}
-#adm .bdcard{border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:10px;margin-bottom:10px;background:#fff}
+#adm .bdcard{border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:10px;margin-bottom:10px;background:var(--w,#fff)}
 #adm .bdcard label{display:grid;gap:4px;font-weight:700;font-size:.85rem}
 #adm .bdcard .gvh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 #adm .bdgrid{display:flex;flex-wrap:wrap;gap:6px}
-#adm .bdgrid button{width:38px;height:38px;border-radius:12px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;color:#7d4f6c;padding:0}
+#adm .bdgrid button{width:38px;height:38px;border-radius:12px;border:2px solid var(--line);background:var(--w,#fff);display:grid;place-items:center;color:#7d4f6c;padding:0}
 #adm .bdgrid button[aria-pressed=true]{border-color:var(--rosed);background:var(--p1)}
 #adm .bdgrid .bi{width:20px;height:20px}
 `;
