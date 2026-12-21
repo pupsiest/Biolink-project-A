@@ -14,6 +14,24 @@
 .shm-desc{margin-top:3px;color:#dbdee1;overflow-wrap:anywhere}
 .shm-thumb{width:64px;height:64px;border-radius:6px;background:#3a3c42 center/cover no-repeat;flex:none}
 .shm-big{margin-top:10px;height:150px;border-radius:6px;background:#3a3c42 center/cover no-repeat}
+.subtabs{margin:0 0 14px;justify-content:center}
+/* compact handles */
+.hm-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.hm-c{font-size:.8rem;color:var(--mist);font-weight:700}
+.hrows{gap:6px}
+.hrow{flex-wrap:nowrap;gap:6px;padding:3px 6px 3px 14px;border-radius:999px;min-height:46px}
+.hrow .hn{display:flex;align-items:center;gap:8px;min-width:0;flex:1;padding:4px 0;font-size:.95rem}
+.hrow .hn .at{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .tag{font-size:.64rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--p1);color:var(--mist);flex:none}
+.hrow .tag.on{background:var(--rosed);color:#fff}
+.hact{display:flex;gap:2px;flex:none}
+.hi{width:36px;height:36px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--mist);cursor:pointer;position:relative;text-decoration:none;padding:0}
+.hi:hover{background:var(--p1);color:var(--ink)}.hi.danger:hover{color:#c0455f}
+.hi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hi.eye input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.hi.eye input:checked~svg .slash{display:none}.hi.eye input:checked~svg{color:var(--rosed)}
+.hi.eye input:focus-visible~svg{outline:2px solid var(--rosed);border-radius:6px}
+.hrow.empty{padding-left:14px}.hrow.empty .handle-row{flex:1;min-width:0}
+.hm-d{margin-top:8px}#alt-sel{width:100%}
 </style>
 <script>window._bp=0;window.bootDone=function(){if(--window._bp<=0)document.documentElement.classList.remove("boot")};(function(){try{var d=document.documentElement,p=location.pathname.replace(/^\/+|\/+$/g,""),t=0,i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(/^sb-.*-auth-token/.test(k)){t=1;break}}var h=t&&/^#edit=/.test(location.hash)?1:0,r=p&&!/\.[a-z0-9]+$/i.test(p)?1:0;window._r=r;window._t=t;window._h=h;window._bp=r+t+h;if(window._bp){d.classList.add("boot");setTimeout(function(){d.classList.remove("boot")},8000)}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -448,7 +466,7 @@ h1,h2,h3{font-family:var(--f-disp,inherit)}.lbl,.bnav button,.stabs button,small
 .hsw{margin-bottom:12px}
 /* visitor preview */
 .vbar{position:sticky;top:8px;z-index:20;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:999px;padding:6px 6px 6px 18px;margin-bottom:12px;font-weight:700;font-size:.9rem}
-body.visiting .dtop,body.visiting .panel,body.visiting .bnav,body.visiting .hsw{display:none!important}
+body.visiting .dtop,body.visiting .panel,body.visiting .bnav,body.visiting .hsw,body.visiting .subtabs{display:none!important}
 body.visiting .pv{min-height:70vh}
 .bnav{z-index:25}
 body.visiting .edbar{display:none!important}
@@ -631,18 +649,22 @@ body.public .pv,body.visiting .pv{border-radius:0}
  <div class="edbar hidden" id="edbar" role="status"></div>
  <div id="pv" class="pv" aria-label="Live preview of your page"><div id="pvcard" class="pvcard"></div><div id="pvdeco" class="pvdeco"></div></div>
 
+ <div class="chips subtabs hidden" id="subtabs" role="tablist" aria-label="Part of this tab"></div>
  <section class="panel" id="p-profile">
   <h2>Profile</h2>
-  <div id="hmgr">
-   <div style="font-weight:700;margin-bottom:4px">Your handles</div>
-   <p class="note">You start with 3. Each handle is its own page with its own look. Tap one to open its editor. Everything you change stays on that handle's page. Use the toggle to choose which of your other handles show as links on the page you're editing. Hidden handles still have their own page.</p>
+  <div id="hmgr" class="hm">
+   <div class="hm-h"><b>Your handles</b><span class="hm-c" id="h-count"></span></div>
    <div class="hrows" id="hrows"></div>
    <p class="msg" id="h-msg" aria-live="polite">Use 1 to 20 letters, numbers, or - _ ! ^</p>
-   <div class="scard" id="domlinks"><b>Your links</b><small>Every domain opens the same page. Copy one and paste it anywhere, it turns into a link to your page.</small><div id="dl-rows"></div></div>
+   <details class="grp hm-d"><summary>How handles work</summary>
+    <p class="note">Each handle is its own page with its own look. Tap a handle to edit that page. The eye picks which of your other handles show as links on the page you're editing. Hidden handles still work. Drop a handle and anyone can claim it, and you can claim it back if nobody does first.</p></details>
+   <details class="grp hm-d"><summary>How they look on my page</summary>
+    <div><div class="lbl">Style</div><div id="alt-st"></div></div>
+    <div><div class="lbl">Transparent backgrounds</div><div class="chips" id="tr-list"></div><small>Turns the fill off and keeps a soft outline.</small></div></details>
+   <details class="grp hm-d"><summary>Links to my page</summary>
+    <div id="domlinks"><small>Every domain opens the same page. Copy one and paste it anywhere, it turns into a link to your page.</small><div id="dl-rows"></div></div></details>
   </div>
   <p class="note" id="h-for"></p>
-  <div><div class="lbl">How your other handles look</div><div class="chips" id="alt-st"></div></div>
-  <div><div class="lbl">Transparent backgrounds</div><div class="chips" id="tr-list"></div><small>Turns the fill off and keeps a soft outline.</small></div>
   <label>Display name<input id="f-name" maxlength="30"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Name effect</div><div class="chips" id="fxs"></div></div>
   <div id="bd-sec"><div style="font-weight:700;margin-bottom:4px">Badges</div>
@@ -673,7 +695,7 @@ body.public .pv,body.visiting .pv{border-radius:0}
  <section class="panel hidden" id="p-links">
   <h2>Links</h2>
   <div><div class="lbl">Where your links show</div><div class="chips" id="l-where"></div>
-   <small>Apart = links become their own section under your card (like a list of wide rows). Move or recolor it in the Decor tab.</small></div>
+   <small>Apart = links become their own section under your card (like a list of wide rows). Move or recolor it in the Decor section.</small></div>
   <div><div class="lbl">Where extra sections show (guestbook, etc.)</div><div class="chips" id="d-where"></div></div>
   <div id="lrows" style="display:grid;gap:12px"></div>
   <button class="pill ghost" id="addlink" type="button">+ Add a link</button>
@@ -873,14 +895,11 @@ body.public .pv,body.visiting .pv{border-radius:0}
 
  <button id="s-open" class="gear" type="button" aria-label="Open settings">&#9881;</button>
  <nav class="bnav" role="tablist" aria-label="Dashboard sections">
-  <button role="tab" data-p="entrance" aria-selected="false">Enter</button>
-  <button role="tab" data-p="music" aria-selected="false">Music</button>
   <button role="tab" data-p="profile" aria-selected="true">Profile</button>
-  <button role="tab" data-p="links" aria-selected="false">Links</button>
-  <button role="tab" data-p="looks" aria-selected="false">Looks</button>
-  <button role="tab" data-p="sections" aria-selected="false">Layout</button>
-  <button role="tab" data-p="decor" aria-selected="false">Decor</button>
-  <button role="tab" data-p="code" aria-selected="false">Code</button>
+  <button role="tab" data-p="style" aria-selected="false">Style</button>
+  <button role="tab" data-p="content" aria-selected="false">Content</button>
+  <button role="tab" data-p="enter" aria-selected="false">Enter</button>
+  <button role="tab" data-p="advanced" aria-selected="false">Advanced</button>
  </nav>
 </main>
 
@@ -1545,7 +1564,7 @@ function typeEd(it){
  if(it.type==="gallery")return tg("o.count","Show the picture count")+`<label class="sbtn pill">add pictures<input type="file" accept="image/*" multiple data-gal="${id}" hidden></label><small>1MB each, up to 12. Empty frames show until you add some.</small>`
   +`<div class="lbtns">${o.imgs.map((u,i)=>`<span style="position:relative"><img src="${u}" alt="" width="52" height="52" style="object-fit:cover;border-radius:12px;display:block">${rm("o.imgs",i).replace('class="ibtn"','class="ibtn" style="position:absolute;top:-8px;right:-8px;width:24px;height:24px;font-size:.7rem"')}</span>`).join("")}</div>`;
  if(it.type==="diary")return o.entries.map((e,i)=>`<div class="mini"><div class="lbtns" style="flex-wrap:nowrap">${pin(id,`o.entries.${i}.d`,e.d,"date")}${pin(id,`o.entries.${i}.t`,e.t,"title")}${rm("o.entries",i)}</div><textarea data-did="${id}" data-p="o.entries.${i}.b" rows="3" maxlength="600" placeholder="dear diary...">${esc(e.b)}</textarea></div>`).join("")+add("o.entries","entry","+ entry");
- if(it.type==="links")return `<p class="note">Uses the links from your Links tab. Turn the section off any time, or move it up and down.</p>`;
+ if(it.type==="links")return `<p class="note">Uses the links from your Links section. Turn the section off any time, or move it up and down.</p>`;
  if(it.type==="text")return `<label>Text<textarea data-did="${id}" data-p="o.body" rows="4" maxlength="500">${esc(o.body)}</textarea></label>`;
  if(it.type==="currently")return o.rows.map((r,i)=>`<div class="lbtns" style="flex-wrap:nowrap">${pin(id,`o.rows.${i}.k`,r.k,"label")}${pin(id,`o.rows.${i}.v`,r.v,"what?")}${rm("o.rows",i)}</div>`).join("")+`<button type="button" class="pill ghost sm" data-add="o.rows" data-f="row" data-did="${id}">+ row</button>`;
  if(it.type==="favorites")return `<label>Tags, separated by commas${pin(id,"o.tags",o.tags,"piano, boba, cats")}</label>`;
@@ -1606,11 +1625,13 @@ const customRows=()=>(ACCT.custom||[]).map(h=>{const cur=S.handle;return `<div c
 function renderDomLinks(){const el=$("dl-rows");if(!el||!S||!S.handle)return;const h=S.handle;
  el.innerHTML=DOMAINS.map(d=>`<div class="eye"><span class="plink2">${esc(d)}/${esc(h)}</span><button type="button" data-copy="https://${esc(d)}/${esc(hurl(h))}" aria-label="Copy ${esc(d)}/${esc(h)}">copy</button></div>`).join("");}
 function renderHandles(){
- if(!ACCT)return;const cur=S.handle;
+ if(!ACCT)return;const cur=S.handle,I=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,
+  EYE=I('<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/>'),
+  OPEN=I('<path d="M7 17 17 7M9 7h8v8"/>'),BIN=I('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/>'),PEN=I('<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>');
  $("hrows").innerHTML=ACCT.handles.map((h,i)=>h
-  ?`<div class="hrow${h===cur?" cur":""}"><button type="button" class="hn" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}<small>${h===cur?" · editing now":" · tap to edit"}</small></button>${h===cur?"":`<label class="tog"><input type="checkbox" data-hs="${esc(h)}" ${(S.alts||{})[h]===false?"":"checked"}>Show on @${esc(cur)}'s page</label>`}<a class="pill ghost sm" href="/${esc(h)}" target="_blank" rel="noopener">open ↗</a>${i>0?`<button type="button" class="pill ghost sm" data-drop="${esc(h)}">Drop</button>`:`<button type="button" class="pill ghost sm" data-chg="1">Change</button>`}</div>`
-  :`<div class="hrow"><div class="handle-row"><span>@</span><input data-claim="${i}" maxlength="20" autocomplete="off" placeholder="claim handle ${i+1}" aria-label="Claim handle ${i+1}"></div><button type="button" class="pill solid sm" data-do="${i}">Claim</button></div>`).join("")+customRows();
- const hs=acctHandles();
+  ?`<div class="hrow${h===cur?" cur":""}"><button type="button" class="hn" data-edit="${esc(h)}" aria-pressed="${h===cur}" title="Edit @${esc(h)}'s page"><span class="at">@${esc(h)}</span>${i===0?'<span class="tag">main</span>':""}${h===cur?'<span class="tag on">editing</span>':""}</button><span class="hact">${h===cur?"":`<label class="hi eye" title="Show on @${esc(cur)}'s page"><input type="checkbox" data-hs="${esc(h)}" aria-label="Show @${esc(h)} on @${esc(cur)}'s page" ${(S.alts||{})[h]===false?"":"checked"}>${EYE}</label>`}<a class="hi" href="/${esc(h)}" target="_blank" rel="noopener" aria-label="Open @${esc(h)}" title="Open page">${OPEN}</a>${i>0?`<button type="button" class="hi danger" data-drop="${esc(h)}" aria-label="Drop @${esc(h)}" title="Drop this handle">${BIN}</button>`:`<button type="button" class="hi" data-chg="1" aria-label="Change main handle" title="Change main handle">${PEN}</button>`}</span></div>`
+  :`<div class="hrow empty"><div class="handle-row"><span>@</span><input data-claim="${i}" maxlength="20" autocomplete="off" placeholder="claim a handle" aria-label="Claim handle ${i+1}"></div><button type="button" class="pill solid sm" data-do="${i}">Claim</button></div>`).join("")+customRows();
+ const hs=acctHandles();$("h-count").textContent=hs.length+" of "+ACCT.handles.length;
  $("hsw").classList.toggle("hidden",hs.length<2);
  $("hsw").innerHTML=hs.map(h=>`<button type="button" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}</button>`).join("");
  $("h-for").textContent="Everything below is for @"+cur+"'s page.";renderAltUI();renderDomLinks();
@@ -1695,9 +1716,17 @@ $("u-css").onclick=()=>unlock("css");$("u-full").onclick=()=>unlock("full");
 let ct;[["c-html","html"],["c-css","css"],["c-js","js"]].forEach(([id,key])=>$(id).addEventListener("input",e=>{S.code[key]=e.target.value;clearTimeout(ct);ct=setTimeout(renderPreview,400);}));
 $("c-on").addEventListener("change",e=>{S.code.on=e.target.checked;renderPreview();});
 $("c-h").addEventListener("input",e=>{S.code.h=+e.target.value;renderPreview();});
-document.querySelector(".bnav").onclick=e=>{const b=e.target.closest("button");if(!b)return;
- document.querySelectorAll(".bnav button").forEach(x=>x.setAttribute("aria-selected",x===b));
- ["profile","links","looks","sections","decor","entrance","music","code"].forEach(p=>$("p-"+p).classList.toggle("hidden",p!==b.dataset.p));};
+/* dashboard tabs: 5 groups, each can hold several panels */
+const TABS={profile:[["profile","Profile"]],style:[["looks","Looks"],["sections","Layout"]],content:[["links","Links"],["decor","Decor"],["music","Music"]],enter:[["entrance","Entrance"]],advanced:[["code","Code"]]},
+ ALLP=["profile","links","looks","sections","decor","entrance","music","code"],subSel={};let curTab="profile";
+function showTab(t,sub){if(!TABS[t])t="profile";const g=TABS[t];if(!sub||!g.some(x=>x[0]===sub))sub=subSel[t]&&g.some(x=>x[0]===subSel[t])?subSel[t]:g[0][0];
+ curTab=t;subSel[t]=sub;document.querySelectorAll(".bnav button").forEach(x=>x.setAttribute("aria-selected",x.dataset.p===t));
+ ALLP.forEach(p=>$("p-"+p).classList.toggle("hidden",p!==sub));
+ const st=$("subtabs");st.classList.toggle("hidden",g.length<2);st.innerHTML=g.map(([p,n])=>`<button type="button" role="tab" data-sub="${p}" aria-pressed="${p===sub}">${n}</button>`).join("");
+ try{localStorage.setItem("needy_tab",t+":"+sub);}catch(_){}}
+document.querySelector(".bnav").onclick=e=>{const b=e.target.closest("button");if(b)showTab(b.dataset.p);};
+$("subtabs").onclick=e=>{const b=e.target.closest("button");if(b)showTab(curTab,b.dataset.sub);};
+try{const m=/^(\w+):(\w+)$/.exec(localStorage.getItem("needy_tab")||"");if(m)showTab(m[1],m[2]);}catch(_){}
 
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;d.setAttribute("popover","manual");document.body.appendChild(d);try{d.showPopover();}catch(x){}setTimeout(()=>d.remove(),2600);}
 $("save").onclick=async()=>{if(!ME||visiting)return toast("Log in first");
@@ -1725,7 +1754,7 @@ $("socials").innerHTML=[["discord","Discord"],["tiktok","TikTok"],["pinterest","
 /* featured: most views + likes first */
 const fmt=n=>(n||0).toLocaleString("en-US");
 function renderFeatured(){const L=[...FEAT].sort((a,b)=>((b.views||0)+(b.likes||0))-((a.views||0)+(a.likes||0))).slice(0,6);
- $("fcards").innerHTML=L.length?L.map(p=>`<article class="card"><svg class="heart" viewBox="0 0 100 90" role="img" aria-label="${esc(p.handle)} profile picture">${p.pfp?`<image href="${p.pfp}" width="100" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#hclip)"/>`:`<use href="#hs" fill="${p.accent||"#fbd3ee"}"/><use href="#hs" fill="url(#polka)"/>`}<use href="#hs" fill="none" stroke="#f8cfed" stroke-width="5" stroke-linejoin="round"/></svg><div class="tag">${esc(p.name||p.handle)}</div><div class="stats"><span><svg><use href="#person"/></svg>${fmt(p.views)}</span><span><svg><use href="#love"/></svg>${fmt(p.likes)}</span></div><a class="pill ghost" href="#" data-visit="${esc(p.handle)}">Visit page</a></article>`).join(""):FEATERR?`<p class="fempty">couldn’t load featured pages: ${esc(FEATERR)}</p>`:`<p class="fempty">no featured pages yet ♡ turn on "Show me in featured pages" in your Layout tab</p>`;}
+ $("fcards").innerHTML=L.length?L.map(p=>`<article class="card"><svg class="heart" viewBox="0 0 100 90" role="img" aria-label="${esc(p.handle)} profile picture">${p.pfp?`<image href="${p.pfp}" width="100" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#hclip)"/>`:`<use href="#hs" fill="${p.accent||"#fbd3ee"}"/><use href="#hs" fill="url(#polka)"/>`}<use href="#hs" fill="none" stroke="#f8cfed" stroke-width="5" stroke-linejoin="round"/></svg><div class="tag">${esc(p.name||p.handle)}</div><div class="stats"><span><svg><use href="#person"/></svg>${fmt(p.views)}</span><span><svg><use href="#love"/></svg>${fmt(p.likes)}</span></div><a class="pill ghost" href="#" data-visit="${esc(p.handle)}">Visit page</a></article>`).join(""):FEATERR?`<p class="fempty">couldn’t load featured pages: ${esc(FEATERR)}</p>`:`<p class="fempty">no featured pages yet ♡ turn on "Show me in featured pages" in your Layout section</p>`;}
 loadFeatured();
 $("fcards").onclick=e=>{const a=e.target.closest("[data-visit]");if(a){e.preventDefault();location.href="/"+encodeURIComponent(a.dataset.visit);}};
 $("pfp-f").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>8388608)return toast("8MB max please ♡");
@@ -2002,12 +2031,12 @@ async function renderTix(){const d=$("tix");
  <h3 style="margin:18px 0 8px">Your tickets</h3>${(data||[]).map(t=>`<div class="dnote"><b>${esc(K[t.kind]||t.kind)}</b>${t.target_handle?" · @"+esc(t.target_handle):""} · ${esc(t.status)} · ${new Date(t.created_at).toLocaleDateString()}<br>${esc(t.body.slice(0,120))}</div>`).join("")||'<div class="dnote">none yet</div>'}`;
  if(!d.open)d.showModal();}
 
-function renderAltUI(){renderNbUI();const st=S.altStyle||"pills";$("alt-st").innerHTML=ALTST.map(([v,n,x])=>`<button type="button" data-v="${v}" aria-pressed="${st===v}">${n} <small>${x}</small></button>`).join("");
+function renderAltUI(){renderNbUI();const st=S.altStyle||"pills";$("alt-st").innerHTML=`<select id="alt-sel" aria-label="Handle style">${ALTST.map(([v,n,x])=>`<option value="${v}"${st===v?" selected":""}>${n}  ·  ${x}</option>`).join("")}</select>`;
  const T=[["alts","Handle pills"],["badges","Badges"],["links","Link buttons"],["deco","Extra sections"]];S.tr=S.tr||{};
  $("tr-list").innerHTML=T.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${!!S.tr[k]}">${n}</button>`).join("");}
 function renderNbUI(){S.nb=S.nb||{};$("nb-list").innerHTML=[["card","Card"],["pfp","Profile picture ring"],["links","Link buttons"],["alts","Handle pills"],["badges","Badges"],["deco","Extra sections"],["all","Everything"]].map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${!!S.nb[k]}">${n}</button>`).join("");}
 $("nb-list").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.nb=S.nb||{};S.nb[b.dataset.k]=!S.nb[b.dataset.k];renderNbUI();renderPreview();};
-$("alt-st").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.altStyle=b.dataset.v;renderAltUI();renderPreview();};
+$("alt-st").addEventListener("change",e=>{if(e.target.id!=="alt-sel")return;S.altStyle=e.target.value;renderPreview();});
 $("tr-list").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.tr=S.tr||{};S.tr[b.dataset.k]=!S.tr[b.dataset.k];renderAltUI();renderPreview();};
 function renderDWhere(){$("d-where").innerHTML=[[false,"Under my card"],[true,"Inside my card"]].map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${!!S.deco.inCard===v}">${n}</button>`).join("");}
 $("d-where").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.deco.inCard=b.dataset.v==="true";renderDWhere();renderPreview();};
