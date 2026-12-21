@@ -694,6 +694,21 @@ body.ent-lock .pvcard,body.ent-lock .pvdeco,body.ent-lock .cdeco{visibility:hidd
  .card .pill{padding:6px 8px;font-size:.7rem;border-width:2px}
 }
 </style>
+<style id="shop-css">
+/* handle shop */
+.shop-ad{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 14px;border-radius:18px;border:2px dashed var(--rosed);background:var(--p3);font-size:.9rem;line-height:1.35}
+.shop-ad.hidden{display:none!important}
+.shop-ad .sa-ico{flex:none;width:38px;height:38px;border-radius:50%;background:var(--p1);color:var(--rosed);display:grid;place-items:center;font-size:1.1rem}
+.shop-ad div{min-width:0}.shop-ad b{display:block}.shop-ad small{display:block;color:var(--mist);overflow-wrap:anywhere}
+.shop{display:grid;gap:10px}
+.shop-packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.shop-pack{display:grid;justify-items:center;padding:10px 6px;border-radius:18px;border:2px solid var(--line);background:var(--p3);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.shop-pack b{font-size:1.15rem;color:var(--rosed)}.shop-pack small{color:var(--mist)}.shop-pack span{font-weight:700;margin-top:2px}
+.shop-pack:hover:not(:disabled){background:var(--p1);border-color:var(--rosed)}.shop-pack:disabled{opacity:.45;cursor:not-allowed}
+.shop-hist{display:grid;gap:4px;font-size:.85rem;color:var(--mist)}.shop-hist div{display:flex;justify-content:space-between;gap:8px}
+.shop-hist .st{font-weight:700;padding:1px 8px;border-radius:999px;background:var(--p1);color:var(--ink)}
+.dcc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.dcc .pill{width:auto;flex:none}.dcc small{color:var(--mist);min-width:0;overflow-wrap:anywhere}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style id="landing-cute">
 .hero{position:relative}
@@ -860,6 +875,7 @@ html,body{max-width:100%;overflow-x:clip}
    <p class="msg" id="h-msg" aria-live="polite">Use 1 to 20 letters, numbers, or - _ ! ^</p>
    <details class="grp hm-d"><summary>How handles work</summary>
     <p class="note">Each handle is its own page with its own look. Tap a handle to edit that page. The eye picks which of your other handles show as links on the page you're editing. Hidden handles still work. Drop a handle and anyone can claim it, and you can claim it back if nobody does first.</p></details>
+   <details class="grp hm-d" id="shop"><summary>Get more handles &#10022;</summary><div class="shop" id="shop-body"><small>loading&hellip;</small></div></details>
    <details class="grp hm-d"><summary>How they look on my page</summary>
     <div><div class="lbl">Style</div><div id="alt-st"></div></div>
     <div><div class="lbl">Transparent backgrounds</div><div class="chips" id="tr-list"></div><small>Turns the fill off and keeps a soft outline.</small></div></details>
@@ -879,6 +895,7 @@ html,body{max-width:100%;overflow-x:clip}
   <label>Location<input id="f-loc" maxlength="30" placeholder="somewhere quiet"></label>
   <label>Local time<select id="f-tz"><option value="">hidden</option></select><small>Shows a little clock pill under your location.</small></label>
   <label>Discord user ID<input id="f-dc" inputmode="numeric" maxlength="22" placeholder="123456789012345678"><small>Shows your status and what you're playing or listening to. Join discord.gg/lanyard so it can read your status. Your ID: turn on Developer Mode in Discord, then right-click your name and Copy User ID.</small></label>
+  <div class="dcc"><button type="button" class="pill sbtn" id="dc-conn">Connect Discord</button><small id="dc-st"></small></div>
   <label class="tog"><input type="checkbox" id="f-dcw"> Show as a card under my profile</label>
   <label>Roblox username<input id="f-rb" maxlength="20" placeholder="Roblox username"><small>Shows your avatar, display name and username in a card under your profile.</small></label>
   <label class="tog"><input type="checkbox" id="f-rbi"> Show what I'm wearing</label>
@@ -1199,6 +1216,7 @@ html,body{max-width:100%;overflow-x:clip}
   <div class="rec hidden" id="r-new"><div><b>Your new recovery code</b><br><small>The old one no longer works. Save this one.</small></div><div class="rec-code"><code id="r-new-code"></code><button type="button" class="pill sbtn" id="r-copy">copy</button></div><button class="pill solid" type="button" id="r-login">Go to log in</button></div>
   <button class="pill sbtn" type="button" id="r-back">Back to log in</button>
  </form>
+ <div class="shop-ad" id="su-ad"><span class="sa-ico" aria-hidden="true">&#10022;</span><div><b>Want more than one handle?</b><small>Grab extra handle slots from your dashboard once you're in. <span id="su-ad-p"></span></small></div></div>
 </dialog>
 
 <script>
@@ -1233,7 +1251,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const dlg=$("auth"), forms=["step-code","step-account","step-done","login","recover"];
 let handleOk=false, timer;
 
-function show(id){forms.forEach(f=>$(f).classList.toggle("hidden",f!==id));}
+function show(id){forms.forEach(f=>$(f).classList.toggle("hidden",f!==id));const ad=$("su-ad");if(ad)ad.classList.toggle("hidden",id!=="step-code"&&id!=="step-account");}
 function authTab(su){$("auth-title").textContent=su?"Make your page":"Great to see you again! ♡";$("tab-signup").setAttribute("aria-selected",su);$("tab-login").setAttribute("aria-selected",!su);show(su?"step-code":"login");}
 function say(el,t,c){el.textContent=t;el.className="msg "+(c||"");}
 $("open-auth").onclick=()=>{authTab(true);dlg.showModal();};
@@ -2065,7 +2083,7 @@ function renderHandles(){
 }
 function syncEditor(){
  $("d-url").textContent="needy.cc/"+S.handle;$("pagelink").textContent=`${location.host||"yoursite"}/${S.handle||"handle"}`;
- $("f-name").value=S.name;$("f-bio").value=S.bio;$("f-loc").value=S.loc;$("f-tz").value=S.tz||"";$("f-dc").value=S.dc||"";$("f-dcw").checked=!!S.dcw;$("f-rb").value=S.rb||"";$("f-rbi").checked=!!S.rbi;$("f-rbp").checked=!!S.rbp;$("f-wb").checked=!!S.wb;$("f-wbc").value=/^#[0-9a-f]{6}$/i.test(S.wbc||"")?S.wbc:(S.accent&&/^#[0-9a-f]{6}$/i.test(S.accent)?S.accent:"#f8cfed");$("f-wbw").value=S.wbw||3;$("f-note").value=S.note||"";
+ $("f-name").value=S.name;$("f-bio").value=S.bio;$("f-loc").value=S.loc;$("f-tz").value=S.tz||"";$("f-dc").value=S.dc||"";dcSync();$("f-dcw").checked=!!S.dcw;$("f-rb").value=S.rb||"";$("f-rbi").checked=!!S.rbi;$("f-rbp").checked=!!S.rbp;$("f-wb").checked=!!S.wb;$("f-wbc").value=/^#[0-9a-f]{6}$/i.test(S.wbc||"")?S.wbc:(S.accent&&/^#[0-9a-f]{6}$/i.test(S.accent)?S.accent:"#f8cfed");$("f-wbw").value=S.wbw||3;$("f-note").value=S.note||"";
  $("f-acc").value=S.accent;$("f-op").value=S.op;$("f-bl").value=S.bl;$("f-rad").value=S.rad;$("pbd-c").value=S.pc;pbdRows();
  document.querySelectorAll("[data-sec]").forEach(c=>c.checked=S.sec[c.dataset.sec]);
  entRows();$("e-on").checked=S.ent.on;$("e-txt").value=S.ent.txt;$("e-type").checked=S.ent.type;$("e-bg").value=S.ent.bg;entSync();$("e-auto").value=S.ent.auto;$("e-auto-v").textContent=S.ent.auto;$("e-name").checked=S.ent.useName;ePicRows();
@@ -2320,6 +2338,51 @@ function bdCardHTML(k,d){const nw=!k,ic=d[0]||"star",c=d[2]||"";
  <div class="lbtns"><button type="button" class="pill solid sm" data-a="bdsave">${nw?"Create badge":"Save"}</button>${nw||d[3]?"":`<button type="button" class="pill danger sm" data-a="bddel">Delete</button>`}</div></div>`;}
 function admTabs(d){const t=d.dataset.tab||"members";d.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tab===t));d.querySelectorAll(".apane").forEach(x=>x.classList.toggle("on",x.dataset.pane===t));}
 function admFilter(d){const q=(d.dataset.q||"").trim().toLowerCase();d.querySelectorAll("details.mcard").forEach(x=>{x.hidden=!!q&&!x.dataset.s.includes(q);});}
+/* ===== connect Discord (OAuth through needy.cc/api/auth/discord) ===== */
+function dcSync(){const st=$("dc-st"),bt=$("dc-conn");if(!st||!bt||!ME)return;
+ const id=ME.discord_id;
+ if(id){
+  let flag=null;try{flag=sessionStorage.getItem("needy_dc");}catch(_){}
+  if(flag){try{sessionStorage.removeItem("needy_dc");}catch(_){}
+   if(S.dc!==id){S.dc=id;$("f-dc").value=id;renderPreview();toast("Discord connected ♡ Hit Save to keep it");}}
+  st.textContent="Connected"+(ME.discord_name?" as "+ME.discord_name:"")+" ✓";bt.textContent="Reconnect";
+ }else{st.textContent="Not connected yet";bt.textContent="Connect Discord";}}
+$("dc-conn").addEventListener("click",async()=>{const b=$("dc-conn");b.disabled=true;
+ try{const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error("Log in first");
+  const r=await fetch("/api/auth/discord/start",{headers:{Authorization:"Bearer "+session.access_token}});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.url)throw new Error(j.error||"Couldn't start Discord connect");
+  try{sessionStorage.setItem("needy_dc","1");}catch(_){}
+  location.href=j.url;
+ }catch(e){toast(e.message);b.disabled=false;}});
+(function(){const m=/[?&]discord=(\w+)/.exec(location.search);if(!m)return;
+ toast(m[1]==="cancelled"?"Discord connect cancelled":"Couldn't connect Discord. Try again.");
+ try{history.replaceState(null,"",location.pathname+location.hash);}catch(_){}})();
+/* ===== handle shop: manual Cash App orders ===== */
+const SHOP={cashtag:"$yourcashtag",packs:[{slots:1,price:2},{slots:3,price:5},{slots:5,price:8}]}; // <- your Cash App tag + prices. Keep prices in sync with handle_pack_price() in needy_update_shop.sql
+const money=n=>"$"+(+n).toFixed(2).replace(/\.00$/,"");
+(function(){const el=$("su-ad-p");if(el)el.textContent="From "+money(SHOP.packs[0].price)+" · pay with Cash App.";})();
+async function renderShop(){
+ const box=$("shop-body");if(!box||!ME)return;
+ let slots=ME.handle_slots||1;
+ try{const r=await sb.from("profiles").select("handle_slots").eq("id",ME.id).maybeSingle();
+  if(r.data&&r.data.handle_slots&&r.data.handle_slots!==slots){slots=ME.handle_slots=r.data.handle_slots;await loadAccount(ME);ACCT=ACCT_OF[ME.handle];renderHandles();}}catch(_){}
+ const {data,error}=await sb.from("handle_orders").select("id,slots,price,ref_code,status,created_at").eq("user_id",ME.id).order("created_at",{ascending:false}).limit(8);
+ if(error){box.innerHTML="<small>The handle shop isn't open yet.</small>";return;}
+ const o=data||[],pend=o.find(x=>x.status==="pending"),left=10-slots;
+ let h=`<small>You have <b>${slots}</b> of 10 handle slots. Each extra slot lets you claim another handle with its own page.</small>`;
+ if(pend)h+=`<div class="rec"><div><b>Order ${esc(pend.ref_code)}</b><br><small>Send <b>${money(pend.price)}</b> to <b>${esc(SHOP.cashtag)}</b> on Cash App and put this code in the note. Your +${pend.slots} slot${pend.slots>1?"s":""} get added once the payment is seen.</small></div><div class="rec-code"><code>${esc(pend.ref_code)}</code><button type="button" class="pill sbtn" data-copy="${esc(pend.ref_code)}">copy</button></div><button type="button" class="pill sbtn" data-cancel="${pend.id}">Cancel order</button></div>`;
+ else if(left<=0)h+="<small>You're at the 10 handle max.</small>";
+ else h+=`<div class="shop-packs">${SHOP.packs.map(p=>`<button type="button" class="shop-pack" data-buy="${p.slots}" ${p.slots>left?"disabled":""}><b>+${p.slots}</b><small>${p.slots>1?"handles":"handle"}</small><span>${money(p.price)}</span></button>`).join("")}</div><small>Pay with Cash App for now. You'll get a code to put in the note.</small>`;
+ const past=o.filter(x=>x.status!=="pending");
+ if(past.length)h+=`<div class="shop-hist">${past.map(x=>`<div><span>+${x.slots} · ${money(x.price)}</span><span class="st">${x.status==="paid"?"added ✓":esc(x.status)}</span></div>`).join("")}</div>`;
+ box.innerHTML=h;}
+$("shop").addEventListener("toggle",()=>{if($("shop").open)renderShop();});
+$("shop-body").addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b||!ME)return;
+ if(b.dataset.copy){navigator.clipboard?navigator.clipboard.writeText(b.dataset.copy).then(()=>toast("Copied!"),()=>toast("Couldn't copy")):toast("Couldn't copy");return;}
+ if(b.dataset.buy){b.disabled=true;const r=await sb.rpc("create_handle_order",{p_slots:+b.dataset.buy});toast(r.error?r.error.message:"Order made. Send the payment to finish ♡");return renderShop();}
+ if(b.dataset.cancel){b.disabled=true;const r=await sb.rpc("cancel_handle_order",{p_id:b.dataset.cancel});if(r.error)toast(r.error.message);return renderShop();}
+});
 const rndPw=()=>{const c="abcdefghjkmnpqrstuvwxyz23456789";return [...crypto.getRandomValues(new Uint32Array(10))].map(x=>c[x%c.length]).join("");};
 async function openAdmin(){let d=$("adm");
  if(!document.getElementById("adm-css")){const st=document.createElement("style");st.id="adm-css";st.textContent=ADM_CSS;document.head.appendChild(st);}
@@ -2338,6 +2401,8 @@ async function openAdmin(){let d=$("adm");
    else if(a==="tk"){if(fail(await sb.from("tickets").update({status:b.dataset.s}).eq("id",b.dataset.id)))return;}
    else if(a==="tkdel"){if(fail(await sb.from("guestbook_comments").delete().eq("id",b.dataset.cid)))return;toast("Comment deleted");}
    else if(a==="hdel"){if(!confirm("Remove @"+b.dataset.h+"? Its page is deleted."))return;if(fail(await sb.from("handles").delete().eq("handle",b.dataset.h)))return;toast("Removed @"+b.dataset.h);}
+   else if(a==="oapp"){if(!confirm("Approve this order? The slots are added to their account."))return;if(fail(await sb.rpc("admin_approve_handle_order",{p_id:b.dataset.oid})))return;toast("Approved, slots added ✓");}
+   else if(a==="orej"){if(!confirm("Reject this order?"))return;if(fail(await sb.rpc("admin_reject_handle_order",{p_id:b.dataset.oid})))return;toast("Order rejected");}
    else if(a==="slot"){const n=Math.min(10,Math.max(1,(P.handle_slots||1)+ +b.dataset.d));if(fail(await sb.from("profiles").update({handle_slots:n}).eq("id",P.id)))return;toast("@"+P.handle+" now has "+n+" handle slots");}
    else if(a==="cgrant"){const inp=d.querySelector(`[data-cin="${P.id}"]`),h=normH(inp.value.trim());if(!h)return toast("Type a handle first");
     if(!confirm("Grant @"+h+" to @"+P.handle+"?\n\n"+DOMAINS.map(x=>x+"/"+h).join("\n")))return;
@@ -2360,7 +2425,7 @@ async function openAdmin(){let d=$("adm");
     if(fail(await sb.from("profiles").update({badges:[...bd]}).eq("id",P.id)))return;}
    openAdmin();});}
  await loadBadgeDefs(true);
- const [P,I,L,V,K,T,HX,AL,FU]=await Promise.all([
+ const [P,I,L,V,K,T,HX,AL,FU,OR]=await Promise.all([
   sb.from("profiles").select("id,handle,display_name,domain,claimed_at,invite_code,badges,views,likes,featured,handle_slots,banned,ban_reason").order("claimed_at",{ascending:false}),
   sb.from("invites").select("*").order("created_at",{ascending:false}),
   sb.from("login_logs").select("user_id,device,at").order("at",{ascending:false}).limit(300),
@@ -2369,7 +2434,8 @@ async function openAdmin(){let d=$("adm");
   sb.from("tickets").select("*").order("created_at",{ascending:false}).limit(50),
   sb.from("handles").select("handle,user_id,slot,is_custom").order("slot"),
   sb.from("admin_log").select("at,action,target,detail").order("at",{ascending:false}).limit(30),
-  sb.from("font_uploads").select("*").order("created_at",{ascending:false}).limit(100)]);
+  sb.from("font_uploads").select("*").order("created_at",{ascending:false}).limit(100),
+  sb.from("handle_orders").select("*").order("created_at",{ascending:false}).limit(100)]);
  const head=`<button class="close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button><h2 class="modal-title">★ Admin</h2>`;
  if(P.error){d.innerHTML=head+`<div class="scard"><b>Couldn't load members</b><small>${esc(P.error.message)}</small><small>If this mentions a missing column, run update5.sql in Supabase first.</small></div>`;if(!d.open)d.showModal();return;}
  const ps=P.data||[];d._p=ps;
@@ -2380,7 +2446,7 @@ async function openAdmin(){let d=$("adm");
  const dt=t=>t?new Date(t).toLocaleDateString():"",dtl=t=>t?new Date(t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"";
  const tk=(T&&T.data)||[],inv=(I&&I.data)||[],al=(AL&&AL.data)||[],fu=(FU&&FU.data)||[];
  const unused=inv.filter(i=>!i.used_by&&!i.used_at),used=inv.filter(i=>i.used_by||i.used_at).sort((a,b)=>new Date(b.used_at||0)-new Date(a.used_at||0));
- const openT=tk.filter(t=>t.status==="open").length,tab=d.dataset.tab||"members",q=(d.dataset.q||"").trim().toLowerCase();
+ const ors=(OR&&OR.data)||[],openO=ors.filter(o=>o.status==="pending").length,openT=tk.filter(t=>t.status==="open").length,tab=d.dataset.tab||"members",q=(d.dataset.q||"").trim().toLowerCase();
  const member=p=>{const hs=xh[p.id]||[],isAdm=(p.badges||[]).includes("admin"),s=(p.handle+" "+(p.display_name||"")+" "+hs.join(" ")).toLowerCase();
   return `<details class="mcard" data-id="${p.id}" data-s="${esc(s)}" ${d._open.has(p.id)?"open":""} ${q&&!s.includes(q)?"hidden":""}>
   <summary><span class="num">#${rk[p.id]}</span><b>@${esc(p.handle)}</b>${p.banned?'<span class="tag bad">banned</span>':""}${(p.badges||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")}<small style="margin-left:auto;color:var(--mist)">joined ${dt(p.claimed_at)}</small></summary>
@@ -2400,7 +2466,7 @@ async function openAdmin(){let d=$("adm");
  const codeUsed=i=>{const u=byId[i.used_by];return `<div class="tcode"><code>${esc(i.code)}</code><small>${i.note?"invite for "+esc(i.note):"no note"}</small><small>claimed by ${u?`<b>@${esc(u.handle)}</b> (#${rk[u.id]})`:"a deleted account"}${i.used_at?" · "+dtl(i.used_at):""}</small></div>`;};
  d.innerHTML=head+`
  <div class="astats"><div class="astat"><b>${ps.length}</b><span>members</span></div><div class="astat"><b>${ps.filter(p=>p.banned).length}</b><span>banned</span></div><div class="astat"><b>${unused.length}</b><span>unused codes</span></div><div class="astat"><b>${openT}</b><span>open tickets</span></div></div>
- <div class="chips atabs">${[["members","Members"],["badges","Badges"],["fonts","Fonts"+(fu.length?" ("+fu.length+")":"")],["invites","Invites"],["tickets","Tickets"+(openT?" ("+openT+")":"")],["activity","Activity"]].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join("")}</div>
+ <div class="chips atabs">${[["members","Members"],["badges","Badges"],["fonts","Fonts"+(fu.length?" ("+fu.length+")":"")],["invites","Invites"],["orders","Orders"+(openO?" ("+openO+")":"")],["tickets","Tickets"+(openT?" ("+openT+")":"")],["activity","Activity"]].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join("")}</div>
  <div class="apane" data-pane="members"><input type="search" id="adm-q" placeholder="Search members…" value="${esc(d.dataset.q||"")}" style="width:100%;margin-bottom:12px" autocomplete="off">${ps.map(member).join("")||'<div class="dnote">no members yet</div>'}</div>
  <div class="apane" data-pane="badges">
   <p class="note">Badges only admins can give. Make new ones here, then hand them out from a member's card. You can also change the icon, name or color of the built-in ones.</p>
@@ -2413,6 +2479,9 @@ async function openAdmin(){let d=$("adm");
   <div class="scard"><b>Make invite codes</b><div class="lbtns"><select id="adm-n"><option>1</option><option>5</option><option>10</option></select><input id="adm-note" type="text" placeholder="who is it for? (optional)"><button class="pill solid sm" data-a="gen">Generate</button></div>${d.dataset.new?`<p style="word-break:break-all;font-weight:700;margin:0">${esc(d.dataset.new)}</p>`:""}</div>
   <div class="tchart"><div class="tcol"><h4>Unused <span class="tag">${unused.length}</span></h4>${unused.map(codeUnused).join("")||'<div class="dnote">none left. Make some above.</div>'}</div>
   <div class="tcol"><h4>Used <span class="tag">${used.length}</span></h4>${used.map(codeUsed).join("")||'<div class="dnote">none used yet</div>'}</div></div></div>
+ <div class="apane" data-pane="orders">
+  ${OR&&OR.error?`<div class="dnote">Orders aren't set up yet. Run needy_update_shop.sql in Supabase.</div>`:""}
+  ${ors.map(o=>`<div class="scard"><b>@${esc(hm[o.user_id]||"deleted account")}</b> <small>+${o.slots} slot${o.slots>1?"s":""} · ${money(o.price)} · ${dtl(o.created_at)} · ${esc(o.status)}</small><div class="lbtns"><code>${esc(o.ref_code)}</code>${o.status==="pending"?`<button type="button" class="pill solid sm" data-a="oapp" data-oid="${o.id}">Approve</button><button type="button" class="pill ghost sm" data-a="orej" data-oid="${o.id}">Reject</button>`:""}</div></div>`).join("")||(OR&&OR.error?"":'<div class="dnote">no orders yet</div>')}</div>
  <div class="apane" data-pane="tickets">${tk.map(t=>`<div class="scard"><b>${esc(t.kind)}</b> <small>from @${esc(hm[t.reporter]||"?")}${t.target_handle?` about @${esc(t.target_handle)}`:""} · ${dt(t.created_at)} · ${esc(t.status)}</small>${t.comment_text?`<small>comment: ${esc(t.comment_text)}</small>`:""}<div>${esc(t.body)}</div>${t.status==="open"?`<div class="lbtns">${t.comment_id?`<button class="pill sm" data-a="tkdel" data-cid="${t.comment_id}">delete comment</button>`:""}<button class="pill solid sm" data-a="tk" data-s="resolved" data-id="${t.id}">resolve</button><button class="pill ghost sm" data-a="tk" data-s="dismissed" data-id="${t.id}">dismiss</button></div>`:""}</div>`).join("")||'<div class="dnote">no tickets</div>'}</div>
  <div class="apane" data-pane="activity">
   <h3>Admin log</h3>${al.map(l=>`<div class="dnote">${dtl(l.at)} · <b>${esc(l.action)}</b> @${esc(l.target||"")}${l.detail?" · "+esc(l.detail):""}</div>`).join("")||'<div class="dnote">nothing yet</div>'}
