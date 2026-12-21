@@ -755,7 +755,7 @@ body.public .ent{position:fixed;top:0;left:0;right:0;bottom:auto;height:100vh;he
     <div class="chips" id="sh-look"><button type="button" data-l="dark" aria-pressed="true">Preview: dark chat</button><button type="button" data-l="light" aria-pressed="false">Preview: light chat</button></div>
     <div id="sh-mock" aria-label="Preview of your link card"></div>
     <small>Discord, iMessage and X draw the card background themselves (dark or light, depending on the viewer's settings), so it can't be changed. What you control is the color stripe, picture, title and description.</small>
-    <label>Color stripe<span style="display:flex;gap:8px;align-items:center"><input type="color" id="sh-col" value="#f8cfed"><button type="button" class="pill sbtn" id="sh-cx">match my page</button></span></label>
+    <label>Color stripe<span style="display:flex;gap:8px;align-items:center"><input type="color" id="sh-col" value="#f8cfed"><button type="button" class="pill sbtn" id="sh-cx">match my page</button></span><small class="note">Follows your page color automatically until you pick your own.</small></label>
     <small>Discord shows this color as the stripe on the card. Other apps ignore it.</small>
     <label>Title<input id="sh-t" maxlength="70" placeholder="leave blank to use your name"></label>
     <label>Description<textarea id="sh-d" maxlength="160" rows="2" placeholder="leave blank to use your bio"></textarea></label>
@@ -2296,6 +2296,13 @@ $("sh-d").oninput=e=>{(S.share=S.share||{}).desc=e.target.value;shareMock();};
 $("sh-img").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share=S.share||{}).img=b.dataset.v;shareSync();};
 $("sh-big").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share=S.share||{}).big=b.dataset.v==="true";shareSync();};
 {const _se=syncEditor;syncEditor=function(){_se.apply(this,arguments);shareSync();};}
+/* auto-sync: the link card follows this handle's picture, accent color, name, bio and background live, until you pin your own stripe color */
+(function(){let last="";const HEX=/^#[0-9a-f]{6}$/i;
+ setInterval(()=>{try{if(typeof S==="undefined"||!S||!$("sh-mock")||$("dash").classList.contains("hidden"))return;
+  const sh=S.share||{},key=[editH,S.pfp,S.accent,S.name,S.bio,S.bgm&&S.bgm.url,sh.col,sh.img,sh.big,sh.title,sh.desc].join("|");
+  if(key===last)return;last=key;
+  const c=$("sh-col");if(c&&!HEX.test(sh.col||""))c.value=HEX.test(S.accent)?S.accent:"#f8cfed";
+  shareMock();}catch(e){}},600);})();
 </script>
 
 <style>
