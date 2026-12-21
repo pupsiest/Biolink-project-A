@@ -2174,7 +2174,7 @@ $("save").onclick=async()=>{if(!ME||visiting)return toast("Log in first");
 function openDash(){
  dlg.close();let h=pendingH;
  try{const l=localStorage.getItem("needy_edit");if(l&&PAGES[l]&&ACCT_OF[l]&&ACCT_OF[l]===ACCT_OF[h])h=l;}catch(x){}
- if(!PAGES[h]){PAGES[h]=newPage(h);ACCT=ACCT_OF[h]={handles:[h,...Array(Math.max(3,(ME&&ME.handle_slots)||3)-1).fill(null)],shown:[true,true,true]};}
+ if(!PAGES[h]){PAGES[h]=newPage(h);ACCT=ACCT_OF[h]={handles:[h,...Array(Math.max(1,(ME&&ME.handle_slots)||1)-1).fill(null)],shown:[true,true,true]};}
  else ACCT=ACCT_OF[h];
  S=PAGES[h];editH=h;
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");
@@ -2334,7 +2334,7 @@ async function openAdmin(){let d=$("adm");
    else if(a==="tk"){if(fail(await sb.from("tickets").update({status:b.dataset.s}).eq("id",b.dataset.id)))return;}
    else if(a==="tkdel"){if(fail(await sb.from("guestbook_comments").delete().eq("id",b.dataset.cid)))return;toast("Comment deleted");}
    else if(a==="hdel"){if(!confirm("Remove @"+b.dataset.h+"? Its page is deleted."))return;if(fail(await sb.from("handles").delete().eq("handle",b.dataset.h)))return;toast("Removed @"+b.dataset.h);}
-   else if(a==="slot"){const n=Math.min(10,Math.max(3,(P.handle_slots||3)+ +b.dataset.d));if(fail(await sb.from("profiles").update({handle_slots:n}).eq("id",P.id)))return;toast("@"+P.handle+" now has "+n+" handle slots");}
+   else if(a==="slot"){const n=Math.min(10,Math.max(1,(P.handle_slots||1)+ +b.dataset.d));if(fail(await sb.from("profiles").update({handle_slots:n}).eq("id",P.id)))return;toast("@"+P.handle+" now has "+n+" handle slots");}
    else if(a==="cgrant"){const inp=d.querySelector(`[data-cin="${P.id}"]`),h=normH(inp.value.trim());if(!h)return toast("Type a handle first");
     if(!confirm("Grant @"+h+" to @"+P.handle+"?\n\n"+DOMAINS.map(x=>x+"/"+h).join("\n")))return;
     if(fail(await sb.rpc("admin_grant_custom_handle",{p_user:P.id,p_handle:h})))return;toast("Granted @"+h+" to @"+P.handle);}
@@ -2385,7 +2385,7 @@ async function openAdmin(){let d=$("adm");
    ${p.banned?`<div class="banbox">Banned${p.ban_reason?": "+esc(p.ban_reason):""}</div>`:""}
    <div class="sec"><h5>Handles</h5>
     ${hs.length?`<div class="chips">${hs.map(x=>`<span class="tag">@${esc(x)}${CH.has(x)?" ★":""}<button type="button" class="pill sm" data-a="hdel" data-h="${esc(x)}" title="remove this handle">✕</button></span>`).join("")}</div>`:`<small>no extra handles</small>`}
-    <div class="lbtns"><small>handle slots: <b>${p.handle_slots||3}</b></small><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="-1" aria-label="Fewer slots">&minus;</button><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="1" aria-label="More slots">+</button></div>
+    <div class="lbtns"><small>handle slots: <b>${p.handle_slots||1}</b></small><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="-1" aria-label="Fewer slots">&minus;</button><button type="button" class="pill sm" data-a="slot" data-id="${p.id}" data-d="1" aria-label="More slots">+</button></div>
     <div class="lbtns"><small>custom handle:</small><input type="text" data-cin="${p.id}" maxlength="40" placeholder="🐾 or (◕‿◕)" autocomplete="off" aria-label="Custom handle for @${esc(p.handle)}"><button type="button" class="pill solid sm" data-a="cgrant" data-id="${p.id}">Grant</button></div></div>
    <div class="sec"><h5>Badges</h5><div class="chips">${(p.badges||[]).map(x=>`<button type="button" data-a="rm" data-id="${p.id}" data-b="${esc(x)}" title="remove">${esc(x)} ✕</button>`).join("")}<select data-sel="${p.id}">${Object.keys(SPECIAL).map(x=>`<option value="${esc(x)}">${esc(SPECIAL[x][1])}</option>`).join("")}</select><button type="button" class="pill sm" data-a="add" data-id="${p.id}">+ badge</button></div></div>
    <div class="sec"><h5>Account</h5>
@@ -2435,7 +2435,7 @@ function addFont(f){if(!f||FOPT.includes(f.name))return;let st=document.getEleme
 function rowPage(d,o){const inh=!!o&&(!d.page||!Object.keys(d.page).length)&&!!o.page&&!!Object.keys(o.page).length,src=inh?o.page:(d.page||{});const p=Object.assign(structuredClone(DEFAULT),src);const w=o||d;Object.assign(p,{pid:w.id,sbd:w.badges||[],handle:d.handle,name:inh?(o.display_name||d.display_name||d.handle):(d.display_name||d.handle),feat:o?false:d.featured,views:w.views,likes:w.likes,pfp:(inh?o.pfp_url:d.pfp_url)||"",alts:src.alts||{}});(p.cfonts||[]).forEach(addFont);return p;}
 async function loadAccount(owner){
  PAGES[owner.handle]=rowPage(owner);
- const N=Math.max(3,owner.handle_slots||3),A={handles:[owner.handle,...Array(N-1).fill(null)],owner:owner.id,custom:[]};ACCT_OF[owner.handle]=A;
+ const N=Math.max(1,owner.handle_slots||1),A={handles:[owner.handle,...Array(N-1).fill(null)],owner:owner.id,custom:[]};ACCT_OF[owner.handle]=A;
  const {data:rows,error:hErr}=await sb.from("handles").select("*").eq("user_id",owner.id).order("slot");if(hErr){console.error(hErr);toast("Couldn't load your other handles: "+hErr.message);}
  (rows||[]).forEach(r=>{if(r.is_custom){A.custom.push(r.handle);PAGES[r.handle]=rowPage(r,owner);ACCT_OF[r.handle]=A;}else if(r.slot>=1&&r.slot<N){A.handles[r.slot]=r.handle;PAGES[r.handle]=rowPage(r,owner);ACCT_OF[r.handle]=A;}});
  return A;}
