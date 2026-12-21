@@ -634,6 +634,10 @@ body.public .ent{position:fixed;inset:0;z-index:40}
 .shm.light{background:#f2f3f5;color:#313338}
 .shm.light .shm-site{color:#5c5e66}.shm.light .shm-desc{color:#313338}.shm.light .shm-title{color:#0067e0}
 .shm.light .shm-thumb,.shm.light .shm-big{background-color:#e3e5e8}
+
+/* backgrounds and entrance cover the whole screen, even under phone toolbars */
+body.public .bgm{position:fixed;top:0;left:0;right:0;bottom:auto;width:100%;height:100vh;height:100lvh;border-radius:0}
+body.public .ent{position:fixed;top:0;left:0;right:0;bottom:auto;height:100vh;height:100lvh;border-radius:0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -2048,11 +2052,14 @@ async function _route(){const h=pathH();if(!isHandle(h))return;await BDEFS;
  try{if(S.ent&&S.ent.on)playEntrance();}catch(x){}
  window.PUBH=owner.handle;
  if(ME){const r=await sb.from("page_likes").select("page").eq("page",owner.id);S._liked=!!(r.data&&r.data.length);renderPreview();}
+ else{try{if(localStorage.getItem("needy_like_"+window.PUBH)){S._liked=true;renderPreview();}}catch(_){}}
 }
 $("pv").addEventListener("click",async e=>{const b=e.target.closest("[data-like]");if(!b)return;
  if(!document.body.classList.contains("public"))return toast("Visitors tap this to like your page ♡");
- if(!ME)return toast("Log in on the home page to like ♡");
- const r=await sb.rpc("toggle_like",{p_handle:window.PUBH});if(r.error)return toast(r.error.message);
+ const guest=!ME;
+ const r=guest?await sb.rpc("toggle_like_guest",{p_handle:window.PUBH,p_visitor:vid()}):await sb.rpc("toggle_like",{p_handle:window.PUBH});
+ if(r.error){console.error("like:",r.error.message);return toast(guest?"Likes without an account aren't switched on yet ♡":r.error.message);}
+ if(guest){try{r.data?localStorage.setItem("needy_like_"+window.PUBH,"1"):localStorage.removeItem("needy_like_"+window.PUBH);}catch(_){}}
  S._liked=r.data;S.likes=Math.max(0,(S.likes||0)+(r.data?1:-1));renderPreview();});
 
 let CH={peer:null,t:null};
@@ -2208,15 +2215,11 @@ $("sh-big").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share
 </script>
 
 <style>
-/* ===== visitor extras: boop, confetti, share bar ===== */
-@keyframes boopwig{0%{transform:scale(1)}30%{transform:scale(.9) rotate(-4deg)}60%{transform:scale(1.08) rotate(3deg)}100%{transform:scale(1)}}
-body.public .pfp.booped,body.public .pfpw.booped{animation:boopwig .35s ease}
-.boopt{position:fixed;z-index:70;pointer-events:none;font-weight:700;color:#e08cbd;text-shadow:0 1px 0 #fff,0 0 6px #fff;animation:boopup .9s ease-out forwards;transform:translate(-50%,-50%)}
-@keyframes boopup{to{transform:translate(-50%,-190%);opacity:0}}
+/* ===== visitor extras: confetti, easter egg ===== */
 .cfx{position:fixed;top:-30px;z-index:80;pointer-events:none;font-size:22px;animation:cfall linear forwards}
 @keyframes cfall{to{transform:translateY(112vh) rotate(540deg);opacity:.9}}
 #pubbar a,#pubbar button{font-family:inherit;font-size:.9rem;line-height:1.2}
-@media (prefers-reduced-motion:reduce){.cfx,.boopt{display:none}body.public .pfp.booped{animation:none}}
+@media (prefers-reduced-motion:reduce){.cfx{display:none}}
 </style>
 <script>
 (function(){
@@ -2224,16 +2227,6 @@ const say=m=>{try{if(typeof toast==="function")return toast(m);}catch(e){}};
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 function confetti(list,n){if(reduce)return;for(let i=0;i<n;i++){const e=document.createElement("i");e.className="cfx";e.textContent=list[i%list.length];e.style.cssText+=`left:${Math.random()*100}vw;animation-duration:${2.2+Math.random()*2}s;animation-delay:${Math.random()*.8}s;font-style:normal;font-size:${16+Math.random()*16}px`;document.body.appendChild(e);setTimeout(()=>e.remove(),5500);}}
 window.needyConfetti=confetti;
-/* boop the profile picture */
-let boops=0;
-document.addEventListener("click",e=>{
-  if(!document.body.classList.contains("public"))return;
-  const pic=e.target.closest("#pv .pfp");if(!pic)return;
-  boops++;pic.classList.remove("booped");void pic.offsetWidth;pic.classList.add("booped");
-  if(!reduce){const t=document.createElement("div");t.className="boopt";t.textContent=boops%10===0?"boop x"+boops+" ♡":"boop!";t.style.left=e.clientX+"px";t.style.top=e.clientY+"px";document.body.appendChild(t);setTimeout(()=>t.remove(),950);}
-  if(boops===10)say("ok ok you really like booping 🐾");
-  if(boops===25){say("secret unlocked ✨");confetti(["🐾","💗","✨","⭐"],40);}
-});
 /* konami code */
 const K=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];let ki=0;
 addEventListener("keydown",e=>{ki=(e.key===K[ki]||e.key.toLowerCase()===K[ki])?ki+1:0;if(ki===K.length){ki=0;say("you found the secret ♡");confetti(["💗","🎀","✨","🌸","⭐"],60);}});
