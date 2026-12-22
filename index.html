@@ -875,7 +875,7 @@ html,body{max-width:100%;overflow-x:clip}
    <p class="msg" id="h-msg" aria-live="polite">Use 1 to 20 letters, numbers, or - _ ! ^</p>
    <details class="grp hm-d"><summary>How handles work</summary>
     <p class="note">Each handle is its own page with its own look. Tap a handle to edit that page. The eye picks which of your other handles show as links on the page you're editing. Hidden handles still work. Drop a handle and anyone can claim it, and you can claim it back if nobody does first.</p></details>
-   <details class="grp hm-d" id="shop"><summary>Get more handles &#10022;</summary><div class="shop" id="shop-body"><small>loading&hellip;</small></div></details>
+   <details class="grp hm-d" id="shop"><summary>&#10047; Little Handle Shop &#10047;</summary><div class="shop" id="shop-body"><small>loading&hellip;</small></div></details>
    <details class="grp hm-d"><summary>How they look on my page</summary>
     <div><div class="lbl">Style</div><div id="alt-st"></div></div>
     <div><div class="lbl">Transparent backgrounds</div><div class="chips" id="tr-list"></div><small>Turns the fill off and keeps a soft outline.</small></div></details>
@@ -1216,7 +1216,7 @@ html,body{max-width:100%;overflow-x:clip}
   <div class="rec hidden" id="r-new"><div><b>Your new recovery code</b><br><small>The old one no longer works. Save this one.</small></div><div class="rec-code"><code id="r-new-code"></code><button type="button" class="pill sbtn" id="r-copy">copy</button></div><button class="pill solid" type="button" id="r-login">Go to log in</button></div>
   <button class="pill sbtn" type="button" id="r-back">Back to log in</button>
  </form>
- <div class="shop-ad" id="su-ad"><span class="sa-ico" aria-hidden="true">&#10022;</span><div><b>Want more than one handle?</b><small>Grab extra handle slots from your dashboard once you're in. <span id="su-ad-p"></span></small></div></div>
+ <div class="shop-ad" id="su-ad"><span class="sa-ico" aria-hidden="true">&#10022;</span><div><b>Want more than one handle?</b><small>Your account comes with 1 handle. Get extras in the Handle Shop once you're in. <span id="su-ad-p"></span></small></div></div>
 </dialog>
 
 <script>
@@ -2074,7 +2074,7 @@ function renderHandles(){
   free=ACCT.handles.map((h,i)=>h?-1:i).filter(i=>i>=0),others=all.filter(x=>x.h!==cur);
  const chip=({h,i})=>`<button type="button" class="hchip${h===cur?" on":""}" data-edit="${esc(h)}" aria-pressed="${h===cur}" title="Edit @${esc(h)}'s page">@${esc(h)}${i===0?"<small>main</small>":i<0?"<small>custom</small>":""}</button>`;
  const acts=`<a class="pill ghost sm" href="/${esc(hurl(cur))}" target="_blank" rel="noopener">Open ↗</a>`+`<button type="button" class="pill ghost sm" data-chg="1" aria-expanded="${HCHG}">Change main handle</button>`+(isMain||isCustom?"":`<button type="button" class="pill ghost sm" data-copymain="1">Copy @${esc(main)}'s look</button><button type="button" class="pill ghost sm" data-reset="1">Reset to default</button><button type="button" class="pill ghost sm danger" data-drop="${esc(cur)}">Drop</button>`);
- $("hrows").innerHTML=`<div class="hchips">${all.map(chip).join("")}${free.length?`<button type="button" class="hchip add" data-claimopen="1" aria-expanded="${HCLAIM}">+ claim<small>${free.length} left</small></button>`:""}</div>`
+ $("hrows").innerHTML=`<div class="hchips">${all.map(chip).join("")}${free.length?`<button type="button" class="hchip add" data-claimopen="1" aria-expanded="${HCLAIM}">+ claim<small>${free.length} left</small></button>`:`<button type="button" class="hchip add" data-shop="1">&#10047; get more</button>`}</div>`
   +(HCLAIM&&free.length?`<div class="hrow empty"><div class="handle-row"><span>@</span><input data-claim="${free[0]}" maxlength="20" autocomplete="off" placeholder="claim a handle" aria-label="Claim a handle"></div><button type="button" class="pill solid sm" data-do="${free[0]}">Claim</button></div>`:"")
   +`<div class="hbar">${acts}</div>`
   +(HCHG?`<div class="hrow empty"><div class="handle-row"><span>@</span><input data-newmain="1" maxlength="20" autocomplete="off" placeholder="new main handle (now @${esc(main)})" aria-label="New main handle"></div><button type="button" class="pill solid sm" data-gomain="1">Switch</button></div>`:"")
@@ -2361,9 +2361,9 @@ $("dc-conn").addEventListener("click",async()=>{const b=$("dc-conn");b.disabled=
  toast(m[1]==="cancelled"?"Discord connect cancelled":"Couldn't connect Discord. Try again.");
  try{history.replaceState(null,"",location.pathname+location.hash);}catch(_){}})();
 /* ===== handle shop: manual Cash App orders ===== */
-const SHOP={cashtag:"$yourcashtag",packs:[{slots:1,price:2},{slots:3,price:5},{slots:5,price:8}]}; // <- your Cash App tag + prices. Keep prices in sync with handle_pack_price() in needy_update_shop.sql
+const SHOP={cashtag:"$likalles",link:"https://cash.app/$likalles",packs:[{slots:1,price:2.65},{slots:3,price:6}]}; // <- your Cash App tag + prices. Keep prices in sync with handle_pack_price() in needy_update_shop.sql
 const money=n=>"$"+(+n).toFixed(2).replace(/\.00$/,"");
-(function(){const el=$("su-ad-p");if(el)el.textContent="From "+money(SHOP.packs[0].price)+" · pay with Cash App.";})();
+(function(){const el=$("su-ad-p");if(el)el.textContent="1 handle "+money(2.65)+" · 3 for "+money(6)+". Send the full price on Cash App. The founder has to be online to receive it and add your handles ♡";})();
 async function renderShop(){
  const box=$("shop-body");if(!box||!ME)return;
  let slots=ME.handle_slots||1;
@@ -2372,8 +2372,8 @@ async function renderShop(){
  const {data,error}=await sb.from("handle_orders").select("id,slots,price,ref_code,status,created_at").eq("user_id",ME.id).order("created_at",{ascending:false}).limit(8);
  if(error){box.innerHTML="<small>The handle shop isn't open yet.</small>";return;}
  const o=data||[],pend=o.find(x=>x.status==="pending"),left=10-slots;
- let h=`<small>You have <b>${slots}</b> of 10 handle slots. Each extra slot lets you claim another handle with its own page.</small>`;
- if(pend)h+=`<div class="rec"><div><b>Order ${esc(pend.ref_code)}</b><br><small>Send <b>${money(pend.price)}</b> to <b>${esc(SHOP.cashtag)}</b> on Cash App and put this code in the note. Your +${pend.slots} slot${pend.slots>1?"s":""} get added once the payment is seen.</small></div><div class="rec-code"><code>${esc(pend.ref_code)}</code><button type="button" class="pill sbtn" data-copy="${esc(pend.ref_code)}">copy</button></div><button type="button" class="pill sbtn" data-cancel="${pend.id}">Cancel order</button></div>`;
+ let h=`<small>You have <b>${slots}</b> of 10 handle slots. Each extra slot lets you claim another handle with its own page.</small><div class="shop-ad"><span class="sa-ico">&#9825;</span><div><b>Before you pay</b><small>Send the full price. Payments are checked by hand, so the founder has to be online to receive yours and give your handles.</small></div></div>`;
+ if(pend)h+=`<div class="rec"><div><b>Order ${esc(pend.ref_code)}</b><br><small>Send the full <b>${money(pend.price)}</b> to <b>${esc(SHOP.cashtag)}</b> and put this code in the note. Your +${pend.slots} slot${pend.slots>1?"s":""} get added once the founder is online and sees it.</small></div><a class="pill solid sm" href="${SHOP.link}" target="_blank" rel="noopener">Open Cash App &#9825;</a><div class="rec-code"><code>${esc(pend.ref_code)}</code><button type="button" class="pill sbtn" data-copy="${esc(pend.ref_code)}">copy</button></div><button type="button" class="pill sbtn" data-cancel="${pend.id}">Cancel order</button></div>`;
  else if(left<=0)h+="<small>You're at the 10 handle max.</small>";
  else h+=`<div class="shop-packs">${SHOP.packs.map(p=>`<button type="button" class="shop-pack" data-buy="${p.slots}" ${p.slots>left?"disabled":""}><b>+${p.slots}</b><small>${p.slots>1?"handles":"handle"}</small><span>${money(p.price)}</span></button>`).join("")}</div><small>Pay with Cash App for now. You'll get a code to put in the note.</small>`;
  const past=o.filter(x=>x.status!=="pending");
@@ -2386,6 +2386,7 @@ $("shop-body").addEventListener("click",async e=>{
  if(b.dataset.buy){b.disabled=true;const r=await sb.rpc("create_handle_order",{p_slots:+b.dataset.buy});toast(r.error?r.error.message:"Order made. Send the payment to finish ♡");return renderShop();}
  if(b.dataset.cancel){b.disabled=true;const r=await sb.rpc("cancel_handle_order",{p_id:b.dataset.cancel});if(r.error)toast(r.error.message);return renderShop();}
 });
+document.addEventListener("click",e=>{if(!e.target.closest("[data-shop]"))return;const s=$("shop");s.open=true;s.scrollIntoView({behavior:"smooth",block:"center"});});
 const rndPw=()=>{const c="abcdefghjkmnpqrstuvwxyz23456789";return [...crypto.getRandomValues(new Uint32Array(10))].map(x=>c[x%c.length]).join("");};
 async function openAdmin(){let d=$("adm");
  if(!document.getElementById("adm-css")){const st=document.createElement("style");st.id="adm-css";st.textContent=ADM_CSS;document.head.appendChild(st);}
