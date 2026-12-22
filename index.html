@@ -3108,11 +3108,11 @@ const BB=[
  h:`<a class="bb-btn bb-plain" href="https://example.com">my link</a>`,c:`.bb-btn{display:block;text-align:center;padding:8px;text-decoration:none;font-weight:700}`,
  t:"Just words, no button background."},
 {g:"Buttons",n:"Link list",
- h:`<div class="bb-list">
+ h:`<div class="bb-links">
   <a class="bb-btn" href="https://example.com">first</a>
   <a class="bb-btn" href="https://example.com">second</a>
   <a class="bb-btn" href="https://example.com">third</a>
-</div>`,c:`.bb-list{display:grid;gap:10px}
+</div>`,c:`.bb-links{display:grid;gap:10px}
 .bb-btn{display:block;text-align:center;padding:10px;border:2px solid #e08cbd;border-radius:999px;text-decoration:none;font-weight:700}`,
  t:"Three stacked links."},
 {g:"Extras",n:"Quote",
@@ -3339,7 +3339,7 @@ if(ps&&pp&&pv&&pc){
 </style>
 <script>
 (function(){
-const $$=id=>document.getElementById(id),box=$$("c-html"),list=$$("ez-list"),SEL="img,.bbx-title,.bbx-text";
+const $$=id=>document.getElementById(id),box=$$("c-html"),list=$$("ez-list"),SEL="img,.bbx-title,.bbx-text,.bb-box h3,.bb-box p,.bb-rows b,.bb-rows span,.bb-list li,.bb-tags span,.bb-open summary,.bb-open p,.bb-quote";
 let last=null;
 function build(){
  ["dcpf","dcbn","dcdn","dcun"].forEach(k=>{const c=$$("f-"+k);if(c)c.checked=!!S[k];});
@@ -3408,6 +3408,54 @@ el.addEventListener("change",e=>{const i=e.target;if(i===w)return paint();
  const k=target(),all=read(),o=all[k]=all[k]||{},p=i.dataset.k;
  o[p]=i.type==="checkbox"?i.checked:i.value;if(p==="look"){delete o.bg;delete o.bw;delete o.bc;}write(all);});
 q("#bs-r").onclick=()=>{const k=target(),all=read();delete all[k];write(all);paint();};
+box.addEventListener("input",paint);
+const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments);if(!el.contains(document.activeElement))paint();return r;};
+setTimeout(paint,900);
+})();
+</script>
+<style>#ts{border:2px dashed #e08cbd;border-radius:18px;padding:14px;display:grid;gap:10px}#ts.hidden,#ts .hidden{display:none}#ts select{width:100%}</style>
+<script>
+(function(){
+const box=document.getElementById("c-html"),css=document.getElementById("c-css");if(!box||!css)return;
+const KINDS={"bb-box":"Text box","bb-rows":"Info rows","bb-list":"Bullet list","bb-tags":"Tag pills","bb-open":"Click to open"},ALL=Object.keys(KINDS).map(k=>"."+k).join(",");
+const el=document.createElement("div");el.id="ts";el.className="hidden";
+const col=(k,n)=>`<label>${n} <input type="color" data-k="${k}" value="#e08cbd"></label>`;
+const rng=(k,n,a,b)=>`<label>${n}<input type="range" data-k="${k}" min="${a}" max="${b}"></label>`;
+el.innerHTML=`<h3>Customize text blocks</h3><label>Which block<select id="ts-w"></select></label>
+${col("color","Text color")}${col("bg","Background color")}<label class="tog"><input type="checkbox" data-k="nobg"> No background</label>${col("bc","Border color")}${rng("bw","Border thickness",0,8)}${rng("br","Roundness",0,40)}${rng("fs","Text size",12,30)}
+<label>Align<select data-k="al"><option value="">default</option><option>left</option><option>center</option><option>right</option></select></label>
+<label id="ts-bul">Bullet symbol<input data-k="bul" maxlength="4"></label>
+<div class="lbtns" id="ts-items"><button type="button" class="pill ghost sm" id="ts-add">Add one</button><button type="button" class="pill ghost sm" id="ts-del">Remove last</button></div>
+<button type="button" class="pill ghost sm" id="ts-r">Reset this block</button>`;
+(box.closest("label")||box).before(el);
+const q=s=>el.querySelector(s),w=q("#ts-w"),RE=/\n?\/\* my-text (.*?) \*\/\n[\s\S]*?\/\* end my-text \*\//;
+const read=()=>{try{return JSON.parse(css.value.match(RE)[1]);}catch(_){return {};}};
+const parse=()=>{const t=document.createElement("template");t.innerHTML=box.value;return [t,[...t.content.querySelectorAll(ALL)]];};
+const kind=x=>Object.keys(KINDS).find(k=>x.classList.contains(k));
+const save=t=>{box.value=t.innerHTML;box.dispatchEvent(new Event("input"));};
+function write(all){const out=[];Object.entries(all).forEach(([key,o])=>{const me=".my-"+key,surf=o.kind==="bb-tags"?me+" span":me,d=[];
+ if(o.bg)d.push("background:"+o.bg);if(o.nobg)d.push("background:none");
+ if(o.bw!=null)d.push("border-width:"+o.bw+"px","border-style:solid");if(o.bc)d.push("border-color:"+o.bc,"border-style:solid");
+ if(o.br!=null)d.push("border-radius:"+o.br+"px");
+ if(d.length)out.push(surf+"{"+d.map(x=>x+" !important").join(";")+"}");
+ if(o.color)out.push(me+","+me+" *{color:"+o.color+" !important}");
+ if(o.fs)out.push(me+","+me+" *{font-size:"+o.fs+"px !important}");
+ if(o.al)out.push(me+"{text-align:"+o.al+";justify-content:"+({left:"flex-start",right:"flex-end"}[o.al]||"center")+"}");
+ if(o.bul)out.push(me+" li::marker{content:"+JSON.stringify(o.bul.replace(/[<>*\/\\]/g,"")+"  ")+"}");});
+ css.value=css.value.replace(RE,"")+(out.length?"\n/* my-text "+JSON.stringify(all).replace(/\*\//g,"")+" */\n"+out.join("\n")+"\n/* end my-text */":"");
+ css.dispatchEvent(new Event("input"));}
+function paint(){const [,a]=parse();el.classList.toggle("hidden",!a.length);if(!a.length)return;
+ const cur=+w.value||0;w.innerHTML=a.map((x,i)=>`<option value="${i}">${KINDS[kind(x)]} ${i+1}</option>`).join("");w.value=a[cur]?cur:0;
+ const x=a[w.value],k=kind(x),o=read()[(x.className.match(/\bmy-(t\d+)\b/)||[])[1]]||{};
+ q("#ts-bul").classList.toggle("hidden",k!=="bb-list");q("#ts-items").classList.toggle("hidden",!["bb-rows","bb-list","bb-tags"].includes(k));
+ el.querySelectorAll("[data-k]").forEach(i=>{const v=o[i.dataset.k];if(i.type==="checkbox")i.checked=!!v;else if(v!=null)i.value=v;else if(i.type==="text"||i.tagName==="SELECT")i.value="";});}
+function target(){const [t,a]=parse(),x=a[w.value];let k=(x.className.match(/\bmy-(t\d+)\b/)||[])[1];
+ if(!k){let n=1;while(box.value.includes("my-t"+n))n++;k="t"+n;x.classList.add("my-"+k);save(t);}return [k,kind(x)];}
+el.addEventListener("change",e=>{const i=e.target;if(i===w)return paint();
+ const [k,kd]=target(),all=read(),o=all[k]=all[k]||{kind:kd};o[i.dataset.k]=i.type==="checkbox"?i.checked:i.value;if(i.dataset.k==="bg")o.nobg=false;write(all);});
+function item(add){const [t,a]=parse(),x=a[w.value],last=x.lastElementChild;if(add&&last)x.append("  ",last.cloneNode(true),"\n");else if(!add&&x.children.length>1)last.remove();else return;save(t);}
+q("#ts-add").onclick=()=>item(true);q("#ts-del").onclick=()=>item(false);
+q("#ts-r").onclick=()=>{const [k]=target(),all=read();delete all[k];write(all);paint();};
 box.addEventListener("input",paint);
 const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments);if(!el.contains(document.activeElement))paint();return r;};
 setTimeout(paint,900);
