@@ -1561,9 +1561,10 @@ function dcWidget(){const pv=$("pv"),c=$("pvcard");let w=document.getElementById
  w.style.cssText=`width:${c.offsetWidth}px;max-width:100%;box-sizing:border-box;margin:14px auto 0;padding:14px;display:flex;gap:12px;align-items:center;text-align:left;background:${c.style.background};backdrop-filter:${c.style.backdropFilter};border-radius:${Math.min(parseInt(c.style.borderRadius)||22,28)}px;border:${wbBorder(c)};color:${cs.color};font-family:${cs.fontFamily}`;
  w.textContent="";if(!S.dcn){w.remove();return;}
  let u=DCC[id];
- if(u===undefined){DCC[id]=null;fetch("/api/discord-user?id="+id).then(r=>r.ok?r.json():null).then(j=>{if(j){DCC[id]=j;dcWidget();}}).catch(()=>{});}
+ if(u===undefined){DCC[id]=null;const again=()=>setTimeout(()=>{delete DCC[id];dcWidget();},30000);
+  fetch("/api/discord-user?id="+id).then(r=>r.ok?r.json():null).then(j=>{if(j){DCC[id]=j;dcWidget();}else again();}).catch(again);}
  const DL=window.DCL||(window.DCL={});
- if(DL[id]===undefined){DL[id]=null;fetch("https://api.lanyard.rest/v1/users/"+id).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.success){DL[id]=j.data;dcWidget();}}).catch(()=>{});}
+ if(DL[id]===undefined){DL[id]=null;const pull=()=>fetch("https://api.lanyard.rest/v1/users/"+id).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.success){DL[id]=j.data;if(S.dc===id)dcWidget();}}).catch(()=>{}).finally(()=>setTimeout(pull,30000));pull();}
  const L=DL[id],lu=L&&L.discord_user;u=Object.assign({},u);
  if(lu){u.username=u.username||lu.username;u.name=u.name||lu.global_name||lu.username;if(!u.avatar&&lu.avatar)u.avatar=`https://cdn.discordapp.com/avatars/${id}/${lu.avatar}.png?size=256`;}
  w.style.flexDirection="column";w.style.alignItems="stretch";
@@ -2029,7 +2030,7 @@ const decoEv=e=>{const t=e.target,id=t.dataset.did;if(!id)return;const it=dItem(
  if(t.dataset.p==="title"){const s=t.closest("details").querySelector(".st");if(s)s.textContent=t.value;}
  if(t.dataset.p==="on")renderDecoEd();renderDeco();};
 $("drows").addEventListener("input",decoEv);$("drows").addEventListener("change",e=>{
- const t=e.target;if(t.dataset.gal!==undefined){const it=dItem(t.dataset.gal);[...t.files].forEach(f=>{if(f.size>1048576)return toast("A picture was over 1MB.");if(it.o.imgs.length<12)it.o.imgs.push(URL.createObjectURL(f));});t.value="";renderDecoEd();return renderDeco();}
+ const t=e.target;if(t.dataset.gal!==undefined){const it=dItem(t.dataset.gal);[...t.files].forEach(f=>{if(f.size>1048576)return toast("A picture was over 1MB.");const r=new FileReader();r.onload=()=>{if(it.o.imgs.length<12){it.o.imgs.push(r.result);renderDecoEd();renderDeco();chkDirty();}};r.readAsDataURL(f);});t.value="";renderDecoEd();return renderDeco();}
  if(t.type==="checkbox")decoEv(e);});
 $("drows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=S.deco;
  if(b.dataset.set){const it=dItem(b.dataset.did);setP(it,b.dataset.set,b.dataset.v);}
