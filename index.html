@@ -1282,7 +1282,10 @@ $("step-account").onsubmit=async e=>{e.preventDefault();
 $("to-dash").onclick=async()=>{await loadMe();openDash();};
 $("login").onsubmit=async e=>{e.preventDefault();const h=$("l-handle").value.toLowerCase();
  if(!HANDLE_RE.test(h))return say($("login-msg"),"Enter your handle (1 to 20 letters, numbers, or - _ ! ^).","bad");
- const r=await sb.auth.signInWithPassword({email:hex(h),password:$("l-pw").value});
+ let r=await sb.auth.signInWithPassword({email:hex(h),password:$("l-pw").value});
+ if(r.error&&!/banned/i.test(r.error.message)){try{ /* extra or changed handle */
+   const x=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({handle:h,password:$("l-pw").value})}),j=await x.json();
+   r=x.ok?await sb.auth.setSession(j):{error:{message:j.error}};}catch(_){}}
  if(r.error)return say($("login-msg"),/banned/i.test(r.error.message)?"This account has been banned.":"Wrong handle or password.","bad");
  await loadMe();if(!ME){await sb.auth.signOut();return say($("login-msg"),"That login has no handle yet. Sign up with an invite code, using the same handle and password."+(window.LOADERR?" ("+window.LOADERR+")":""),"bad");}
  sb.from("login_logs").insert({user_id:ME.id,device:dev()});pendingH=ME.handle;if(window.AUTH_RET==="gb")return afterGbLogin();openDash();};
@@ -2482,7 +2485,7 @@ async function openAdmin(){let d=$("adm");
  <div class="apane" data-pane="orders">
   ${OR&&OR.error?`<div class="dnote">Orders aren't set up yet. Run needy_update_shop.sql in Supabase.</div>`:""}
   ${ors.map(o=>`<div class="scard"><b>@${esc(hm[o.user_id]||"deleted account")}</b> <small>+${o.slots} slot${o.slots>1?"s":""} · ${money(o.price)} · ${dtl(o.created_at)} · ${esc(o.status)}</small><div class="lbtns"><code>${esc(o.ref_code)}</code>${o.status==="pending"?`<button type="button" class="pill solid sm" data-a="oapp" data-oid="${o.id}">Approve</button><button type="button" class="pill ghost sm" data-a="orej" data-oid="${o.id}">Reject</button>`:""}</div></div>`).join("")||(OR&&OR.error?"":'<div class="dnote">no orders yet</div>')}</div>
- <div class="apane" data-pane="tickets">${tk.map(t=>`<div class="scard"><b>${esc(t.kind)}</b> <small>from @${esc(hm[t.reporter]||"?")}${t.target_handle?` about @${esc(t.target_handle)}`:""} · ${dt(t.created_at)} · ${esc(t.status)}</small>${t.comment_text?`<small>comment: ${esc(t.comment_text)}</small>`:""}<div>${esc(t.body)}</div>${t.status==="open"?`<div class="lbtns">${t.comment_id?`<button class="pill sm" data-a="tkdel" data-cid="${t.comment_id}">delete comment</button>`:""}<button class="pill solid sm" data-a="tk" data-s="resolved" data-id="${t.id}">resolve</button><button class="pill ghost sm" data-a="tk" data-s="dismissed" data-id="${t.id}">dismiss</button></div>`:""}</div>`).join("")||'<div class="dnote">no tickets</div>'}</div>
+ <div class="apane" data-pane="tickets">${tk.map(t=>`<div class="scard"><b>${esc(t.kind)}</b> <small>from @${esc(hm[t.reporter]||"?")}${t.target_handle?` about @${esc(t.target_handle)}`:""} · ${dt(t.created_at)} · ${esc(t.status)}</small>${t.comment_text?`<small>comment: ${esc(t.comment_text)}</small>`:""}<div>${esc(t.body)}</div><button type="button" class="pill ghost sm" data-tchat="${t.id}">open chat</button>${t.status==="open"?`<div class="lbtns">${t.comment_id?`<button class="pill sm" data-a="tkdel" data-cid="${t.comment_id}">delete comment</button>`:""}<button class="pill solid sm" data-a="tk" data-s="resolved" data-id="${t.id}">resolve</button><button class="pill ghost sm" data-a="tk" data-s="dismissed" data-id="${t.id}">dismiss</button></div>`:""}</div>`).join("")||'<div class="dnote">no tickets</div>'}</div>
  <div class="apane" data-pane="activity">
   <h3>Admin log</h3>${al.map(l=>`<div class="dnote">${dtl(l.at)} · <b>${esc(l.action)}</b> @${esc(l.target||"")}${l.detail?" · "+esc(l.detail):""}</div>`).join("")||'<div class="dnote">nothing yet</div>'}
   <h3>Recent views</h3>${(V.data||[]).map(v=>`<div class="dnote">@${esc(v.handle||hm[v.page]||"?")} ← ${v.viewer?"@"+esc(hm[v.viewer]||"?"):"guest "+esc((v.visitor||"").slice(0,6))} · ${esc(v.device||"")} · ${esc(v.domain||"")}${v.referrer?" · from "+esc(v.referrer):""} · ${new Date(v.at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}
@@ -2605,6 +2608,16 @@ document.addEventListener("click",async e=>{
  if(del){if(!confirm("Delete this comment?"))return;
   const {error}=await sb.from("guestbook_comments").delete().eq("id",del.dataset.gbdel);if(error)return toast(error.message);await loadGB(S.pid,S.handle);toast("Deleted");}
  else{const c=(GBC[gbk()]||[]).find(x=>x.id===rep.dataset.gbrep);if(c)openTickets(c);}},true);
+async function openTicketChat(id){
+ let d=$("tchat");if(!d){d=document.createElement("dialog");d.id="tchat";document.body.appendChild(d);d.addEventListener("close",()=>clearInterval(d._t));}
+ d.innerHTML=`<button class="close" type="button" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button><h2 class="modal-title">Ticket chat</h2><div id="tc-log" style="display:grid;gap:8px;max-height:45vh;overflow:auto"></div><form style="display:grid;gap:8px;margin-top:12px"><textarea id="tc-in" maxlength="1000" placeholder="write a reply"></textarea><button class="pill solid" type="submit">Send</button></form>`;
+ const load=async()=>{const {data,error}=await sb.from("ticket_messages").select("author,body,created_at").eq("ticket_id",id).order("created_at");
+  const log=$("tc-log"),h=error?esc(error.message):data.map(m=>`<div class="dnote"><b>${m.author===ME.id?"you":"them"}</b> <small>${new Date(m.created_at).toLocaleString()}</small><br>${esc(m.body)}</div>`).join("")||'<div class="dnote">no replies yet</div>';
+  if(log._h!==h){log._h=h;log.innerHTML=h;log.scrollTop=log.scrollHeight;}};
+ d.querySelector("form").onsubmit=async e=>{e.preventDefault();const i=$("tc-in"),body=i.value.trim();if(!body)return;const b=e.submitter;b.disabled=true;
+  const {error}=await sb.from("ticket_messages").insert({ticket_id:id,body});b.disabled=false;if(error)return toast(error.message);i.value="";load();};
+ if(!d.open)d.showModal();clearInterval(d._t);d._t=setInterval(load,5000);load();}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-tchat]");if(!b)return;if(!ME)await loadMe();if(ME)openTicketChat(b.dataset.tchat);},true);
 let TXP=null;
 async function openTickets(comment){
  if(!ME)await loadMe();if(!ME)return toast("Log in to send a ticket ♡");
@@ -2625,7 +2638,7 @@ async function renderTix(){const d=$("tix");
  <form><label>What is this about?<select id="tix-k">${Object.entries(K).map(([v,n])=>`<option value="${v}"${(TXP?"comment":"user")===v?" selected":""}>${n}</option>`).join("")}</select></label>
  ${TXP?`<div class="dnote">Comment by @${esc(TXP.n)}: ${esc(TXP.t)}</div>`:`<label>Page handle (if it's about someone)<input id="tix-w" type="text" placeholder="@handle" autocomplete="off"></label>`}
  <label>Details<textarea id="tix-m" maxlength="1000" placeholder="what happened?"></textarea></label><button class="pill solid" type="submit">Send ticket</button></form>
- <h3 style="margin:18px 0 8px">Your tickets</h3>${(data||[]).map(t=>`<div class="dnote"><b>${esc(K[t.kind]||t.kind)}</b>${t.target_handle?" · @"+esc(t.target_handle):""} · ${esc(t.status)} · ${new Date(t.created_at).toLocaleDateString()}<br>${esc(t.body.slice(0,120))}</div>`).join("")||'<div class="dnote">none yet</div>'}`;
+ <h3 style="margin:18px 0 8px">Your tickets</h3>${(data||[]).map(t=>`<div class="dnote"><b>${esc(K[t.kind]||t.kind)}</b>${t.target_handle?" · @"+esc(t.target_handle):""} · ${esc(t.status)} · ${new Date(t.created_at).toLocaleDateString()}<br>${esc(t.body.slice(0,120))}<br><button type="button" class="pill ghost sm" data-tchat="${t.id}">open chat</button></div>`).join("")||'<div class="dnote">none yet</div>'}`;
  if(!d.open)d.showModal();}
 
 function renderAltUI(){renderNbUI();const st=S.altStyle||"pills";$("alt-st").innerHTML=`<select id="alt-sel" aria-label="Handle style">${ALTST.map(([v,n,x])=>`<option value="${v}"${st===v?" selected":""}>${n}  ·  ${x}</option>`).join("")}</select>`;
