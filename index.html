@@ -3104,6 +3104,20 @@ const BB=[
   <a class="bb-btn" href="https://example.com">right</a>
 </div>`,c:[COLS_CSS[0],".bb-cols .bb-btn{flex:1 1 120px}",".bb-btn{display:block;text-align:center;padding:11px 20px;border-radius:999px;background:#fbd3ee;color:#7d4f6c;font-weight:700;text-decoration:none;box-shadow:0 3px 0 #e08cbd;transition:transform .12s}",".bb-btn:hover{transform:translateY(-2px)}"].join("\n"),
  t:"Two buttons side by side, they share the width equally and stack on small screens."},
+{g:"Buttons",n:"Text link",
+ h:`<a class="bb-btn bb-plain" href="https://example.com">my link</a>`,c:`.bb-btn{display:block;text-align:center;padding:8px;text-decoration:none;font-weight:700}`,
+ t:"Just words, no button background."},
+{g:"Buttons",n:"Link list",
+ h:`<div class="bb-list">
+  <a class="bb-btn" href="https://example.com">first</a>
+  <a class="bb-btn" href="https://example.com">second</a>
+  <a class="bb-btn" href="https://example.com">third</a>
+</div>`,c:`.bb-list{display:grid;gap:10px}
+.bb-btn{display:block;text-align:center;padding:10px;border:2px solid #e08cbd;border-radius:999px;text-decoration:none;font-weight:700}`,
+ t:"Three stacked links."},
+{g:"Extras",n:"Quote",
+ h:`<blockquote class="bb-quote">your favorite quote</blockquote>`,c:`.bb-quote{margin:0;padding:10px 16px;border-left:4px solid #e08cbd;font-style:italic}`,
+ t:"A highlighted quote."},
 {g:"Extras",n:"Picture",
  h:`<img class="bb-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2'%3E%3Crect width='3' height='2' fill='%23fbd3ee'/%3E%3C/svg%3E" alt="describe your picture">`,c:".bb-img{display:block;width:100%;border-radius:18px}",
  t:"Replace the <code>src</code> with your picture link (starts with https). <code>width:100%</code> makes it fit the card."},
@@ -3347,6 +3361,56 @@ function build(){
 if(box)box.addEventListener("input",build);
 const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments);try{build();}catch(_){}return r;};
 setTimeout(build,800);
+})();
+</script>
+<style>#bs{border:2px dashed #e08cbd;border-radius:18px;padding:14px;display:grid;gap:10px}#bs.hidden{display:none}#bs input:not([type=color]):not([type=checkbox]),#bs select{width:100%}</style>
+<script>
+(function(){
+const box=document.getElementById("c-html"),css=document.getElementById("c-css");if(!box||!css)return;
+const el=document.createElement("div");el.id="bs";el.className="hidden";
+const col=(k,n)=>`<label>${n} <input type="color" data-k="${k}" value="#e08cbd"></label>`;
+const rng=(k,n,a,b)=>`<label>${n}<input type="range" data-k="${k}" min="${a}" max="${b}"></label>`;
+el.innerHTML=`<h3>Customize buttons</h3><label>Which button<select id="bs-w"></select></label>
+<label>Name<input id="bs-n"></label><label>Link<input id="bs-l" type="url" placeholder="https://..."></label>
+<label>Style<select data-k="look"><option value="">keep as is</option><option value="text">text only</option><option value="outline">outline</option><option value="filled">filled</option><option value="glass">see-through</option></select></label>
+${col("color","Text color")}${col("bg","Background color")}${col("bc","Border color")}${rng("bw","Border thickness",0,8)}${rng("br","Roundness",0,40)}${rng("fs","Text size",12,32)}${rng("pd","Button size",4,24)}
+<label class="tog"><input type="checkbox" data-k="noshadow"> Remove shadow</label><button type="button" class="pill ghost sm" id="bs-r">Reset this button</button>`;
+(box.closest("label")||box).before(el);
+const q=s=>el.querySelector(s),w=q("#bs-w"),RE=/\n?\/\* my-buttons (.*?) \*\/[\s\S]*?\/\* end my-buttons \*\//;
+const read=()=>{try{return JSON.parse(css.value.match(RE)[1]);}catch(_){return {};}};
+const parse=()=>{const t=document.createElement("template");t.innerHTML=box.value;return [t,[...t.content.querySelectorAll("a.bb-btn")]];};
+function write(all){const rules=Object.entries(all).map(([key,o])=>{const d={};
+ if(o.look==="text")Object.assign(d,{background:"none",border:"0","box-shadow":"none"});
+ if(o.look==="outline")Object.assign(d,{background:"none",border:"2px solid currentColor","box-shadow":"none"});
+ if(o.look==="filled")d.background="#fbd3ee";
+ if(o.look==="glass")Object.assign(d,{background:"rgba(255,255,255,.2)","backdrop-filter":"blur(8px)"});
+ if(o.color)d.color=o.color;if(o.bg)d["background"]=o.bg;
+ if(o.bw!=null)Object.assign(d,{"border-width":o.bw+"px","border-style":"solid"});
+ if(o.bc)Object.assign(d,{"border-color":o.bc,"border-style":"solid"});
+ if(o.br!=null)d["border-radius"]=o.br+"px";if(o.fs)d["font-size"]=o.fs+"px";if(o.pd)d.padding=o.pd+"px";
+ if(o.noshadow)d["box-shadow"]="none";
+ return (key==="all"?"a.bb-btn":"a.bb-btn.my-"+key)+"{"+Object.entries(d).map(e=>e[0]+":"+e[1]+" !important").join(";")+"}";});
+ css.value=css.value.replace(RE,"")+(rules.length?"\n/* my-buttons "+JSON.stringify(all)+" */\n"+rules.join("\n")+"\n/* end my-buttons */":"");
+ css.dispatchEvent(new Event("input"));}
+function paint(){const [,a]=parse();el.classList.toggle("hidden",!a.length);if(!a.length)return;
+ const cur=w.value||"all";w.innerHTML='<option value="all">All buttons</option>'+a.map((_,i)=>`<option value="${i}">Button ${i+1}</option>`).join("");
+ w.value=a[cur]||cur==="all"?cur:"all";const one=a[w.value];
+ q("#bs-n").parentNode.hidden=q("#bs-l").parentNode.hidden=!one;
+ if(one){q("#bs-n").value=one.textContent;q("#bs-l").value=one.getAttribute("href")||"";}
+ const key=one?(one.className.match(/\bmy-(b\d+)\b/)||[])[1]:"all",o=read()[key]||{};
+ el.querySelectorAll("[data-k]").forEach(i=>{const v=o[i.dataset.k];if(i.type==="checkbox")i.checked=!!v;else if(v!=null)i.value=v;else if(i.tagName==="SELECT")i.value="";});}
+function saveHtml(t){box.value=t.innerHTML;box.dispatchEvent(new Event("input"));}
+function target(){if(w.value==="all")return "all";const [t,a]=parse(),x=a[w.value];let k=(x.className.match(/\bmy-(b\d+)\b/)||[])[1];
+ if(!k){let n=1;while(box.value.includes("my-b"+n))n++;k="b"+n;x.classList.add("my-"+k);saveHtml(t);}return k;}
+el.addEventListener("change",e=>{const i=e.target;if(i===w)return paint();
+ if(i.id==="bs-n"||i.id==="bs-l"){const [t,a]=parse(),x=a[w.value];if(!x)return;
+  if(i.id==="bs-n")x.textContent=i.value;else{if(!/^https:\/\//i.test(i.value))return toast("Links need to start with https://");x.setAttribute("href",i.value);}return saveHtml(t);}
+ const k=target(),all=read(),o=all[k]=all[k]||{},p=i.dataset.k;
+ o[p]=i.type==="checkbox"?i.checked:i.value;if(p==="look"){delete o.bg;delete o.bw;delete o.bc;}write(all);});
+q("#bs-r").onclick=()=>{const k=target(),all=read();delete all[k];write(all);paint();};
+box.addEventListener("input",paint);
+const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments);if(!el.contains(document.activeElement))paint();return r;};
+setTimeout(paint,900);
 })();
 </script>
 </body>
