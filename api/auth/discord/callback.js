@@ -31,15 +31,16 @@ module.exports = async (req, res) => {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
-        client_id: process.env.DISCORD_CLIENT_ID,
-        client_secret: process.env.DISCORD_CLIENT_SECRET,
+                client_id: (process.env.DISCORD_CLIENT_ID || "").trim(),
+        client_secret: (process.env.DISCORD_CLIENT_SECRET || "").trim(),
         grant_type: "authorization_code",
         code: String(code),
         redirect_uri: REDIRECT,
       }),
     });
-    if (!tr.ok) return fail(res, "Discord token " + tr.status + " " + (await tr.text()));
-    const tok = await tr.json();
+        if (!tr.ok) return fail(res, "Discord token " + tr.status +
+      " | ID " + process.env.DISCORD_CLIENT_ID +
+      " | secret length " + (process.env.DISCORD_CLIENT_SECRET || "").trim().length);
 
     const ur = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: "Bearer " + tok.access_token } });
     if (!ur.ok) return fail(res, "Discord user " + ur.status);
