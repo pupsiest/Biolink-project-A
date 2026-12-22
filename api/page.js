@@ -13,11 +13,11 @@ module.exports = async (req, res) => {
       const r = await fetch(SB + "/rest/v1/" + path, { headers: { apikey: KEY, Authorization: "Bearer " + KEY } });
       return r.ok ? r.json() : [];
     };
-    const sel = "select=handle,display_name,pfp_url,banned,bio:page->>bio,accent:page->>accent,share:page->share,bgurl:page->bgm->>url,bgkind:page->bgm->>kind&limit=1";
+    const sel = "select=handle,display_name,pfp_url,banned,bio:page->>bio,accent:page->>accent,share:page->share,bgurl:page->bgm->>url,bgkind:page->bgm->>kind,adult:page->>adult&limit=1";
     let rows = await q("profiles?handle=eq." + encodeURIComponent(h) + "&" + sel);
     if (!rows.length) {
       // an extra handle: use ITS OWN picture, color, bio and share settings
-      const hsel = "select=handle,user_id,display_name,pfp_url,bio:page->>bio,accent:page->>accent,share:page->share,bgurl:page->bgm->>url,bgkind:page->bgm->>kind&limit=1";
+      const hsel = "select=handle,user_id,display_name,pfp_url,bio:page->>bio,accent:page->>accent,share:page->share,bgurl:page->bgm->>url,bgkind:page->bgm->>kind,adult:page->>adult&limit=1";
       const hr = await q("handles?handle=eq." + encodeURIComponent(h) + "&" + hsel);
       if (hr.length) {
         const own = await q("profiles?id=eq." + hr[0].user_id + "&" + sel);
@@ -28,7 +28,7 @@ module.exports = async (req, res) => {
       }
     }
     const p = rows[0];
-    if (p && !p.banned) {
+    if (p && !p.banned && p.adult !== "true") {
       const sh = p.share && typeof p.share === "object" ? p.share : {};
       const hex = c => (/^#[0-9a-f]{6}$/i.test(c || "") ? c : "");
       const https = u => (typeof u === "string" && /^https:\/\//.test(u) ? u : "");
