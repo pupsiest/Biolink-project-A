@@ -3461,7 +3461,7 @@ const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments)
 setTimeout(paint,900);
 })();
 </script>
-<style>#safe-bar{position:fixed;left:10px;bottom:10px;z-index:50;display:flex;gap:6px}#safe-bar.hidden{display:none}#tools textarea{width:100%;min-height:70px}</style>
+<style>#safe-bar{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:60;text-align:right}#safe-bar.hidden{display:none}#safe-bar summary{list-style:none;cursor:pointer}#safe-bar summary::-webkit-details-marker{display:none}#safe-bar .safe{display:grid;gap:6px;margin-top:6px}#safe-bar .pill{background:rgba(30,30,30,.75);color:#fff}#tools textarea{width:100%;min-height:70px;margin:8px 0}#tools .lbtns{flex-wrap:wrap;margin-top:8px}body.visiting #tools,body.public #tools{display:none!important}</style>
 <script>
 (function(){
 const LOOK=["shape","theme","accent","op","bl","hover","fx","pat","part","bd","font","rad","layout","art","col","pw","pc","efx"];
@@ -3471,7 +3471,7 @@ d.innerHTML=`<summary>꒰ Drafts &amp; theme sharing ꒱</summary>
 <label class="tog"><input type="checkbox" id="th-code"> Include my custom HTML &amp; CSS</label>
 <textarea id="th-box" placeholder="Theme code goes here"></textarea>
 <div class="lbtns"><button type="button" class="pill ghost sm" data-t="copy">Copy my theme</button><button type="button" class="pill solid sm" data-t="use">Use this theme</button></div>`;
-$("edbar").after(d);
+$("c-html").closest(".panel").append(d);
 const LAST={},key=()=>"needy_draft_"+S.handle,refresh=()=>{syncEditor();renderPreview();chkDirty();};
 const sn=snapNow;snapNow=function(){sn.apply(this,arguments);Object.keys(PAGES).forEach(h=>LAST[h]=JSON.stringify(PAGES[h]));};
 const safe=v=>typeof v==="string"?!/[<>"'`\\]/.test(v):!v||typeof v!=="object"||Object.values(v).every(safe);
@@ -3502,8 +3502,8 @@ function buttons(getId){const w=document.createElement("span");w.className="safe
  [["Report",report],["Block / unblock",block]].forEach(([n,f])=>{const b=document.createElement("button");b.type="button";b.className="pill ghost sm";b.textContent=n;
   b.onclick=async()=>{if(!ME)return toast("Log in first");const id=await getId();if(!id||id===ME.id)return toast("That's you, or the page wasn't found");f(id);};w.append(b);});return w;}
 const bar=buttons(async()=>{const {data}=await sb.from("profiles").select("id").eq("handle",window.PUBH).maybeSingle();return data&&data.id;});
-bar.id="safe-bar";bar.classList.add("hidden");document.body.append(bar);
-setInterval(()=>bar.classList.toggle("hidden",!(visiting&&window.PUBH&&!(ME&&ME.handle===window.PUBH))),700);
+const menu=document.createElement("details");menu.id="safe-bar";menu.className="hidden";menu.innerHTML='<summary class="pill sm" aria-label="Report or block">꒰ ⋯ ꒱</summary>';menu.append(bar);document.body.append(menu);
+setInterval(()=>menu.classList.toggle("hidden",!(visiting&&window.PUBH&&!(ME&&ME.handle===window.PUBH))),700);
 const cr=chatRender;chatRender=async function(){await cr.apply(this,arguments);const c=$("chat"),th=c&&c.querySelector("#chat-th");
  if(th&&CH.peer&&!c.querySelector(".safe"))th.previousElementSibling.append(buttons(async()=>CH.peer));};
 })();
