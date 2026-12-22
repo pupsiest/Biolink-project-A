@@ -1068,10 +1068,10 @@ html,body{max-width:100%;overflow-x:clip}
   <div class="sg" data-t="skins"><h3>Skins</h3><div class="scard"><input id="sk-q" type="text" placeholder="search skins..." aria-label="Search skins"><div class="chips" id="sk-f"></div></div><div class="skins" id="sk-grid"></div>
    <div class="scard"><b>My skin</b><label>Background<input type="color" id="my-bg" value="#fde6f5"></label><label>Text<input type="color" id="my-t" value="#8a6a80"></label><label>Accent<input type="color" id="my-a" value="#fbd3ee"></label><button class="pill sbtn solid" id="my-go" type="button">Wear my skin</button></div></div>
   <div class="sg" data-t="skins"><h3>Your desk</h3><div class="scard"><p>What the whole dashboard is made of. “match my skin” recolors the editor to whatever skin you are wearing, so a dark skin gives you a dark editor.</p><div class="chips" id="desk"></div></div></div>
-  <div class="sg" data-t="fonts"><h3>Fonts</h3><div class="scard" id="fonts-card"></div><label class="sbtn pill">upload a font<input type="file" id="font-f" accept=".ttf,.otf,.woff,.woff2" hidden></label><p class="note">.ttf .otf .woff .woff2, 20MB max. Pick it in the dropdowns above, then Save.</p></div>
-  <div class="sg" data-t="desktop"><h3>Sounds &amp; particles</h3><div class="scard"><label class="srow"><span><b>Interface sounds</b><small>Soft clicks as you tap things.</small></span><input type="checkbox" class="sw" role="switch" id="d-snd" ></label><label class="srow"><span><b>Dashboard particles</b><small>Small sparkles that drift across the screen.</small></span><input type="checkbox" class="sw" role="switch" id="d-part" ></label></div></div>
-  <div class="sg" data-t="desktop"><h3>Saving</h3><div class="scard"><p class="note" style="padding:4px 2px">Nothing saves on its own. Changes only go live when you press Save, and you will get a warning if you try to leave with unsaved changes.</p></div></div>
-  <div class="sg" data-t="desktop"><h3>Status</h3><div class="scard"><input id="st-in" type="text" maxlength="40" placeholder="write your own status..."><div class="chips" id="st-q"></div></div></div>
+  <div class="sg" data-t="skins"><h3>Fonts</h3><div class="scard" id="fonts-card"></div><label class="sbtn pill">upload a font<input type="file" id="font-f" accept=".ttf,.otf,.woff,.woff2" hidden></label><p class="note">.ttf .otf .woff .woff2, 20MB max. Pick it in the dropdowns above, then Save.</p></div>
+  <div class="sg" data-t="skins"><h3>Sounds &amp; particles</h3><div class="scard"><label class="srow"><span><b>Interface sounds</b><small>Soft clicks as you tap things.</small></span><input type="checkbox" class="sw" role="switch" id="d-snd" ></label><label class="srow"><span><b>Dashboard particles</b><small>Small sparkles that drift across the screen.</small></span><input type="checkbox" class="sw" role="switch" id="d-part" ></label></div></div>
+  <div class="sg" data-t="skins"><h3>Saving</h3><div class="scard"><p class="note" style="padding:4px 2px">Nothing saves on its own. Changes only go live when you press Save, and you will get a warning if you try to leave with unsaved changes.</p></div></div>
+  <div class="sg" data-t="skins"><h3>Status</h3><div class="scard"><input id="st-in" type="text" maxlength="40" placeholder="write your own status..."><div class="chips" id="st-q"></div></div></div>
   <div class="sg" data-t="social"><h3>Messages</h3><div class="scard"><label class="srow"><span><b>Allow private messages</b><small>Accounts can message you from your guestbook header.</small></span><input type="checkbox" class="sw" role="switch" id="n-chat" checked></label></div></div>
   <div class="sg" data-t="social"><h3>Notifications</h3><div class="scard"><label class="srow"><span><b>Guestbook comments</b><small>Tell me when someone signs my guestbook.</small></span><input type="checkbox" class="sw" role="switch" id="n-gb" checked></label><label class="srow"><span><b>New chats</b><small>Tell me when someone messages me.</small></span><input type="checkbox" class="sw" role="switch" id="n-ch" checked></label><label class="srow"><span><b>Friend requests</b><small>Tell me when someone adds me.</small></span><input type="checkbox" class="sw" role="switch" id="n-fr" ></label></div></div>
   <div class="sg" data-t="account"><h3>Your page link</h3>
@@ -1609,7 +1609,7 @@ $("e-txt").oninput=e=>S.ent.txt=e.target.value;$("e-bg").oninput=e=>S.ent.bg=e.t
 $("e-auto").oninput=e=>{S.ent.auto=+e.target.value;$("e-auto-v").textContent=S.ent.auto;};
 $("e-play").onclick=playEntrance;
 $("s-q").oninput=sFilter;
-const STABS=[["skins","Skins"],["fonts","Fonts"],["desktop","Desktop"],["social","Social"],["account","Account"]];let sTab="skins",skF="all",FAV=new Set(),AC;
+const STABS=[["account","Account"],["social","Privacy & messages"],["skins","Dashboard look"]];let sTab="account",skF="all",FAV=new Set(),AC;
 function sFilter(){const q=$("s-q").value.toLowerCase();document.querySelectorAll("#p-settings .sg").forEach(g=>g.hidden=q?!g.textContent.toLowerCase().includes(q):g.dataset.t!==sTab);}
 function setTab(t){sTab=t;$("s-q").value="";$("stabs").innerHTML=STABS.map(([k,n])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===t}">${n}</button>`).join("");$("pagelink").textContent=`${location.host||"yoursite"}/${S.handle||"handle"}`;sFilter();}
 $("stabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t);};
@@ -1768,7 +1768,7 @@ $("qr-btn").onclick=async()=>{const o=$("qr-out");
  o.innerHTML='<div id="qr-box" style="display:inline-block;background:#fff;padding:12px;border-radius:16px;border:2px solid var(--p1,#fbd3ee)"></div><div style="margin-top:8px"><button type="button" class="pill sm" id="qr-dl">download PNG</button></div>';o.dataset.on="1";
  new QRCode($("qr-box"),{text:"https://"+($("pagelink").textContent||"needy.cc/"+S.handle),width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
  $("qr-dl").onclick=()=>{const c=$("qr-box").querySelector("canvas");if(!c)return;const a=document.createElement("a");a.download="needy-"+S.handle+"-qr.png";a.href=c.toDataURL("image/png");a.click();};};
-skins();setTab("skins");
+skins();setTab("account");
 Object.assign(S,{art:{url:"",fit:"cover",op:100,sc:25},col:{bg:"",card:"",text:"",name:"",tile:"",icon:"",bdc:""},pw:0,pc:"#fbd3ee",efx:{rb:0,tilt:0,out:0,scan:0,grade:"none",vig:0},mus:{look:"pill",col:{b:"",a:"",t:"",d:"",o:""},style:"under",corner:"left",title:"",vol:45,cover:"auto",coverUrl:"",glass:true,src:"",yt:"",sp:"",start:0}});
 Object.assign(S,{share:{col:"",title:"",desc:"",img:"pfp",big:false}});
 Object.assign(S.ent,{pic:"none",picUrl:"",bgUrl:"",useName:true,tc:"",bg2:"#ffd6f3",grad:false,tfx:"none",spk:false});S.bgm={url:"",kind:""};S.sbo={};S.bic=[];
@@ -3513,6 +3513,52 @@ setInterval(()=>{menu.style.setProperty("--sb",S.accent);menu.style.setProperty(
 setInterval(()=>menu.classList.toggle("hidden",!(visiting&&window.PUBH&&!(ME&&ME.handle===window.PUBH))),700);
 const cr=chatRender;chatRender=async function(){await cr.apply(this,arguments);const c=$("chat"),th=c&&c.querySelector("#chat-th");
  if(th&&CH.peer&&!c.querySelector(".safe"))th.previousElementSibling.append(buttons(async()=>CH.peer));};
+})();
+</script>
+<style>
+body.ez .bnav [data-p=enter],body.ez .bnav [data-p=advanced],body.ez #subtabs [data-sub=sections],body.ez #subtabs [data-sub=decor],body.ez #p-profile details,body.ez #p-looks details,body.ez #p-colors{display:none!important}
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:26;display:flex;gap:8px;white-space:nowrap}
+#dock .pill{box-shadow:0 2px 10px rgba(0,0,0,.18)}#dock .ghost{background:var(--w,#fff)}
+#dash{padding-bottom:160px}body.visiting #dock,body.visiting #ezbar,body.visiting #todo{display:none!important}
+#ezbar{display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px}
+#ezbar button[aria-pressed=true]{background:var(--p1);color:var(--ink)}
+#todo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#todo .done{opacity:.55;text-decoration:line-through}
+.q{justify-self:start;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--w,#fff);color:var(--mist);font-weight:700;cursor:pointer;padding:0}
+</style>
+<script>
+(function(){
+const get=k=>{try{return localStorage.getItem(k)}catch(x){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(x){}};
+const fresh=!get("needy_tab")&&!get("needy_ez"),dash=$("dash"),top0=dash.querySelector(".dtop");
+if(fresh){set("needy_ez","1");set("needy_todo","{}");}
+/* simple / all */
+const ez=document.createElement("div");ez.id="ezbar";ez.innerHTML='<button type="button" class="pill sm" data-v="1">Simple</button><button type="button" class="pill sm" data-v="0">All</button>';top0.after(ez);
+function mode(v){set("needy_ez",v);document.body.classList.toggle("ez",v==="1");ez.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+ if(v==="1"&&["p-entrance","p-code","p-sections","p-decor"].some(i=>!$(i).classList.contains("hidden")))showTab("profile");}
+ez.onclick=e=>{const b=e.target.closest("button");if(b)mode(b.dataset.v);};mode(get("needy_ez")||"0");
+/* clearer tab names */
+[["enter","Entrance"],["advanced","Code"]].forEach(([p,n])=>document.querySelector('.bnav [data-p="'+p+'"]').textContent=n);
+/* groups start closed, one open at a time */
+dash.querySelectorAll(".panel details").forEach(d=>d.open=false);
+dash.addEventListener("toggle",e=>{const d=e.target;if(d.tagName==="DETAILS"&&d.open)[...d.parentElement.children].forEach(o=>{if(o!==d&&o.tagName==="DETAILS")o.open=false;});},true);
+/* long notes go behind ? */
+dash.querySelectorAll(".panel p.note:not([id])").forEach(p=>{if(p.textContent.length<60)return;const b=document.createElement("button");b.type="button";b.className="q";b.textContent="?";b.setAttribute("aria-label","Explain");b.setAttribute("aria-expanded","false");p.hidden=true;p.before(b);b.onclick=()=>{p.hidden=!p.hidden;b.setAttribute("aria-expanded",!p.hidden);};});
+/* save + preview stay in reach */
+const dock=document.createElement("div");dock.id="dock";const pre=document.createElement("button");pre.type="button";pre.className="pill ghost sm";pre.textContent="Preview";
+pre.onclick=()=>$("pv").scrollIntoView({behavior:"smooth",block:"center"});dock.append(pre,$("save"));dash.append(dock);
+/* starter checklist */
+if(get("needy_todo")===null)return;
+const T=[["pic","Add a picture","profile"],["look","Pick a look","style"],["link","Add a link","content"],["share","Share it","profile"]];
+const box=document.createElement("div");box.id="todo";ez.after(box);
+const done=()=>{try{return JSON.parse(get("needy_todo"))||{}}catch(x){return{}}};
+function draw(){const d=done();if(T.every(t=>d[t[0]])){box.remove();return;}
+ box.innerHTML=T.map(([k,n])=>`<button type="button" class="pill sm${d[k]?" done":""}" data-k="${k}">${d[k]?"✓ ":""}${n}</button>`).join("")+'<button type="button" class="pill sm" data-k="x">Hide</button>';}
+function mark(k){const d=done();if(!d[k]){d[k]=1;set("needy_todo",JSON.stringify(d));draw();}}
+box.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;if(k==="x"){set("needy_todo",JSON.stringify({pic:1,look:1,link:1,share:1}));return draw();}showTab(T.find(t=>t[0]===k)[2]);};
+$("p-profile").addEventListener("change",e=>{if(e.target.type==="file")mark("pic");});
+$("p-looks").addEventListener("click",e=>{if(e.target.closest("button"))mark("look");});
+$("p-links").addEventListener("input",()=>mark("link"));
+document.addEventListener("click",e=>{if(e.target.closest("#copy-link"))mark("share");});
+draw();
 })();
 </script>
 </body>
