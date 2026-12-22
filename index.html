@@ -13,6 +13,7 @@
 .shm-title{color:#00a8fc;font-weight:600;overflow-wrap:anywhere}
 .shm-desc{margin-top:3px;color:#dbdee1;overflow-wrap:anywhere}
 .shm-thumb{width:64px;height:64px;border-radius:6px;background:#3a3c42 center/cover no-repeat;flex:none}
+.pvdc{display:none!important}
 .shm-big{margin-top:10px;height:150px;border-radius:6px;background:#3a3c42 center/cover no-repeat}
 .subtabs{margin:0 0 14px;justify-content:center}
 /* signup extras */
@@ -894,7 +895,7 @@ html,body{max-width:100%;overflow-x:clip}
   <label>Bio<textarea id="f-bio" maxlength="160"></textarea></label>
   <label>Location<input id="f-loc" maxlength="30" placeholder="somewhere quiet"></label>
   <label>Local time<select id="f-tz"><option value="">hidden</option></select><small>Shows a little clock pill under your location.</small></label>
-  <label>Discord user ID<input id="f-dc" inputmode="numeric" maxlength="22" placeholder="123456789012345678"><small>Shows your status and what you're playing or listening to. Join discord.gg/lanyard so it can read your status. Your ID: turn on Developer Mode in Discord, then right-click your name and Copy User ID.</small></label>
+  <input id="f-dc" type="hidden">
   <div class="dcc"><button type="button" class="pill sbtn" id="dc-conn">Connect Discord</button><small id="dc-st"></small></div>
   <label class="tog"><input type="checkbox" id="f-dcw"> Show as a card under my profile</label>
   <label>Roblox username<input id="f-rb" maxlength="20" placeholder="Roblox username"><small>Shows your avatar, display name and username in a card under your profile.</small></label>
@@ -1548,39 +1549,13 @@ function dcWidget(){const pv=$("pv"),c=$("pvcard");let w=document.getElementById
  if(!on||!c){if(w)w.remove();return;}
  if(!w){w=document.createElement("div");w.id="dcw";}
  if(w.previousElementSibling!==c)c.insertAdjacentElement("afterend",w);
- const d=DCC[id],cs=getComputedStyle(c);
+ const cs=getComputedStyle(c);
  w.style.cssText=`width:${c.offsetWidth}px;max-width:100%;box-sizing:border-box;margin:14px auto 0;padding:14px;display:flex;gap:12px;align-items:center;text-align:left;background:${c.style.background};backdrop-filter:${c.style.backdropFilter};border-radius:${Math.min(parseInt(c.style.borderRadius)||22,28)}px;border:${wbBorder(c)};color:${cs.color};font-family:${cs.fontFamily}`;
- w.textContent="";
- if(!d||d.err){const m=document.createElement("small");m.textContent=!d?"loading discord\u2026":"discord unavailable. Join discord.gg/lanyard and check the ID.";w.appendChild(m);return;}
- const u=d.discord_user||{},av=/^[a-z0-9_]+$/i.test(u.avatar||"")?`https://cdn.discordapp.com/avatars/${id}/${u.avatar}.${u.avatar.startsWith("a_")?"gif":"png"}?size=128`:"https://cdn.discordapp.com/embed/avatars/0.png";
- const wrap=document.createElement("div");wrap.style.cssText="position:relative;flex:none;width:56px;height:56px";
- const im=document.createElement("img");im.src=av;im.alt="";im.style.cssText="width:56px;height:56px;border-radius:50%;object-fit:cover";wrap.appendChild(im);
- const dot=document.createElement("span");dot.style.cssText="position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;border:3px solid #fff;background:"+({online:"#3ba55d",idle:"#faa61a",dnd:"#ed4245"}[d.discord_status]||"#747f8d");dot.title=d.discord_status;wrap.appendChild(dot);
- const t=document.createElement("div");t.style.cssText="min-width:0;display:grid;gap:2px";
- const add=(txt,css)=>{if(!txt)return;const e=document.createElement("div");e.textContent=txt;e.style.cssText="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"+(css||"");t.appendChild(e);};
- add(u.global_name||u.username,"font-weight:800");add("@"+u.username,"opacity:.7;font-size:.85rem");
- const a=d.activities||[],g=a.find(x=>x.type===0),cu=a.find(x=>x.type===4&&x.state);
- let line=({online:"Online",idle:"Idle",dnd:"Do not disturb"}[d.discord_status]||"Offline");
- if(d.listening_to_spotify&&d.spotify)line="Listening to "+d.spotify.song+" \u00b7 "+d.spotify.artist;else if(g)line="Playing "+g.name+(g.details?" \u00b7 "+g.details:"");else if(cu)line=cu.state;
- add(line,"font-size:.85rem;margin-top:4px");
- w.append(wrap,t);
- if(d.listening_to_spotify&&d.spotify&&/^https:\/\//.test(d.spotify.album_art_url||"")){const al=document.createElement("img");al.src=d.spotify.album_art_url;al.alt="";al.style.cssText="width:44px;height:44px;border-radius:10px;margin-left:auto;flex:none";w.appendChild(al);}
-}
-
-function dcText(id){const d=DCC[id];if(!d)return "discord \u2026";if(d.err)return "discord status unavailable";
- const dot={online:"\u{1F7E2}",idle:"\u{1F319}",dnd:"\u26D4",offline:"\u26AB"}[d.discord_status]||"\u26AB",a=d.activities||[];
- let t=d.discord_status==="dnd"?"do not disturb":d.discord_status;
- if(d.listening_to_spotify&&d.spotify)t="listening to "+d.spotify.song+" \u00b7 "+d.spotify.artist;
- else{const g=a.find(x=>x.type===0);const c=a.find(x=>x.type===4&&x.state);if(g)t="playing "+g.name;else if(c)t=c.state;}
- return dot+" "+t;}
+ w.textContent="";if(!S.dcn){w.remove();return;}
+ const im=document.createElement("img");im.src="https://cdn.discordapp.com/embed/avatars/0.png";im.alt="";im.style.cssText="width:48px;height:48px;border-radius:50%";
+ const t=document.createElement("div");t.style.fontWeight="800";t.textContent=S.dcn+" on Discord";w.append(im,t);}
 const DCB={};
-async function dcRefresh(){const ids=new Set([...document.querySelectorAll(".pvdc")].map(e=>e.dataset.id));if(S.dcw&&/^\d{15,22}$/.test(S.dc||""))ids.add(S.dc);
- for(const id of ids){const c=DCC[id];
-  if((!c||Date.now()-(c.at||0)>25000)&&!DCB[id]){DCB[id]=1;
-   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);const r=await fetch((window.DC_API||"https://api.lanyard.rest")+"/v1/users/"+id,{signal:ac.signal});clearTimeout(tm);const j=await r.json();if(!j.success)throw 0;DCC[id]=Object.assign(j.data,{at:Date.now()});}
-   catch(_){DCC[id]=c&&!c.err?Object.assign(c,{at:Date.now()}):{err:1,at:Date.now()};}
-   DCB[id]=0;}
-  document.querySelectorAll('.pvdc[data-id="'+id+'"]').forEach(e=>{e.textContent=dcText(id);});dcWidget();}}
+async function dcRefresh(){}
 {const _rp=renderPreview;renderPreview=function(){const r=_rp.apply(this,arguments);try{dcWidget();dcRefresh();}catch(_){}try{rbWidget();}catch(_){}return r;};}
 setInterval(dcRefresh,30000);
 try{document.getElementById("f-dc").addEventListener("input",e=>{S.dc=e.target.value.trim();renderPreview();});document.getElementById("f-dcw").addEventListener("change",e=>{S.dcw=e.target.checked;renderPreview();});document.getElementById("f-rb").addEventListener("input",e=>{S.rb=e.target.value.trim();renderPreview();});document.getElementById("f-rbi").addEventListener("change",e=>{S.rbi=e.target.checked;renderPreview();});document.getElementById("f-rbp").addEventListener("change",e=>{S.rbp=e.target.checked;renderPreview();});document.getElementById("f-wb").addEventListener("change",e=>{S.wb=e.target.checked;renderPreview();});document.getElementById("f-wbc").addEventListener("input",e=>{S.wbc=e.target.value;renderPreview();});document.getElementById("f-wbw").addEventListener("input",e=>{S.wbw=+e.target.value;renderPreview();});}catch(_){}
@@ -2339,6 +2314,18 @@ function bdCardHTML(k,d){const nw=!k,ic=d[0]||"star",c=d[2]||"";
  <label>Color<span style="display:flex;gap:8px;align-items:center"><input type="color" data-f="c" value="${c||"#ffc2e0"}"><button type="button" class="pill sm" data-a="bdnc">default look</button></span></label>
  <div class="lbl">Icon</div><div class="bdgrid">${Object.keys(BG).map(i=>`<button type="button" data-a="bdico" data-ic="${i}" aria-pressed="${i===ic}" aria-label="${i}" title="${i}">${bdIcon(i)}</button>`).join("")}</div>
  <div class="lbtns"><button type="button" class="pill solid sm" data-a="bdsave">${nw?"Create badge":"Save"}</button>${nw||d[3]?"":`<button type="button" class="pill danger sm" data-a="bddel">Delete</button>`}</div></div>`;}
+function ask(title,msg,o){return new Promise(res=>{const d=document.createElement("dialog");d.style.cssText="width:min(90vw,360px);text-align:center";
+ d.innerHTML=`<form style="display:grid;gap:12px"><h2 class="modal-title"></h2><p></p>${o.input?'<input type="text" autocomplete="off" autocapitalize="off">':""}<button class="pill solid" value="y"></button><button class="pill ghost" type="button">never mind</button></form>`;
+ const q=x=>d.querySelector(x),i=q("input");q("h2").textContent=title;q("p").textContent=msg;q("[value=y]").textContent=o.yes;if(i)i.placeholder=o.input;
+ let v=null;q("form").onsubmit=e=>{e.preventDefault();v=i?i.value.trim():"";d.close();};q("[type=button]").onclick=()=>d.close();
+ d.addEventListener("close",()=>{d.remove();res(v);});document.body.appendChild(d);d.showModal();});}
+async function fillBans(d){const el=d.querySelector('[data-pane="bans"]');if(!el)return;
+ const [L,H]=await Promise.all([sb.from("ban_log").select("*").order("at",{ascending:false}).limit(100),sb.from("banned_handles").select("*")]);
+ const when=t=>t?new Date(t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"-",now=(d._p||[]).filter(p=>p.banned);
+ el.innerHTML=`<div class="lbtns"><button type="button" class="pill solid sm" data-a="bh">✿ Ban a handle</button><button type="button" class="pill ghost sm" data-a="ball">Unban all</button></div>${L.error?`<div class="dnote">${esc(L.error.message)}</div>`:""}
+ <h3>Banned accounts</h3>${now.map(p=>`<div class="dnote"><b>@${esc(p.handle)}</b> <button type="button" class="pill ghost sm" data-a="unban" data-id="${p.id}">unban</button></div>`).join("")||'<div class="dnote">none ♡</div>'}
+ <h3>Blocked handles</h3><div class="dnote">${((H&&H.data)||[]).map(h=>"@"+esc(h.handle)).join(", ")||"none ♡"}</div>
+ <h3>Ban log</h3>${(L.data||[]).map(l=>`<div class="dnote"><b>${esc(l.action)} @${esc(l.handle)}</b><br>by @${esc(l.by_admin||"?")} · ${when(l.at)}<br>handles: ${esc(l.all_handles||l.handle)}<br>page: ${l.had_page?"yes, joined "+when(l.joined_at):"no"} · invite: ${esc(l.invite_code||"-")}<br>reason: ${esc(l.reason||"-")}</div>`).join("")||'<div class="dnote">nothing yet</div>'}`;}
 function admTabs(d){const t=d.dataset.tab||"members";d.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tab===t));d.querySelectorAll(".apane").forEach(x=>x.classList.toggle("on",x.dataset.pane===t));}
 function admFilter(d){const q=(d.dataset.q||"").trim().toLowerCase();d.querySelectorAll("details.mcard").forEach(x=>{x.hidden=!!q&&!x.dataset.s.includes(q);});}
 /* ===== connect Discord (OAuth through needy.cc/api/auth/discord) ===== */
@@ -2348,6 +2335,7 @@ function dcSync(){const st=$("dc-st"),bt=$("dc-conn");if(!st||!bt||!ME)return;
   let flag=null;try{flag=sessionStorage.getItem("needy_dc");}catch(_){}
   if(flag){try{sessionStorage.removeItem("needy_dc");}catch(_){}
    if(S.dc!==id){S.dc=id;$("f-dc").value=id;renderPreview();toast("Discord connected ♡ Hit Save to keep it");}}
+  if(S.dc===id&&ME.discord_name&&S.dcn!==ME.discord_name){S.dcn=ME.discord_name;renderPreview();}
   st.textContent="Connected"+(ME.discord_name?" as "+ME.discord_name:"")+" ✓";bt.textContent="Reconnect";
  }else{st.textContent="Not connected yet";bt.textContent="Connect Discord";}}
 $("dc-conn").addEventListener("click",async()=>{const b=$("dc-conn");b.disabled=true;
@@ -2418,11 +2406,13 @@ async function openAdmin(){let d=$("adm");
    else if(a==="pw"){const np=prompt("New password for @"+P.handle+" (8+ characters).\nLeave blank to make a random one.");if(np===null)return;const pw=np||rndPw();if(pw.length<8)return toast("Use at least 8 characters");
     if(fail(await sb.rpc("admin_set_password",{p_user:P.id,p_password:pw})))return;prompt("Done. @"+P.handle+" was signed out everywhere. Copy their new password and send it to them:",pw);}
    else if(a==="out"){if(!confirm("Sign @"+P.handle+" out of every device?"))return;if(fail(await sb.rpc("admin_signout_user",{p_user:P.id})))return;toast("Signed @"+P.handle+" out everywhere");}
-   else if(a==="ban"){const r=prompt("Ban @"+P.handle+"?\nThey're signed out, can't log in, and their page is hidden.\nReason (optional):");if(r===null)return;if(fail(await sb.rpc("admin_ban_user",{p_user:P.id,p_reason:r||null})))return;toast("Banned @"+P.handle);}
+   else if(a==="ban"){const r=await ask("Ban @"+P.handle+"? ✿","They get signed out, can't log in, and their page is hidden.",{input:"reason (optional)",yes:"Ban"});if(r===null)return;if(fail(await sb.rpc("admin_ban_user",{p_user:P.id,p_reason:r||null})))return;toast("Banned @"+P.handle);}
    else if(a==="unban"){if(!confirm("Restore @"+P.handle+"?\nThey can log in again and their page comes back."))return;if(fail(await sb.rpc("admin_unban_user",{p_user:P.id})))return;toast("Restored @"+P.handle);}
-   else if(a==="del"){const t=prompt("Permanently delete @"+P.handle+"?\nTheir login, page, handles and comments are erased. This can't be undone.\nType their handle to confirm:");if(t===null)return;if(t.trim().toLowerCase()!==P.handle)return toast("That didn't match, nothing was deleted");
+   else if(a==="del"){const t=await ask("Delete @"+P.handle+"?","Their login, page and handles are erased forever. Type their handle to confirm.",{input:P.handle,yes:"Delete"});if(t===null)return;if(t.trim().toLowerCase()!==P.handle)return toast("That didn't match, nothing was deleted");
     if(fail(await sb.rpc("admin_delete_user",{p_user:P.id})))return;d._open.delete(P.id);toast("Deleted @"+P.handle);}
    else if(a==="rfs"){}
+   else if(a==="bh"){const h=await ask("Ban a handle ✿","Type any handle. If someone already has it, their whole account is banned.",{input:"@handle",yes:"Next"});if(!h)return;const why=await ask("Why? ♡","This goes in the ban log.",{input:"reason (optional)",yes:"Ban"});if(why===null)return;const x=await sb.rpc("admin_ban_handle",{p_handle:h,p_reason:why||null});if(fail(x))return;toast(x.data);}
+   else if(a==="ball"){if(await ask("Unban everyone? ♡","All banned accounts are restored and all blocked handles are freed.",{yes:"Unban all"})===null)return;if(fail(await sb.rpc("admin_unban_all")))return;toast("Everyone is unbanned ♡");}
    else if(a==="fdel"){if(!confirm("Delete the font \""+b.dataset.n+"\"?\nIt is removed from the member's page too."))return;if(fail(await sb.rpc("admin_delete_font",{p_id:+b.dataset.fid})))return;if(b.dataset.p){try{await sb.storage.from("assets").remove([b.dataset.p]);}catch(x){}}toast("Font deleted");}
    else if(a==="bdsave"){const card=b.closest(".bdcard"),kf=card.querySelector("[data-f=k]"),key=(card.dataset.key||(kf?kf.value:"")).trim().toLowerCase(),label=card.querySelector("[data-f=l]").value.trim();
     if(!/^[a-z0-9-]{1,20}$/.test(key))return toast("Key: 1-20 letters, numbers or dashes");if(!label)return toast("Give it a name first");
@@ -2473,7 +2463,7 @@ async function openAdmin(){let d=$("adm");
  const codeUsed=i=>{const u=byId[i.used_by];return `<div class="tcode"><code>${esc(i.code)}</code><small>${i.note?"invite for "+esc(i.note):"no note"}</small><small>claimed by ${u?`<b>@${esc(u.handle)}</b> (#${rk[u.id]})`:"a deleted account"}${i.used_at?" · "+dtl(i.used_at):""}</small></div>`;};
  d.innerHTML=head+`
  <div class="astats"><div class="astat"><b>${ps.length}</b><span>members</span></div><div class="astat"><b>${ps.filter(p=>p.banned).length}</b><span>banned</span></div><div class="astat"><b>${unused.length}</b><span>unused codes</span></div><div class="astat"><b>${openT}</b><span>open tickets</span></div></div>
- <div class="chips atabs">${[["members","Members"],["badges","Badges"],["fonts","Fonts"+(fu.length?" ("+fu.length+")":"")],["invites","Invites"],["orders","Orders"+(openO?" ("+openO+")":"")],["tickets","Tickets"+(openT?" ("+openT+")":"")],["activity","Activity"]].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join("")}</div>
+ <div class="chips atabs">${[["members","Members"],["badges","Badges"],["fonts","Fonts"+(fu.length?" ("+fu.length+")":"")],["invites","Invites"],["orders","Orders"+(openO?" ("+openO+")":"")],["tickets","Tickets"+(openT?" ("+openT+")":"")],["bans","Bans"],["activity","Activity"]].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join("")}</div>
  <div class="apane" data-pane="members"><input type="search" id="adm-q" placeholder="Search members…" value="${esc(d.dataset.q||"")}" style="width:100%;margin-bottom:12px" autocomplete="off">${ps.map(member).join("")||'<div class="dnote">no members yet</div>'}</div>
  <div class="apane" data-pane="badges">
   <p class="note">Badges only admins can give. Make new ones here, then hand them out from a member's card. You can also change the icon, name or color of the built-in ones.</p>
@@ -2490,11 +2480,12 @@ async function openAdmin(){let d=$("adm");
   ${OR&&OR.error?`<div class="dnote">Orders aren't set up yet. Run needy_update_shop.sql in Supabase.</div>`:""}
   ${ors.map(o=>`<div class="scard"><b>@${esc(hm[o.user_id]||"deleted account")}</b> <small>+${o.slots} slot${o.slots>1?"s":""} · ${money(o.price)} · ${dtl(o.created_at)} · ${esc(o.status)}</small><div class="lbtns"><code>${esc(o.ref_code)}</code>${o.status==="pending"?`<button type="button" class="pill solid sm" data-a="oapp" data-oid="${o.id}">Approve</button><button type="button" class="pill ghost sm" data-a="orej" data-oid="${o.id}">Reject</button>`:""}</div></div>`).join("")||(OR&&OR.error?"":'<div class="dnote">no orders yet</div>')}</div>
  <div class="apane" data-pane="tickets">${tk.map(t=>`<div class="scard"><b>${esc(t.kind)}</b> <small>from @${esc(hm[t.reporter]||"?")}${t.target_handle?` about @${esc(t.target_handle)}`:""} · ${dt(t.created_at)} · ${esc(t.status)}</small>${t.comment_text?`<small>comment: ${esc(t.comment_text)}</small>`:""}<div>${esc(t.body)}</div><button type="button" class="pill ghost sm" data-tchat="${t.id}">open chat</button>${t.status==="open"?`<div class="lbtns">${t.comment_id?`<button class="pill sm" data-a="tkdel" data-cid="${t.comment_id}">delete comment</button>`:""}<button class="pill solid sm" data-a="tk" data-s="resolved" data-id="${t.id}">resolve</button><button class="pill ghost sm" data-a="tk" data-s="dismissed" data-id="${t.id}">dismiss</button></div>`:""}</div>`).join("")||'<div class="dnote">no tickets</div>'}</div>
+ <div class="apane" data-pane="bans"></div>
  <div class="apane" data-pane="activity">
   <h3>Admin log</h3>${al.map(l=>`<div class="dnote">${dtl(l.at)} · <b>${esc(l.action)}</b> @${esc(l.target||"")}${l.detail?" · "+esc(l.detail):""}</div>`).join("")||'<div class="dnote">nothing yet</div>'}
   <h3>Recent views</h3>${(V.data||[]).map(v=>`<div class="dnote">@${esc(v.handle||hm[v.page]||"?")} ← ${v.viewer?"@"+esc(hm[v.viewer]||"?"):"guest "+esc((v.visitor||"").slice(0,6))} · ${esc(v.device||"")} · ${esc(v.domain||"")}${v.referrer?" · from "+esc(v.referrer):""} · ${new Date(v.at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}
   <h3>Recent likes</h3>${(K.data||[]).map(k=>`<div class="dnote">@${esc(hm[k.voter]||"?")} liked @${esc(hm[k.page]||"?")} · ${new Date(k.created_at).toLocaleString()}</div>`).join("")||'<div class="dnote">none yet</div>'}</div>`;
- admTabs(d);admFilter(d);
+ admTabs(d);admFilter(d);fillBans(d);
  if(!d.open)d.showModal();}
 
 
