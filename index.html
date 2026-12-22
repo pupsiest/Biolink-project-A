@@ -2192,8 +2192,9 @@ $("save").onclick=async()=>{if(!ME||visiting)return toast("Log in first");
    :await sb.from("handles").update({display_name:pg.name||h,pfp_url:pg.pfp||null,page:pg}).eq("handle",h).eq("user_id",ME.id).select("handle");
   if(r.error){err=r.error;break;}
   if(!r.data||!r.data.length){err=new Error("the database blocked the update for @"+h+" (0 rows changed, check your RLS policy)");break;}}
- toast(err?"Couldn't save: "+err.message:hs.length>1?"Saved all "+hs.length+" pages ♡":"Saved ♡");if(!err){snapNow();loadFeatured();}};
+ toast(err?"Couldn't save: "+err.message:hs.length>1?"Saved all "+hs.length+" pages ♡":"Saved ♡");if(!err){sb.rpc("touch_activity",{p_edit:true}).then(()=>{});snapNow();loadFeatured();}};
 function openDash(){
+ sb.rpc("touch_activity",{p_edit:false}).then(()=>{});
  dlg.close();let h=pendingH;
  try{const l=localStorage.getItem("needy_edit");if(l&&PAGES[l]&&ACCT_OF[l]&&ACCT_OF[l]===ACCT_OF[h])h=l;}catch(x){}
  if(!PAGES[h]){PAGES[h]=newPage(h);ACCT=ACCT_OF[h]={handles:[h,...Array(Math.max(1,(ME&&ME.handle_slots)||1)-1).fill(null)],shown:[true,true,true]};}
@@ -2461,6 +2462,7 @@ async function openAdmin(){let d=$("adm");
  const rk=Object.fromEntries([...ps].sort((a,b)=>new Date(a.claimed_at||0)-new Date(b.claimed_at||0)).map((p,i)=>[p.id,i+1]));
  const byId=Object.fromEntries(ps.map(p=>[p.id,p])),hm=Object.fromEntries(ps.map(p=>[p.id,p.handle])),dv={};
  (L.data||[]).forEach(l=>(dv[l.user_id]=dv[l.user_id]||new Set()).add(l.device));
+ const AV=await sb.from("member_activity").select("*"),av=Object.fromEntries((AV.data||[]).map(a=>[a.user_id,a])),seen=t=>AV.error?"unavailable":t?dt(t):"not yet";
  const xh={},CH=new Set();((HX&&HX.data)||[]).forEach(r=>{(xh[r.user_id]=xh[r.user_id]||[]).push(r.handle);if(r.is_custom)CH.add(r.handle);});
  const dt=t=>t?new Date(t).toLocaleDateString():"",dtl=t=>t?new Date(t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"";
  const tk=(T&&T.data)||[],inv=(I&&I.data)||[],al=(AL&&AL.data)||[],fu=(FU&&FU.data)||[];
@@ -2468,9 +2470,9 @@ async function openAdmin(){let d=$("adm");
  const ors=(OR&&OR.data)||[],openO=ors.filter(o=>o.status==="pending").length,openT=tk.filter(t=>t.status==="open").length,tab=d.dataset.tab||"members",q=(d.dataset.q||"").trim().toLowerCase();
  const member=p=>{const hs=xh[p.id]||[],isAdm=(p.badges||[]).includes("admin"),s=(p.handle+" "+(p.display_name||"")+" "+hs.join(" ")).toLowerCase();
   return `<details class="mcard" data-id="${p.id}" data-s="${esc(s)}" ${d._open.has(p.id)?"open":""} ${q&&!s.includes(q)?"hidden":""}>
-  <summary><span class="num">#${rk[p.id]}</span><b>@${esc(p.handle)}</b>${p.banned?'<span class="tag bad">banned</span>':""}${(p.badges||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")}<small style="margin-left:auto;color:var(--mist)">joined ${dt(p.claimed_at)}</small></summary>
+  <summary><span class="num">#${rk[p.id]}</span><b>@${esc(p.handle)}</b>${p.banned?'<span class="tag bad">banned</span>':""}${(p.badges||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")}<small style="margin-left:auto;color:var(--mist);text-align:right">joined ${dt(p.claimed_at)}<br>edited ${seen(av[p.id]?.last_edited)} · opened ${seen(av[p.id]?.last_opened)}</small></summary>
   <div class="mbody">
-   <div class="kv"><div><small>Display name</small>${esc(p.display_name||"-")}</div><div><small>Joined</small>${dtl(p.claimed_at)}</div><div><small>Invite used</small>${esc(p.invite_code||"-")}</div><div><small>Views · likes</small>${p.views||0} · ${p.likes||0}</div><div><small>Signed up on</small>${esc(p.domain||"-")}</div><div><small>Devices</small>${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</div></div>
+   <div class="kv"><div><small>Display name</small>${esc(p.display_name||"-")}</div><div><small>Joined</small>${dtl(p.claimed_at)}</div><div><small>Last edited</small>${seen(av[p.id]?.last_edited)}</div><div><small>Last opened dashboard</small>${seen(av[p.id]?.last_opened)}</div><div><small>Invite used</small>${esc(p.invite_code||"-")}</div><div><small>Views · likes</small>${p.views||0} · ${p.likes||0}</div><div><small>Signed up on</small>${esc(p.domain||"-")}</div><div><small>Devices</small>${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</div></div>
    ${p.banned?`<div class="banbox">Banned${p.ban_reason?": "+esc(p.ban_reason):""}</div>`:""}
    <div class="sec"><h5>Handles</h5>
     ${hs.length?`<div class="chips">${hs.map(x=>`<span class="tag">@${esc(x)}${CH.has(x)?" ★":""}<button type="button" class="pill sm" data-a="hdel" data-h="${esc(x)}" title="remove this handle">✕</button></span>`).join("")}</div>`:`<small>no extra handles</small>`}
