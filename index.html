@@ -873,6 +873,7 @@ html,body{max-width:100%;overflow-x:clip}
  <div class="chips subtabs hidden" id="subtabs" role="tablist" aria-label="Part of this tab"></div>
  <section class="panel" id="p-profile">
   <h2>Profile</h2>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="adult-on"> 18+ page (not safe for work)</label>
   <div id="hmgr" class="hm">
    <div class="hm-h"><b>Your handles</b><span class="hm-c" id="h-count"></span></div>
    <div class="hrows" id="hrows"></div>
@@ -1239,8 +1240,8 @@ async function loadMe(){const {data:{user}}=await sb.auth.getUser();if(!user)ret
  const {data,error}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();ME=data;window.LOADERR=error?error.message:"";
  if(data){await loadAccount(data);$("n-chat").checked=data.chat_open!==false;try{const A=ACCT_OF[data.handle]||{};localStorage.setItem("needy_mine",JSON.stringify([...(A.handles||[data.handle]),...(A.custom||[])].filter(Boolean)));}catch(_){}}
  return ME;}
-async function loadFeatured(){const {data,error}=await sb.from("profiles").select("handle,display_name,pfp_url,views,likes,claimed_at,accent:page->>accent").eq("banned",false).order("views",{ascending:false}).order("claimed_at",{ascending:false}).limit(200);
- FEATERR=error?error.message:"";if(error)console.error("featured:",error);FEAT=(data||[]).map(r=>({handle:r.handle,name:r.display_name,pfp:r.pfp_url,accent:r.accent,views:r.views,likes:r.likes,at:r.claimed_at}));renderFeatured();if(window.landStats)window.landStats();}
+async function loadFeatured(){const {data,error}=await sb.from("profiles").select("handle,display_name,pfp_url,views,likes,claimed_at,accent:page->>accent,adult:page->>adult").eq("banned",false).order("views",{ascending:false}).order("claimed_at",{ascending:false}).limit(200);
+ FEATERR=error?error.message:"";if(error)console.error("featured:",error);FEAT=(data||[]).filter(r=>r.adult!=="true").map(r=>({handle:r.handle,name:r.display_name,pfp:r.pfp_url,accent:r.accent,views:r.views,likes:r.likes,at:r.claimed_at}));renderFeatured();if(window.landStats)window.landStats();}
 const FAKE_CODES=["NEEDY-123"], TAKEN=["needy","admin","nyx","ivy","mox"];
 const HANDLE_RE=/^[a-z0-9_!^-]{1,20}$/, HANDLE_HINT="Use 1 to 20 letters, numbers, or - _ ! ^";
 /* every domain that serves the same pages. Add a third one here and it shows up everywhere. */
@@ -2465,6 +2466,7 @@ async function openAdmin(){let d=$("adm");
  const byId=Object.fromEntries(ps.map(p=>[p.id,p])),hm=Object.fromEntries(ps.map(p=>[p.id,p.handle])),dv={};
  (L.data||[]).forEach(l=>(dv[l.user_id]=dv[l.user_id]||new Set()).add(l.device));
  const AV=await sb.from("member_activity").select("*"),av=Object.fromEntries((AV.data||[]).map(a=>[a.user_id,a])),seen=t=>AV.error?"unavailable":t?dt(t):"not yet";
+ const AC=await sb.from("adult_consents").select("viewer_id,page_handle,at").order("at",{ascending:false}).limit(500),ac={};(AC.data||[]).forEach(c=>(ac[c.viewer_id]||(ac[c.viewer_id]=[])).push(`@${c.page_handle} (${dtl(c.at)})`));
  const xh={},CH=new Set();((HX&&HX.data)||[]).forEach(r=>{(xh[r.user_id]=xh[r.user_id]||[]).push(r.handle);if(r.is_custom)CH.add(r.handle);});
  const dt=t=>t?new Date(t).toLocaleDateString():"",dtl=t=>t?new Date(t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"";
  const tk=(T&&T.data)||[],inv=(I&&I.data)||[],al=(AL&&AL.data)||[],fu=(FU&&FU.data)||[];
@@ -2474,7 +2476,7 @@ async function openAdmin(){let d=$("adm");
   return `<details class="mcard" data-id="${p.id}" data-s="${esc(s)}" ${d._open.has(p.id)?"open":""} ${q&&!s.includes(q)?"hidden":""}>
   <summary><span class="num">#${rk[p.id]}</span><b>@${esc(p.handle)}</b>${p.banned?'<span class="tag bad">banned</span>':""}${(p.badges||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")}<small style="margin-left:auto;color:var(--mist);text-align:right">joined ${dt(p.claimed_at)}<br>edited ${seen(av[p.id]?.last_edited)} · opened ${seen(av[p.id]?.last_opened)}</small></summary>
   <div class="mbody">
-   <div class="kv"><div><small>Display name</small>${esc(p.display_name||"-")}</div><div><small>Joined</small>${dtl(p.claimed_at)}</div><div><small>Last edited</small>${seen(av[p.id]?.last_edited)}</div><div><small>Last opened dashboard</small>${seen(av[p.id]?.last_opened)}</div><div><small>Invite used</small>${esc(p.invite_code||"-")}</div><div><small>Views · likes</small>${p.views||0} · ${p.likes||0}</div><div><small>Signed up on</small>${esc(p.domain||"-")}</div><div><small>Devices</small>${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</div></div>
+   <div class="kv"><div><small>Display name</small>${esc(p.display_name||"-")}</div><div><small>Joined</small>${dtl(p.claimed_at)}</div><div><small>Last edited</small>${seen(av[p.id]?.last_edited)}</div><div><small>Last opened dashboard</small>${seen(av[p.id]?.last_opened)}</div><div><small>18+ pages opened</small>${AC.error?"unavailable":esc((ac[p.id]||[]).slice(0,10).join(", ")||"none")}</div><div><small>Invite used</small>${esc(p.invite_code||"-")}</div><div><small>Views · likes</small>${p.views||0} · ${p.likes||0}</div><div><small>Signed up on</small>${esc(p.domain||"-")}</div><div><small>Devices</small>${esc([...(dv[p.id]||[])].join(", ")||"none yet")}</div></div>
    ${p.banned?`<div class="banbox">Banned${p.ban_reason?": "+esc(p.ban_reason):""}</div>`:""}
    <div class="sec"><h5>Handles</h5>
     ${hs.length?`<div class="chips">${hs.map(x=>`<span class="tag">@${esc(x)}${CH.has(x)?" ★":""}<button type="button" class="pill sm" data-a="hdel" data-h="${esc(x)}" title="remove this handle">✕</button></span>`).join("")}</div>`:`<small>no extra handles</small>`}
@@ -2529,6 +2531,10 @@ async function offload(o,uid){for(const k in o){const v=o[k];
 function addFont(f){if(!f||FOPT.includes(f.name))return;let st=document.getElementById("cfonts");if(!st){st=document.createElement("style");st.id="cfonts";document.head.appendChild(st);}
  const fm=/\.(ttf|otf|woff2?)(\?|$)/i.exec(f.url),FM={ttf:"truetype",otf:"opentype",woff:"woff",woff2:"woff2"};st.textContent+=`@font-face{font-family:"${f.name}";src:url("${f.url}")${fm?` format("${FM[fm[1].toLowerCase()]}")`:""};font-display:swap}`;FONTS["c_"+f.name]=f.name;FOPT.push(f.name);
  document.querySelectorAll("#fonts-card select").forEach(x=>x.insertAdjacentHTML("beforeend",`<option>${esc(f.name)}</option>`));}
+function adultGate(h){return new Promise(ok=>{const d=document.createElement("dialog");d.style.cssText="max-width:min(360px,90vw);border:2px solid var(--line);border-radius:18px;padding:20px;text-align:center";
+ d.innerHTML='<h3>18+ page</h3><p>This page is not safe for work. By continuing you confirm that you are 18 or older, understand it has adult content, and choose to view it.</p><button type="button" class="pill solid" value="y">I\'m 18+, continue</button> <button type="button" class="pill ghost" value="n">Leave</button>';
+ d.addEventListener("cancel",e=>e.preventDefault());d.onclick=e=>{const v=e.target.value;if(v==="n")location.href="/";if(v==="y"){if(ME)sb.rpc("log_adult",{p_handle:h}).then(()=>{});d.close();d.remove();ok();}};
+ document.body.append(d);d.showModal();});}
 function rowPage(d,o){const inh=!!o&&(!d.page||!Object.keys(d.page).length)&&!!o.page&&!!Object.keys(o.page).length,src=inh?o.page:(d.page||{});const p=Object.assign(structuredClone(DEFAULT),src);const w=o||d;Object.assign(p,{pid:w.id,sbd:w.badges||[],handle:d.handle,name:inh?(o.display_name||d.display_name||d.handle):(d.display_name||d.handle),feat:o?false:d.featured,views:w.views,likes:w.likes,pfp:(inh?o.pfp_url:d.pfp_url)||"",alts:src.alts||{}});(p.cfonts||[]).forEach(addFont);return p;}
 async function loadAccount(owner){
  PAGES[owner.handle]=rowPage(owner);
@@ -2565,6 +2571,7 @@ async function _route(){const h=pathH();if(!isHandle(h))return;
  if(!owner)return toast("No page called @"+h+" yet");
  if(owner.banned)return toast("This page isn't available");
  const A=await loadAccount(owner);if(!PAGES[h])return toast("No page called @"+h+" yet");
+ if(PAGES[h].adult&&!isMine(owner,h))await adultGate(h);
  const data=owner;S=PAGES[h];editH=h;visiting=true;
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");document.body.classList.add("visiting","public");
  bindAudio();renderPreview();bootR();document.title=(S.name||h)+" · whiny";
@@ -3601,6 +3608,10 @@ function draw(){r.textContent="";const v=q.value.trim().toLowerCase();
  if(!hit.length)r.textContent="Nothing found. Try another word.";}
 q.oninput=draw;g.querySelector("#guide-x").onclick=()=>g.close();b.onclick=()=>{q.value="";draw();g.showModal();};
 })();
+</script>
+<script>
+(function(){const c=$("adult-on"),sync=()=>{c.checked=!!S.adult;};sync();$("dash").addEventListener("click",()=>setTimeout(sync,0));
+c.onchange=()=>{if(c.checked&&!confirm("Turn on 18+? Only do this if you are 18 or older and everyone shown in adult content is too.")){c.checked=false;return;}S.adult=c.checked;chkDirty();};})();
 </script>
 </body>
 </html>
