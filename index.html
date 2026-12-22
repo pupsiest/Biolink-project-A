@@ -2399,7 +2399,10 @@ async function openAdmin(){let d=$("adm");
    if(a==="fpv"){try{const fid=b.dataset.fid,ff=new FontFace("fp"+fid,`url("${b.dataset.u}")`);await ff.load();document.fonts.add(ff);const el=d.querySelector(`[data-fs="${fid}"]`);el.style.fontFamily=`"fp${fid}"`;el.textContent="The quick brown fox jumps over the lazy dog";}catch(x){toast("Couldn't load that font");}return;}
    if(a==="bdico"||a==="bdnc"){const card=b.closest(".bdcard");if(a==="bdico"){card.dataset.ic=b.dataset.ic;card.querySelectorAll("[data-ic]").forEach(x=>x.setAttribute("aria-pressed",x===b));}else card.dataset.c="";bdRefresh(card);return;}
    if(a==="gen"){const {data,error}=await sb.rpc("gen_invites",{n:+$("adm-n").value,p_note:$("adm-note").value||null});if(error)return toast(error.message);d.dataset.new=data.join("  ");d.dataset.tab="invites";}
-   else if(a==="cpy"){navigator.clipboard?navigator.clipboard.writeText(b.dataset.c).then(()=>toast("Copied!"),()=>toast("Couldn't copy")):toast("Couldn't copy");return;}
+   else if(a==="cpy"){const t=b.dataset.c,done=()=>{b.textContent="copied \u2713";setTimeout(()=>b.textContent="copy",1500);};
+     const x=document.createElement("textarea");x.value=t;x.readOnly=true;x.style.cssText="position:absolute;opacity:0;width:1px;height:1px";b.parentNode.appendChild(x);x.focus({preventScroll:true});x.setSelectionRange(0,t.length);
+     let ok=false;try{ok=document.execCommand("copy");}catch(_){}x.remove();
+     if(ok)done();else if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>prompt("Copy this code:",t));else prompt("Copy this code:",t);return;}
    else if(a==="icdel"){if(!confirm("Delete code "+b.dataset.c+"?"))return;if(fail(await sb.rpc("admin_delete_invite",{p_code:b.dataset.c})))return;toast("Code deleted");}
    else if(a==="tk"){if(fail(await sb.from("tickets").update({status:b.dataset.s}).eq("id",b.dataset.id)))return;}
    else if(a==="tkdel"){if(fail(await sb.from("guestbook_comments").delete().eq("id",b.dataset.cid)))return;toast("Comment deleted");}
