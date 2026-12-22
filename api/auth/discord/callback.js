@@ -41,7 +41,7 @@ module.exports = async (req, res) => {
         if (!tr.ok) return fail(res, "Discord token " + tr.status +
       " | ID " + process.env.DISCORD_CLIENT_ID +
       " | secret length " + (process.env.DISCORD_CLIENT_SECRET || "").trim().length);
-
+    const tok = await tr.json();
     const ur = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: "Bearer " + tok.access_token } });
     if (!ur.ok) return fail(res, "Discord user " + ur.status);
     const du = await ur.json();
