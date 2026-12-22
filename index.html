@@ -3461,5 +3461,52 @@ const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments)
 setTimeout(paint,900);
 })();
 </script>
+<style>#safe-bar{position:fixed;left:10px;bottom:10px;z-index:50;display:flex;gap:6px}#safe-bar.hidden{display:none}#tools textarea{width:100%;min-height:70px}</style>
+<script>
+(function(){
+const LOOK=["shape","theme","accent","op","bl","hover","fx","pat","part","bd","font","rad","layout","art","col","pw","pc","efx"];
+const d=document.createElement("details");d.id="tools";d.className="grp hm-d";
+d.innerHTML=`<summary>꒰ Drafts &amp; theme sharing ꒱</summary>
+<div class="lbtns"><button type="button" class="pill ghost sm" data-t="save">Save draft</button><button type="button" class="pill ghost sm" data-t="load">Load draft</button><button type="button" class="pill ghost sm" data-t="undo">Undo to last saved</button></div>
+<label class="tog"><input type="checkbox" id="th-code"> Include my custom HTML &amp; CSS</label>
+<textarea id="th-box" placeholder="Theme code goes here"></textarea>
+<div class="lbtns"><button type="button" class="pill ghost sm" data-t="copy">Copy my theme</button><button type="button" class="pill solid sm" data-t="use">Use this theme</button></div>`;
+$("edbar").after(d);
+const LAST={},key=()=>"needy_draft_"+S.handle,refresh=()=>{syncEditor();renderPreview();chkDirty();};
+const sn=snapNow;snapNow=function(){sn.apply(this,arguments);Object.keys(PAGES).forEach(h=>LAST[h]=JSON.stringify(PAGES[h]));};
+const safe=v=>typeof v==="string"?!/[<>"'`\\]/.test(v):!v||typeof v!=="object"||Object.values(v).every(safe);
+function clean(h){const doc=new DOMParser().parseFromString(String(h),"text/html");
+ doc.querySelectorAll("script,iframe,object,embed,meta,base,link").forEach(e=>e.remove());
+ doc.querySelectorAll("*").forEach(e=>[...e.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))e.removeAttribute(a.name);}));
+ return doc.head.innerHTML+doc.body.innerHTML;}
+const acts={
+ save(){localStorage.setItem(key(),JSON.stringify(S));toast("Draft saved on this device ♡");},
+ load(){const v=localStorage.getItem(key());if(!v)return toast("No draft yet");if(!confirm("Replace what's in the editor with your draft?"))return;Object.assign(S,JSON.parse(v));refresh();},
+ undo(){const v=LAST[S.handle];if(!v)return toast("Nothing to undo yet");if(!confirm("Throw away unsaved changes on this page?"))return;Object.assign(S,JSON.parse(v));refresh();},
+ copy(){const o={};LOOK.forEach(k=>{if(S[k]!==undefined)o[k]=S[k];});if($("th-code").checked)o.code={html:S.code.html,css:S.code.css};
+  const c=btoa(unescape(encodeURIComponent(JSON.stringify(o))));$("th-box").value=c;$("th-box").select();
+  (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast("Theme copied ♡")).catch(()=>toast("Copy the code in the box"));},
+ use(){let o;try{o=JSON.parse(decodeURIComponent(escape(atob($("th-box").value.trim()))));}catch(x){return toast("That code doesn't look right");}
+  if(!confirm("Apply this theme? Tip: save a draft first."))return;
+  LOOK.forEach(k=>{if(k in o&&typeof o[k]===typeof S[k]&&safe(o[k]))S[k]=o[k];});
+  if(o.code){S.code.html=clean(o.code.html||"");S.code.css=String(o.code.css||"").replace(/<\/?style/gi,"");}
+  refresh();toast("Theme applied. Press Save to keep it");}};
+d.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;try{acts[b.dataset.t]();}catch(x){toast("That didn't work: "+x.message);}});
+
+async function report(id){const why=(prompt("What happened? (500 characters max)")||"").trim().slice(0,500);if(!why)return;
+ const {error}=await sb.from("reports").insert({reported:id,reason:why});toast(error?"Couldn't send report":"Report sent ♡");}
+async function block(id){const {data,error}=await sb.from("blocks").select("blocked").eq("blocked",id);if(error)return toast("Couldn't check blocks");
+ const on=data.length>0;if(!confirm(on?"Unblock this person?":"Block this person? Neither of you can message the other."))return;
+ const r=on?await sb.from("blocks").delete().eq("blocked",id):await sb.from("blocks").insert({blocked:id});toast(r.error?"That didn't work":on?"Unblocked":"Blocked");}
+function buttons(getId){const w=document.createElement("span");w.className="safe";
+ [["Report",report],["Block / unblock",block]].forEach(([n,f])=>{const b=document.createElement("button");b.type="button";b.className="pill ghost sm";b.textContent=n;
+  b.onclick=async()=>{if(!ME)return toast("Log in first");const id=await getId();if(!id||id===ME.id)return toast("That's you, or the page wasn't found");f(id);};w.append(b);});return w;}
+const bar=buttons(async()=>{const {data}=await sb.from("profiles").select("id").eq("handle",window.PUBH).maybeSingle();return data&&data.id;});
+bar.id="safe-bar";bar.classList.add("hidden");document.body.append(bar);
+setInterval(()=>bar.classList.toggle("hidden",!(visiting&&window.PUBH&&!(ME&&ME.handle===window.PUBH))),700);
+const cr=chatRender;chatRender=async function(){await cr.apply(this,arguments);const c=$("chat"),th=c&&c.querySelector("#chat-th");
+ if(th&&CH.peer&&!c.querySelector(".safe"))th.previousElementSibling.append(buttons(async()=>CH.peer));};
+})();
+</script>
 </body>
 </html>
