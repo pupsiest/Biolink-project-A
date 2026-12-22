@@ -3467,7 +3467,7 @@ const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments)
 setTimeout(paint,900);
 })();
 </script>
-<style>#safe-bar{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:60;text-align:right}#safe-bar.hidden{display:none}#safe-bar summary{list-style:none;cursor:pointer}#safe-bar summary::-webkit-details-marker{display:none}#safe-bar .safe{display:grid;gap:6px;margin-top:6px}#safe-bar .pill{background:var(--sb,#fbd3ee);color:var(--st,#4a4150);border-color:var(--st,#4a4150);font-family:var(--sf,inherit);font-size:.72rem;padding:4px 9px;min-height:0}#tools textarea{width:100%;min-height:70px;margin:8px 0}#tools .lbtns{flex-wrap:wrap;margin-top:8px}body.visiting #tools,body.public #tools{display:none!important}</style>
+<style>#safe-bar{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:60;text-align:right}#safe-bar.hidden{display:none}#safe-bar summary{list-style:none;cursor:pointer}#safe-bar summary::-webkit-details-marker{display:none}#safe-bar .safe{display:grid;gap:6px;margin-top:6px}#safe-bar .pill{background:var(--sb,#fbd3ee);color:var(--st,#4a4150);border-color:var(--st,#4a4150);font-family:var(--sf,inherit);font-size:.72rem;padding:4px 9px;min-height:0}#safe-bar>summary{opacity:.6}#safe-bar[open]>summary,#safe-bar>summary:focus-visible{opacity:1}#safe-bar .pill{border-color:transparent!important;box-shadow:0 1px 6px rgba(0,0,0,.15)}#tools textarea{width:100%;min-height:70px;margin:8px 0}#tools .lbtns{flex-wrap:wrap;margin-top:8px}body.visiting #tools,body.public #tools{display:none!important}</style>
 <script>
 (function(){
 const LOOK=["shape","theme","accent","op","bl","hover","fx","pat","part","bd","font","rad","layout","art","col","pw","pc","efx"];
@@ -3499,14 +3499,14 @@ const acts={
   refresh();toast("Theme applied. Press Save to keep it");}};
 d.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;try{acts[b.dataset.t]();}catch(x){toast("That didn't work: "+x.message);}});
 
-async function report(id){const why=(prompt("What happened? (500 characters max)")||"").trim().slice(0,500);if(!why)return;
- const {error}=await sb.from("reports").insert({reported:id,reason:why});toast(error?"Couldn't send report":"Report sent ♡");}
+async function report(id){const {data}=await sb.from("profiles").select("handle").eq("id",id).maybeSingle();
+ await openTickets();const w=$("tix-w");if(w)w.value="@"+((id&&data&&data.handle)||"");const m=$("tix-m");if(m)m.focus();}
 async function block(id){const {data,error}=await sb.from("blocks").select("blocked").eq("blocked",id);if(error)return toast("Couldn't check blocks");
  const on=data.length>0;if(!confirm(on?"Unblock this person?":"Block this person? Neither of you can message the other."))return;
  const r=on?await sb.from("blocks").delete().eq("blocked",id):await sb.from("blocks").insert({blocked:id});toast(r.error?"That didn't work":on?"Unblocked":"Blocked");}
 function buttons(getId){const w=document.createElement("span");w.className="safe";
  [["Report",report],["Block / unblock",block]].forEach(([n,f])=>{const b=document.createElement("button");b.type="button";b.className="pill ghost sm";b.textContent=n;
-  b.onclick=async()=>{if(!ME)return toast("Log in first");const id=await getId();if(!id||id===ME.id)return toast("That's you, or the page wasn't found");f(id);};w.append(b);});return w;}
+  b.onclick=async()=>{if(!ME)return toast("Log in first");const id=await getId();if(!id||id===ME.id)return toast("That's you, or the page wasn't found");await f(id);if(f===report&&w.closest("#safe-bar")){const t=$("tix-w");if(t)t.value="@"+window.PUBH;}};w.append(b);});return w;}
 const bar=buttons(async()=>{const {data}=await sb.from("profiles").select("id").eq("handle",window.PUBH).maybeSingle();return data&&data.id;});
 const menu=document.createElement("details");menu.id="safe-bar";menu.className="hidden";menu.innerHTML='<summary class="pill sm" aria-label="Report or block">꒰ ⋯ ꒱</summary>';menu.append(bar);document.body.append(menu);
 setInterval(()=>{menu.style.setProperty("--sb",S.accent);menu.style.setProperty("--st",ink(S.accent));menu.style.setProperty("--sf",getComputedStyle($("pvcard")).fontFamily);},700);
