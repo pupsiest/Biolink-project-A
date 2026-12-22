@@ -2393,7 +2393,7 @@ async function openAdmin(){let d=$("adm");
   d.addEventListener("toggle",e=>{const x=e.target;if(x.classList&&x.classList.contains("mcard")){x.open?d._open.add(x.dataset.id):d._open.delete(x.dataset.id);}},true);
   d.addEventListener("input",e=>{if(e.target.id!=="adm-q"){const c=e.target.closest&&e.target.closest(".bdcard");if(c){if(e.target.dataset.f==="c")c.dataset.c=e.target.value;bdRefresh(c);}return;}d.dataset.q=e.target.value;admFilter(d);});
   d.addEventListener("click",async e=>{if(e.target===d)return d.close();
-   const tb=e.target.closest("[data-tab]");if(tb){d.dataset.tab=tb.dataset.tab;return admTabs(d);}
+   const tb=e.target.closest("[data-tab]");if(tb&&tb!==d){d.dataset.tab=tb.dataset.tab;return admTabs(d);}
    const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,P=b.dataset.id?d._p.find(x=>x.id===b.dataset.id):null;
    const fail=r=>{if(r&&r.error){toast(r.error.message);return true;}return false;};
    if(a==="fpv"){try{const fid=b.dataset.fid,ff=new FontFace("fp"+fid,`url("${b.dataset.u}")`);await ff.load();document.fonts.add(ff);const el=d.querySelector(`[data-fs="${fid}"]`);el.style.fontFamily=`"fp${fid}"`;el.textContent="The quick brown fox jumps over the lazy dog";}catch(x){toast("Couldn't load that font");}return;}
