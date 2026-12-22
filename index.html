@@ -3567,5 +3567,40 @@ document.addEventListener("click",e=>{if(e.target.closest("#copy-link"))mark("sh
 draw();
 })();
 </script>
+<style>
+#guide{width:min(420px,92vw);max-height:80vh;overflow:auto;border:2px solid var(--line);border-radius:18px;padding:16px;background:var(--w,#fff);color:inherit;box-sizing:border-box}
+#guide input{width:100%;box-sizing:border-box;margin:10px 0;font-size:16px}
+#guide .go{display:block;width:100%;text-align:left;margin:0 0 6px}
+#guide-b{margin-right:auto}body.visiting #guide{display:none}
+.found{outline:3px solid var(--p1);outline-offset:4px;border-radius:8px}
+</style>
+<script>
+(function(){
+const dash=$("dash"),b=document.createElement("button");b.type="button";b.id="guide-b";b.className="pill sm";b.textContent="Guide ♡";$("ezbar").prepend(b);
+const g=document.createElement("dialog");g.id="guide";g.setAttribute("aria-label","Guide");
+g.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>Guide ♡</b><button type="button" class="pill sm" id="guide-x">Close</button></div><input type="search" id="guide-q" placeholder="Search settings: font, music, password…" aria-label="Search settings"><div id="guide-r" aria-live="polite"></div>';
+dash.append(g);
+const q=g.querySelector("#guide-q"),r=g.querySelector("#guide-r");
+const STEPS=[["1. Add your picture, name and bio","profile"],["2. Pick a look and colors","looks"],["3. Add your links","links"],["4. Add music (optional)","music"],["5. Press Save, then View as visitor to check it","save"]];
+const ALSO={picture:"avatar pfp photo",avatar:"picture pfp",bio:"about description",color:"colour theme accent",theme:"skin look color",skin:"theme look",font:"text",music:"song spotify youtube audio",background:"wallpaper bg",password:"login security",link:"url social",discord:"dc widget",roblox:"widget",decor:"sticker gallery",code:"css html",message:"chat privacy dm",handle:"username name url"};
+function all(){const out=[],seen={};["profile","links","looks","sections","decor","entrance","music","code","settings"].forEach(p=>{const box=$("p-"+p);if(!box)return;
+ box.querySelectorAll("h2,h3,h4,summary,label").forEach(el=>{const t=([...el.childNodes].map(n=>n.textContent.trim()).find(Boolean)||"").slice(0,40),k=p+t;if(t.length>1&&!seen[k]){seen[k]=1;out.push({p,t,el});}});});return out;}
+function jump(p,el){g.close();
+ if(p==="settings"){openSettings();const s=el&&el.closest(".sg");if(s)setTab(s.dataset.t);}
+ else{if(document.body.classList.contains("ez"))$("ezbar").querySelector('[data-v="0"]').click();
+  showTab(Object.keys(TABS).find(t=>TABS[t].some(x=>x[0]===p)),p);}
+ if(!el)el=$("p-"+p);
+ for(let d=el.closest("details");d;d=d.parentElement.closest("details"))d.open=true;
+ setTimeout(()=>{el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("found");setTimeout(()=>el.classList.remove("found"),2500);},80);}
+function row(text,fn){const x=document.createElement("button");x.type="button";x.className="pill sm go";x.textContent=text;x.onclick=fn;r.append(x);}
+function draw(){r.textContent="";const v=q.value.trim().toLowerCase();
+ if(!v){STEPS.forEach(([t,p])=>row(t,()=>{if(p==="save"){g.close();const s=$("save");s.classList.add("found");setTimeout(()=>s.classList.remove("found"),2500);}else jump(p);}));return;}
+ const words=[v,...Object.entries(ALSO).filter(([k,a])=>v.length>2&&(k.startsWith(v)||a.split(" ").includes(v))).flatMap(([k,a])=>[k,...a.split(" ")])];
+ const hit=all().map(i=>({...i,s:(i.t+" "+i.p).toLowerCase()})).filter(i=>words.some(w=>i.s.includes(w))).sort((a,c)=>c.s.includes(v)-a.s.includes(v)).slice(0,10);
+ hit.forEach(i=>row(i.t+" · "+(i.p==="sections"?"Layout":i.p[0].toUpperCase()+i.p.slice(1)),()=>jump(i.p,i.el)));
+ if(!hit.length)r.textContent="Nothing found. Try another word.";}
+q.oninput=draw;g.querySelector("#guide-x").onclick=()=>g.close();b.onclick=()=>{q.value="";draw();g.showModal();};
+})();
+</script>
 </body>
 </html>
