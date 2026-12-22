@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
       const hex = c => (/^#[0-9a-f]{6}$/i.test(c || "") ? c : "");
       const https = u => (typeof u === "string" && /^https:\/\//.test(u) ? u : "");
       const name = p.display_name || p.handle;
-      const title = String(sh.title || "").trim().slice(0, 70) || name + " (@" + h + ") · needy";
+      const title = String(sh.title || "").trim().slice(0, 70) || name + " (@" + h + ") · whiny";
       const desc = (String(sh.desc || "").trim() || p.bio || "come see my little corner of the internet").slice(0, 200);
       const color = hex(sh.col) || hex(p.accent) || "#f8cfed";
       let img = "";
@@ -43,7 +43,7 @@ module.exports = async (req, res) => {
       const tags =
         '<meta name="description" content="' + esc(desc) + '">' +
         '<meta name="theme-color" content="' + color + '">' +
-        '<meta property="og:type" content="profile"><meta property="og:site_name" content="needy">' +
+        '<meta property="og:type" content="profile"><meta property="og:site_name" content="whiny">' +
         '<meta property="og:title" content="' + esc(title) + '">' +
         '<meta property="og:description" content="' + esc(desc) + '">' +
         '<meta property="og:url" content="https://' + esc(host) + "/" + encodeURIComponent(h) + '">' +
@@ -56,6 +56,6 @@ module.exports = async (req, res) => {
     }
   } catch (e) { /* fall back to the plain page */ }
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
   res.status(200).send(html);
 };
