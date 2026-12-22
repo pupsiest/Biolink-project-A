@@ -902,6 +902,7 @@ html,body{max-width:100%;overflow-x:clip}
   <label class="tog"><input type="checkbox" id="f-dcbn"> Discord: show banner</label>
   <label class="tog"><input type="checkbox" id="f-dcdn"> Discord: show display name</label>
   <label class="tog"><input type="checkbox" id="f-dcun"> Discord: show username</label>
+  <label class="tog"><input type="checkbox" id="f-dcst"> Discord: show status</label>
   <label>Roblox username<input id="f-rb" maxlength="20" placeholder="Roblox username"><small>Shows your avatar, display name and username in a card under your profile.</small></label>
   <label class="tog"><input type="checkbox" id="f-rbi"> Show what I'm wearing</label>
   <label class="tog"><input type="checkbox" id="f-rbp"> Show what my avatar costs</label>
@@ -1559,14 +1560,19 @@ function dcWidget(){const pv=$("pv"),c=$("pvcard");let w=document.getElementById
  w.textContent="";if(!S.dcn){w.remove();return;}
  let u=DCC[id];
  if(u===undefined){DCC[id]=null;fetch("/api/discord-user?id="+id).then(r=>r.ok?r.json():null).then(j=>{if(j){DCC[id]=j;dcWidget();}}).catch(()=>{});}
- u=u||{};w.style.flexDirection="column";w.style.alignItems="stretch";
+ const DL=window.DCL||(window.DCL={});
+ if(DL[id]===undefined){DL[id]=null;fetch("https://api.lanyard.rest/v1/users/"+id).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.success){DL[id]=j.data;dcWidget();}}).catch(()=>{});}
+ const L=DL[id],lu=L&&L.discord_user;u=Object.assign({},u);
+ if(lu){u.username=u.username||lu.username;u.name=u.name||lu.global_name||lu.username;if(!u.avatar&&lu.avatar)u.avatar=`https://cdn.discordapp.com/avatars/${id}/${lu.avatar}.png?size=256`;}
+ w.style.flexDirection="column";w.style.alignItems="stretch";
  if(S.dcbn!==false&&(u.banner||u.color)){const bn=document.createElement("div");bn.style.cssText="height:90px;border-radius:14px;background:center/cover";if(u.banner)bn.style.backgroundImage=`url("${u.banner}")`;else bn.style.backgroundColor=u.color;w.append(bn);}
  const row=document.createElement("div");row.style.cssText="display:flex;gap:12px;align-items:center";w.append(row);
  if(S.dcpf!==false){const im=document.createElement("img");im.src=u.avatar||"https://cdn.discordapp.com/embed/avatars/0.png";im.alt="";im.style.cssText="width:48px;height:48px;border-radius:50%";row.append(im);}
  const t=document.createElement("div");row.append(t);
  const line=(x,css)=>{const d=document.createElement("div");d.textContent=x;d.style.cssText=css;t.append(d);};
  if(S.dcdn!==false)line(u.name||S.dcn,"font-weight:800");
- if(S.dcun&&u.username)line("@"+u.username,"opacity:.7;font-size:.85rem");}
+ if(S.dcun&&u.username)line("@"+u.username,"opacity:.7;font-size:.85rem");
+ if(S.dcst!==false&&L){const c=(L.activities||[]).find(a=>a.type===4);line(({online:"🟢 online",idle:"🌙 idle",dnd:"⛔ do not disturb"}[L.discord_status]||"⚫ offline")+(c&&c.state?" · "+c.state:""),"font-size:.85rem");}}
 const DCB={};
 async function dcRefresh(){}
 {const _rp=renderPreview;renderPreview=function(){const r=_rp.apply(this,arguments);try{dcWidget();dcRefresh();}catch(_){}try{rbWidget();}catch(_){}return r;};}
@@ -2040,7 +2046,7 @@ $("l-where").onclick=e=>{const b=e.target.closest("button");if(!b)return;const D
  renderLWhere();renderDecoEd();renderPreview();};
 
 /* ---- multi-handle pages, visitor preview ---- */
-Object.assign(S,{dcpf:true,dcbn:true,dcdn:true,dcun:false});
+Object.assign(S,{dcpf:true,dcbn:true,dcdn:true,dcun:false,dcst:true});
 const DEFAULT=structuredClone(S);
 const newPage=h=>{const p=structuredClone(DEFAULT);p.handle=h;p.name=h;p.alts={};if(ME)p.pid=ME.id;return p;};
 const acctHandles=()=>ACCT?[...ACCT.handles.filter(Boolean),...(ACCT.custom||[])]:[];
@@ -3342,7 +3348,7 @@ if(ps&&pp&&pv&&pc){
 const $$=id=>document.getElementById(id),box=$$("c-html"),list=$$("ez-list"),SEL="img,.bbx-title,.bbx-text,.bb-box h3,.bb-box p,.bb-rows b,.bb-rows span,.bb-list li,.bb-tags span,.bb-open summary,.bb-open p,.bb-quote";
 let last=null;
 function build(){
- ["dcpf","dcbn","dcdn","dcun"].forEach(k=>{const c=$$("f-"+k);if(c)c.checked=!!S[k];});
+ ["dcpf","dcbn","dcdn","dcun","dcst"].forEach(k=>{const c=$$("f-"+k);if(c)c.checked=k==="dcun"?!!S[k]:S[k]!==false;});
  if(!box||box.value===last||list.contains(document.activeElement))return;last=box.value;
  const tp=document.createElement("template");tp.innerHTML=box.value;list.textContent="";let p=0,w=0;
  tp.content.querySelectorAll(SEL).forEach((el,i)=>{const img=el.tagName==="IMG";if(!img&&el.children.length)return;
@@ -3355,7 +3361,7 @@ function build(){
   l.append(f);list.append(l);});
  $$("ez").classList.toggle("hidden",!list.children.length);
 }
-["dcpf","dcbn","dcdn","dcun"].forEach(k=>{const c=$$("f-"+k);if(c)c.onchange=()=>{S[k]=c.checked;renderPreview();};});
+["dcpf","dcbn","dcdn","dcun","dcst"].forEach(k=>{const c=$$("f-"+k);if(c)c.onchange=()=>{S[k]=c.checked;renderPreview();};});
 ["c-html","c-css","c-js","fx-css"].forEach(id=>{const t=$$(id);if(!t)return;const b=document.createElement("button");b.type="button";b.className="pill ghost sm";b.textContent="Make box bigger";
  b.onclick=()=>{b.textContent=t.classList.toggle("big")?"Make box smaller":"Make box bigger";};(t.closest("label")||t).after(b);});
 if(box)box.addEventListener("input",build);
@@ -3461,7 +3467,7 @@ const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments)
 setTimeout(paint,900);
 })();
 </script>
-<style>#safe-bar{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:60;text-align:right}#safe-bar.hidden{display:none}#safe-bar summary{list-style:none;cursor:pointer}#safe-bar summary::-webkit-details-marker{display:none}#safe-bar .safe{display:grid;gap:6px;margin-top:6px}#safe-bar .pill{background:rgba(30,30,30,.75);color:#fff}#tools textarea{width:100%;min-height:70px;margin:8px 0}#tools .lbtns{flex-wrap:wrap;margin-top:8px}body.visiting #tools,body.public #tools{display:none!important}</style>
+<style>#safe-bar{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:60;text-align:right}#safe-bar.hidden{display:none}#safe-bar summary{list-style:none;cursor:pointer}#safe-bar summary::-webkit-details-marker{display:none}#safe-bar .safe{display:grid;gap:6px;margin-top:6px}#safe-bar .pill{background:var(--sb,#fbd3ee);color:var(--st,#4a4150);border-color:var(--st,#4a4150);font-family:var(--sf,inherit);font-size:.72rem;padding:4px 9px;min-height:0}#tools textarea{width:100%;min-height:70px;margin:8px 0}#tools .lbtns{flex-wrap:wrap;margin-top:8px}body.visiting #tools,body.public #tools{display:none!important}</style>
 <script>
 (function(){
 const LOOK=["shape","theme","accent","op","bl","hover","fx","pat","part","bd","font","rad","layout","art","col","pw","pc","efx"];
@@ -3503,6 +3509,7 @@ function buttons(getId){const w=document.createElement("span");w.className="safe
   b.onclick=async()=>{if(!ME)return toast("Log in first");const id=await getId();if(!id||id===ME.id)return toast("That's you, or the page wasn't found");f(id);};w.append(b);});return w;}
 const bar=buttons(async()=>{const {data}=await sb.from("profiles").select("id").eq("handle",window.PUBH).maybeSingle();return data&&data.id;});
 const menu=document.createElement("details");menu.id="safe-bar";menu.className="hidden";menu.innerHTML='<summary class="pill sm" aria-label="Report or block">꒰ ⋯ ꒱</summary>';menu.append(bar);document.body.append(menu);
+setInterval(()=>{menu.style.setProperty("--sb",S.accent);menu.style.setProperty("--st",ink(S.accent));menu.style.setProperty("--sf",getComputedStyle($("pvcard")).fontFamily);},700);
 setInterval(()=>menu.classList.toggle("hidden",!(visiting&&window.PUBH&&!(ME&&ME.handle===window.PUBH))),700);
 const cr=chatRender;chatRender=async function(){await cr.apply(this,arguments);const c=$("chat"),th=c&&c.querySelector("#chat-th");
  if(th&&CH.peer&&!c.querySelector(".safe"))th.previousElementSibling.append(buttons(async()=>CH.peer));};
