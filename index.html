@@ -3158,6 +3158,13 @@ bbB.onclick=function(){bbN++;bbB.textContent="tap me: "+bbN;};`,
  t:"Stacked entries with a line down the left side."}
 ];
 const car={};
+/* adds a "your stuff goes here" note above each line someone can edit */
+function notes(h){return h.split("\n").map(line=>{const n=[];
+ if(/<img\b/.test(line))n.push("YOUR PICTURE: paste your link between the quotes after src= (replace everything inside them)");
+ if(/<a\b[^>]*href=/.test(line))n.push("YOUR LINK: paste the web address between the quotes after href=");
+ if(/>[^<>]*[^<>\s][^<>]*</.test(line))n.push("YOUR WORDS: change the text between the tags on the line below");
+ const pad=line.match(/^\s*/)[0];
+ return n.map(x=>pad+"<!-- "+x+" -->\n").join("")+line;}).join("\n");}
 function put(id,txt,atCaret){const t=g(id);if(!t||!txt)return;let v=t.value,p=v.length;
  if(atCaret&&car[id]!=null&&car[id]<=v.length){const n=v.indexOf("\n",car[id]);p=n<0?v.length:n;}
  const pre=v.slice(0,p),post=v.slice(p);
@@ -3175,7 +3182,7 @@ if(list){
  list.innerHTML=gs.map(n=>`<div><div class="bb-gl">${n}</div><div class="chips">${BB.map((b,i)=>b.g===n?`<button type="button" class="${b.js?"js":""}" data-i="${i}">+ ${b.n}</button>`:"").join("")}</div></div>`).join("");
  list.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=BB[+b.dataset.i];
   if(k.js&&g("c-jsw")&&g("c-jsw").classList.contains("hidden")){say("That block needs JavaScript access");return;}
-  const bid=nextId();if(k.x||STY.has(k.n))want=bid;put("c-html",deco(k,bid),true);addCss("c-css",k.c);if(k.js)put("c-js",k.j,false);
+  const bid=nextId();if(k.x||STY.has(k.n))want=bid;put("c-html",notes(deco(k,bid)),true);addCss("c-css",k.c);if(k.js)put("c-js",k.j,false);
   if(tip){tip.innerHTML="<b>"+k.n+":</b> "+k.t;tip.classList.remove("hidden");}
   say(k.n+" added ♡");};
 }
