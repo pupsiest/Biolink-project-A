@@ -876,7 +876,7 @@ html,body{max-width:100%;overflow-x:clip}
    <p class="msg" id="h-msg" aria-live="polite">Use 1 to 20 letters, numbers, or - _ ! ^</p>
    <details class="grp hm-d"><summary>How handles work</summary>
     <p class="note">Each handle is its own page with its own look. Tap a handle to edit that page. The eye picks which of your other handles show as links on the page you're editing. Hidden handles still work. Drop a handle and anyone can claim it, and you can claim it back if nobody does first.</p></details>
-   <details class="grp hm-d" id="shop"><summary>&#10047; Little Handle Shop &#10047;</summary><div class="shop" id="shop-body"><small>loading&hellip;</small></div></details>
+   <details class="grp hm-d" id="shop"><summary>꒰ Little Handle Shop ꒱</summary><div class="shop" id="shop-body"><small>loading&hellip;</small></div></details>
    <details class="grp hm-d"><summary>How they look on my page</summary>
     <div><div class="lbl">Style</div><div id="alt-st"></div></div>
     <div><div class="lbl">Transparent backgrounds</div><div class="chips" id="tr-list"></div><small>Turns the fill off and keeps a soft outline.</small></div></details>
@@ -2063,7 +2063,7 @@ function renderHandles(){
   free=ACCT.handles.map((h,i)=>h?-1:i).filter(i=>i>=0),others=all.filter(x=>x.h!==cur);
  const chip=({h,i})=>`<button type="button" class="hchip${h===cur?" on":""}" data-edit="${esc(h)}" aria-pressed="${h===cur}" title="Edit @${esc(h)}'s page">@${esc(h)}${i===0?"<small>main</small>":i<0?"<small>custom</small>":""}</button>`;
  const acts=`<a class="pill ghost sm" href="/${esc(hurl(cur))}" target="_blank" rel="noopener">Open ↗</a>`+`<button type="button" class="pill ghost sm" data-chg="1" aria-expanded="${HCHG}">Change main handle</button>`+(isMain||isCustom?"":`<button type="button" class="pill ghost sm" data-copymain="1">Copy @${esc(main)}'s look</button><button type="button" class="pill ghost sm" data-reset="1">Reset to default</button><button type="button" class="pill ghost sm danger" data-drop="${esc(cur)}">Drop</button>`);
- $("hrows").innerHTML=`<div class="hchips">${all.map(chip).join("")}${free.length?`<button type="button" class="hchip add" data-claimopen="1" aria-expanded="${HCLAIM}">+ claim<small>${free.length} left</small></button>`:`<button type="button" class="hchip add" data-shop="1">&#10047; get more</button>`}</div>`
+ $("hrows").innerHTML=`<div class="hchips">${all.map(chip).join("")}${free.length?`<button type="button" class="hchip add" data-claimopen="1" aria-expanded="${HCLAIM}">+ claim<small>${free.length} left</small></button>`:`<button type="button" class="hchip add" data-shop="1">꒰ get more ꒱</button>`}</div>`
   +(HCLAIM&&free.length?`<div class="hrow empty"><div class="handle-row"><span>@</span><input data-claim="${free[0]}" maxlength="20" autocomplete="off" placeholder="claim a handle" aria-label="Claim a handle"></div><button type="button" class="pill solid sm" data-do="${free[0]}">Claim</button></div>`:"")
   +`<div class="hbar">${acts}</div>`
   +(HCHG?`<div class="hrow empty"><div class="handle-row"><span>@</span><input data-newmain="1" maxlength="20" autocomplete="off" placeholder="new main handle (now @${esc(main)})" aria-label="New main handle"></div><button type="button" class="pill solid sm" data-gomain="1">Switch</button></div>`:"")
@@ -2336,7 +2336,7 @@ function ask(title,msg,o){return new Promise(res=>{const d=document.createElemen
 async function fillBans(d){const el=d.querySelector('[data-pane="bans"]');if(!el)return;
  const [L,H]=await Promise.all([sb.from("ban_log").select("*").order("at",{ascending:false}).limit(100),sb.from("banned_handles").select("*")]);
  const when=t=>t?new Date(t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"-",now=(d._p||[]).filter(p=>p.banned);
- el.innerHTML=`<div class="lbtns"><button type="button" class="pill solid sm" data-a="bh">✿ Ban a handle</button><button type="button" class="pill ghost sm" data-a="ball">Unban all</button></div>${L.error?`<div class="dnote">${esc(L.error.message)}</div>`:""}
+ el.innerHTML=`<div class="lbtns"><button type="button" class="pill solid sm" data-a="bh">꒰ Ban a handle ꒱</button><button type="button" class="pill ghost sm" data-a="ball">Unban all</button></div>${L.error?`<div class="dnote">${esc(L.error.message)}</div>`:""}
  <h3>Banned accounts</h3>${now.map(p=>`<div class="dnote"><b>@${esc(p.handle)}</b> <button type="button" class="pill ghost sm" data-a="unban" data-id="${p.id}">unban</button></div>`).join("")||'<div class="dnote">none ♡</div>'}
  <h3>Blocked handles</h3><div class="dnote">${((H&&H.data)||[]).map(h=>"@"+esc(h.handle)).join(", ")||"none ♡"}</div>
  <h3>Ban log</h3>${(L.data||[]).map(l=>`<div class="dnote"><b>${esc(l.action)} @${esc(l.handle)}</b><br>by @${esc(l.by_admin||"?")} · ${when(l.at)}<br>handles: ${esc(l.all_handles||l.handle)}<br>page: ${l.had_page?"yes, joined "+when(l.joined_at):"no"} · invite: ${esc(l.invite_code||"-")}<br>reason: ${esc(l.reason||"-")}</div>`).join("")||'<div class="dnote">nothing yet</div>'}`;}
@@ -2420,12 +2420,12 @@ async function openAdmin(){let d=$("adm");
    else if(a==="pw"){const np=prompt("New password for @"+P.handle+" (8+ characters).\nLeave blank to make a random one.");if(np===null)return;const pw=np||rndPw();if(pw.length<8)return toast("Use at least 8 characters");
     if(fail(await sb.rpc("admin_set_password",{p_user:P.id,p_password:pw})))return;prompt("Done. @"+P.handle+" was signed out everywhere. Copy their new password and send it to them:",pw);}
    else if(a==="out"){if(!confirm("Sign @"+P.handle+" out of every device?"))return;if(fail(await sb.rpc("admin_signout_user",{p_user:P.id})))return;toast("Signed @"+P.handle+" out everywhere");}
-   else if(a==="ban"){const r=await ask("Ban @"+P.handle+"? ✿","They get signed out, can't log in, and their page is hidden.",{input:"reason (optional)",yes:"Ban"});if(r===null)return;if(fail(await sb.rpc("admin_ban_user",{p_user:P.id,p_reason:r||null})))return;toast("Banned @"+P.handle);}
+   else if(a==="ban"){const r=await ask("꒰ Ban @"+P.handle+"? ꒱","They get signed out, can't log in, and their page is hidden.",{input:"reason (optional)",yes:"Ban"});if(r===null)return;if(fail(await sb.rpc("admin_ban_user",{p_user:P.id,p_reason:r||null})))return;toast("Banned @"+P.handle);}
    else if(a==="unban"){if(!confirm("Restore @"+P.handle+"?\nThey can log in again and their page comes back."))return;if(fail(await sb.rpc("admin_unban_user",{p_user:P.id})))return;toast("Restored @"+P.handle);}
    else if(a==="del"){const t=await ask("Delete @"+P.handle+"?","Their login, page and handles are erased forever. Type their handle to confirm.",{input:P.handle,yes:"Delete"});if(t===null)return;if(t.trim().toLowerCase()!==P.handle)return toast("That didn't match, nothing was deleted");
     if(fail(await sb.rpc("admin_delete_user",{p_user:P.id})))return;d._open.delete(P.id);toast("Deleted @"+P.handle);}
    else if(a==="rfs"){}
-   else if(a==="bh"){const h=await ask("Ban a handle ✿","Type any handle. If someone already has it, their whole account is banned.",{input:"@handle",yes:"Next"});if(!h)return;const why=await ask("Why? ♡","This goes in the ban log.",{input:"reason (optional)",yes:"Ban"});if(why===null)return;const x=await sb.rpc("admin_ban_handle",{p_handle:h,p_reason:why||null});if(fail(x))return;toast(x.data);}
+   else if(a==="bh"){const h=await ask("꒰ Ban a handle ꒱","Type any handle. If someone already has it, their whole account is banned.",{input:"@handle",yes:"Next"});if(!h)return;const why=await ask("Why? ♡","This goes in the ban log.",{input:"reason (optional)",yes:"Ban"});if(why===null)return;const x=await sb.rpc("admin_ban_handle",{p_handle:h,p_reason:why||null});if(fail(x))return;toast(x.data);}
    else if(a==="ball"){if(await ask("Unban everyone? ♡","All banned accounts are restored and all blocked handles are freed.",{yes:"Unban all"})===null)return;if(fail(await sb.rpc("admin_unban_all")))return;toast("Everyone is unbanned ♡");}
    else if(a==="fdel"){if(!confirm("Delete the font \""+b.dataset.n+"\"?\nIt is removed from the member's page too."))return;if(fail(await sb.rpc("admin_delete_font",{p_id:+b.dataset.fid})))return;if(b.dataset.p){try{await sb.storage.from("assets").remove([b.dataset.p]);}catch(x){}}toast("Font deleted");}
    else if(a==="bdsave"){const card=b.closest(".bdcard"),kf=card.querySelector("[data-f=k]"),key=(card.dataset.key||(kf?kf.value:"")).trim().toLowerCase(),label=card.querySelector("[data-f=l]").value.trim();
@@ -2767,7 +2767,7 @@ $("sh-big").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share
  const _show=show;
  show=function(id){_show(id);if(id==="step-done")onDone();};
  async function onDone(){const box=$("rec"),btn=$("to-dash");box.classList.add("hidden");$("rec-ok").checked=false;btn.disabled=true;
-  try{if(window.needyConfetti)needyConfetti(["💗","🎀","✨","🌸","⭐"],36);}catch(x){}
+  try{if(window.needyConfetti)needyConfetti(["💗","🎀","✨","🤍","⭐"],36);}catch(x){}
   try{const r=await sb.rpc("set_recovery");if(r.error||!r.data)throw (r.error||new Error("no code"));$("rec-code").textContent=r.data;box.classList.remove("hidden");}
   catch(e){console.warn("recovery code unavailable (run needy-recovery.sql):",e&&e.message);btn.disabled=false;}}
 
@@ -2839,7 +2839,7 @@ function confetti(list,n){if(reduce)return;for(let i=0;i<n;i++){const e=document
 window.needyConfetti=confetti;
 /* konami code */
 const K=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];let ki=0;
-addEventListener("keydown",e=>{ki=(e.key===K[ki]||e.key.toLowerCase()===K[ki])?ki+1:0;if(ki===K.length){ki=0;say("you found the secret ♡");confetti(["💗","🎀","✨","🌸","⭐"],60);}});
+addEventListener("keydown",e=>{ki=(e.key===K[ki]||e.key.toLowerCase()===K[ki])?ki+1:0;if(ki===K.length){ki=0;say("you found the secret ♡");confetti(["💗","🎀","✨","🤍","⭐"],60);}});
 
 })();
 </script>
