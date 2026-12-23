@@ -836,6 +836,40 @@ html,body{max-width:100%;overflow-x:clip}
 @media (prefers-reduced-motion:no-preference){.hero .intro{animation:kin .7s cubic-bezier(.3,1.5,.5,1) backwards}}
 @keyframes kin{from{opacity:0;transform:translateY(-24px)}}
 </style>
+<style id="signup-look">
+/* signup/login: full screen "name tag" look. Delete this block to go back. */
+#auth{--ink:#3d2b56;--mist:#6f5f8a;--line:#3d2b56;--p1:#ffe3f1;--p2:#fff;--p3:#fff;--rose:#ff9fce;--rosed:#7b4fc9;--w:#fff;font-family:Quicksand,sans-serif}
+#auth[open]{position:fixed;inset:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;overflow:auto;color:var(--ink);
+ padding:max(20px,env(safe-area-inset-top)) max(20px,calc(50% - 200px)) max(32px,env(safe-area-inset-bottom));
+ background:radial-gradient(#fff 3px,transparent 3.5px) 0 0/36px 36px,#d9d6ff}
+#auth .close{top:max(12px,env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;background:#fff;border:2px solid var(--line);color:var(--ink);line-height:1}
+#auth .modal-title{font-family:Fredoka,Quicksand,sans-serif;font-size:clamp(2.1rem,9vw,2.8rem);line-height:1.05;color:var(--ink);text-align:center;margin:0 0 18px}
+#auth .modal-title::before{content:"";display:block;height:110px;margin-bottom:6px;background:url(mascot.png) center/contain no-repeat}
+#auth .tabs{background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+#auth .tabs button{border:0;background:none;color:var(--ink);padding:10px}
+#auth .tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+#auth input:not([type=checkbox]),#auth .handle-row{background:#fff;border:2px solid var(--line);border-radius:16px;color:var(--ink)}
+#auth .handle-row input{border:0!important}
+#auth input:focus,#auth .handle-row:focus-within{border-color:var(--rosed);box-shadow:0 0 0 4px #7b4fc940}
+#auth .pill.solid{background:var(--rose);border:2px solid var(--line);color:var(--ink);box-shadow:0 5px 0 var(--line);font-family:Fredoka,Quicksand,sans-serif;font-size:1.15rem;padding:14px;margin-bottom:5px}
+#auth .pill.solid:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+#auth .pill.sbtn{background:#fff;border:2px solid var(--line);color:var(--ink)}
+#auth .msg{text-align:center}
+#auth .msg.bad{color:#a3245f}
+/* the live preview becomes a collar tag */
+#auth .su-prev{position:relative;flex-direction:column;justify-content:center;gap:4px;text-align:center;width:min(250px,100%);min-height:220px;margin:56px auto 6px;padding:26px 18px;border-radius:50%;
+ background:var(--sbg,#fff);color:var(--stx,#3d2b56);border:9px solid var(--sa,#ff9fce);box-shadow:0 0 0 2px var(--line),0 10px 0 2px #3d2b5626;transform-origin:50% -46px;animation:tagswing 1s ease-out}
+#auth .su-prev::before{content:"";position:absolute;left:50%;top:-44px;width:26px;height:26px;margin-left:-17px;border:4px solid var(--line);border-radius:50%}
+#auth .su-prev::after{content:"";position:absolute;left:50%;top:-56px;width:300px;max-width:88vw;height:18px;transform:translateX(-50%);border-radius:99px;background:var(--sa,#ff9fce);border:2px solid var(--line);z-index:-1}
+#auth .su-pfp{width:34px;height:34px}
+#auth .su-prev b{font-family:Fredoka,Quicksand,sans-serif;font-size:1.4rem;line-height:1.15}
+#auth .su-st{margin:4px 0 0;border:1px solid currentColor}
+#auth .su-sw{justify-content:center}
+#auth .lbl{text-align:center}
+#auth .shop-ad{background:#fff;border-color:var(--line)}
+@keyframes tagswing{0%{transform:rotate(9deg)}35%{transform:rotate(-6deg)}65%{transform:rotate(3deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#auth .su-prev{animation:none}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
