@@ -3623,5 +3623,54 @@ c.onchange=()=>{if(c.checked&&!confirm("Turn on 18+? Only do this if you are 18 
 document.getElementById("f-dcw").addEventListener("change",e=>{if(!e.target.checked||!ME||!ME.discord_id)return;
  S.dc=ME.discord_id;S.dcn=ME.discord_name||S.dcn||"Discord";S.dcw=true;document.getElementById("f-dc").value=S.dc;renderPreview();chkDirty();});
 </script>
+<style>
+.ent.go.k-ribbon .ea{transform:translate(-110%,-30%) rotate(-12deg)}.ent.go.k-ribbon .eb{transform:translate(110%,30%) rotate(-12deg)}
+.ent.k-ribbon::after{content:"🎀";position:absolute;left:50%;top:12%;translate:-50%;font-size:44px;z-index:2;transition:.6s}.ent.go.k-ribbon::after{scale:2;opacity:0}
+.ent.k-letter .ea{inset:0 0 50% 0;transform-origin:top}.ent.k-letter .eb{inset:50% 0 0 0}
+.ent.go.k-letter .ea{transform:perspective(600px) rotateX(100deg)}.ent.go.k-letter .eb{transform:translateY(101%)}
+.ent.go.k-blanket{animation:blk 1s ease-in forwards;border-radius:0 0 50% 50%}@keyframes blk{25%{transform:translateY(-6%)}to{transform:translateY(110%)}}
+.ent.go.k-bubble{animation:bub .8s forwards}@keyframes bub{0%{clip-path:circle(100%)}60%{clip-path:circle(18%)}80%{clip-path:circle(26%);opacity:1}to{clip-path:circle(60%);opacity:0}}
+#pv.fx-tilt .pvcard{transform:none}
+#pv.fx-tilt::after{content:"";position:absolute;inset:8px;pointer-events:none;z-index:4;--t:rgba(255,182,213,.75);background:linear-gradient(135deg,transparent 14px,var(--t) 14px 30px,transparent 30px) top left/60px 60px no-repeat,linear-gradient(225deg,transparent 14px,var(--t) 14px 30px,transparent 30px) top right/60px 60px no-repeat}
+#pv.fx-out .pvcard{text-shadow:none;outline:3px dotted var(--pa);outline-offset:4px;animation:twk 1.6s ease-in-out infinite alternate}@keyframes twk{to{outline-color:transparent}}
+#pv.fx-scan::before{background:radial-gradient(circle at 50% 100%,rgba(255,196,140,.45),transparent 65%)}
+body[data-desk=bedroom] #dash .panel{border-radius:32px;border:3px dashed #e59ac0;background-image:radial-gradient(rgba(229,154,192,.18) 2px,transparent 3px);background-size:22px 22px}
+body[data-desk=cafe] #dash .panel{border-radius:10px;border:2px solid #b98a65;border-top-width:14px}
+body[data-desk=arcade] #dash .panel{border-radius:4px;border:3px solid #9b7bff;box-shadow:6px 6px 0 #9b7bff}
+body[data-desk=garden] #dash .panel{border-radius:40px 8px;border:3px double #79a878}
+.stk{position:absolute;z-index:6;font-size:34px;translate:-50% -50%;user-select:none;-webkit-user-select:none}#dash .stk{touch-action:none;cursor:grab}
+.wrow{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+<script>
+(function(){
+/* wake-ups */
+const NEW=[["ribbon","Ribbon untie"],["letter","Love letter"],["blanket","Blanket pull"],["bubble","Bubble pop"]];
+const fix=()=>{if(S.ent&&!NEW.some(n=>n[0]===S.ent.kind))S.ent.kind={curtains:"letter",slide:"blanket",iris:"bubble",zoom:"bubble",heart:"bubble",fade:"blanket"}[S.ent.kind]||"ribbon";};
+OPENERS.splice(0,OPENERS.length,...NEW);
+const pe=playEntrance;playEntrance=function(){fix();return pe.apply(this,arguments);};
+const er=entRows;entRows=function(){fix();return er.apply(this,arguments);};
+/* charms */
+[["fx-tilt","Washi tape","Tape the corners of your page."],["fx-out","Twinkle border","A dotted border that twinkles."],["fx-scan","Night-light","A warm glow from below."]].forEach(([id,n,d])=>{const l=$(id).closest("label");l.querySelector("b").textContent=n;l.querySelector("small").textContent=d;});
+/* rooms */
+const desk=$("desk");desk.innerHTML=[["match","match my skin"],["bedroom","bedroom"],["cafe","café"],["arcade","arcade"],["garden","garden"]].map(([v,n])=>`<button type="button" data-d="${v}" aria-pressed="${v==="match"}">${n}</button>`).join("");
+const sg=desk.closest(".sg");if(sg){const h=sg.querySelector("h3");if(h)h.textContent="Your room";const p=sg.querySelector("p");if(p)p.textContent="Pick the room your dashboard lives in.";}
+/* stickers */
+const try_=$("fx-try"),head=try_.previousElementSibling;if(head)head.textContent="Sticker sheet: tap to add, drag to move, double-tap to remove";
+const sheet=document.createElement("div");sheet.className="wrow";sheet.innerHTML=["🎀","🐰","🌙","⭐","🍓","🧸","🌸","💌"].map(e=>`<button type="button" class="pill ghost sm">${e}</button>`).join("");try_.after(sheet);try_.hidden=true;
+function stick(){const pv=$("pv");pv.querySelectorAll(".stk").forEach(x=>x.remove());(S.stk||[]).forEach((s,i)=>{const d=document.createElement("span");d.className="stk";d.textContent=s.e;d.style.left=s.x+"%";d.style.top=s.y+"%";pv.append(d);
+ if(!$("dash").contains(pv))return;
+ d.onpointerdown=ev=>{ev.preventDefault();d.setPointerCapture(ev.pointerId);const r=pv.getBoundingClientRect();let moved=false;
+  d.onpointermove=m=>{moved=true;s.x=Math.max(0,Math.min(100,(m.clientX-r.left)/r.width*100));s.y=Math.max(0,Math.min(100,(m.clientY-r.top)/r.height*100));d.style.left=s.x+"%";d.style.top=s.y+"%";};
+  d.onpointerup=()=>{d.onpointermove=null;if(moved)chkDirty();};};
+ d.ondblclick=()=>{S.stk=S.stk.filter((_,j)=>j!==i);stick();chkDirty();};});}
+sheet.onclick=e=>{const b=e.target.closest("button");if(!b)return;if((S.stk||[]).length>=12)return toast("12 stickers max ♡");S.stk=[...(S.stk||[]),{e:b.textContent,x:20+Math.random()*60,y:10+Math.random()*30}];stick();chkDirty();};
+const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments);try{stick();}catch(_){}return r;};
+/* voices */
+const fc=$("fonts-card"),V=document.createElement("div");V.className="wrow";
+V.innerHTML=[["Theme","",""],["Soft","Quicksand","Quicksand"],["Diary","Pacifico","Patrick Hand"],["Bubbly","Fredoka","Quicksand"],["Gamer","Press Start 2P","Chakra Petch"]].map(([n,a,b])=>`<button type="button" class="pill ghost sm" data-a="${a}" data-b="${b}">${n}</button>`).join("");
+fc.before(V);fc.hidden=true;
+V.onclick=e=>{const b=e.target.closest("button");if(!b)return;fc.querySelectorAll("select").forEach(s=>{s.value=s.dataset.v==="--f-disp"?b.dataset.a:b.dataset.b;s.dispatchEvent(new Event("change",{bubbles:true}));});};
+})();
+</script>
 </body>
 </html>
