@@ -3618,5 +3618,10 @@ q.oninput=draw;g.querySelector("#guide-x").onclick=()=>g.close();b.onclick=()=>{
 (function(){const c=$("adult-on"),sync=()=>{c.checked=!!S.adult;};sync();$("dash").addEventListener("click",()=>setTimeout(sync,0));
 c.onchange=()=>{if(c.checked&&!confirm("Turn on 18+? Only do this if you are 18 or older and everyone shown in adult content is too.")){c.checked=false;return;}S.adult=c.checked;chkDirty();};})();
 </script>
+<script>
+/* turning the Discord card on pulls in the connected account */
+document.getElementById("f-dcw").addEventListener("change",e=>{if(!e.target.checked||!ME||!ME.discord_id)return;
+ S.dc=ME.discord_id;S.dcn=ME.discord_name||S.dcn||"Discord";S.dcw=true;document.getElementById("f-dc").value=S.dc;renderPreview();chkDirty();});
+</script>
 </body>
 </html>
