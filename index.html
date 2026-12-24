@@ -1804,9 +1804,12 @@ $("fx-grade").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.efx.
 [["fx-rb","rb"],["fx-tilt","tilt"],["fx-out","out"],["fx-scan","scan"]].forEach(([id,k])=>$(id).onchange=e=>{S.efx[k]=e.target.checked?1:0;applyFx();});
 $("fx-vig").oninput=e=>{S.efx.vig=+e.target.value;applyFx();};
 {const us=document.createElement("style");us.id="usercss";document.head.appendChild(us);
-window.applyUserCss=v=>{us.textContent="#pv{"+String(v).replace(/@import[^;]*;?/gi,"").replace(/<\/?style/gi,"")+"}";};
+window.applyUserCss=v=>{v=String(v||"");const sh=new CSSStyleSheet();sh.replaceSync(v);
+ const kf=[...sh.cssRules].filter(x=>x instanceof CSSKeyframesRule).map(x=>x.cssText).join("");
+ sh.replaceSync("#pv{"+v+"\n}");const f=sh.cssRules[0],out=kf+(f&&f.selectorText==="#pv"?f.cssText:"");
+ if(us.textContent!==out)us.textContent=out;};
 $("fx-css").oninput=e=>{S.css=e.target.value;applyUserCss(e.target.value);};
-const TRY=[["rounder card",".pvcard{border-radius:44px}"],["glassier card",".pvcard{backdrop-filter:blur(24px)}"],["links lift on hover",".plink:hover{transform:translateY(-4px)}"],["glowing name",".pvname{text-shadow:0 0 10px var(--pa),0 0 22px var(--pa)}"],["all lowercase",".pvcard{text-transform:lowercase}"],["highlight color",".pvcard ::selection{background:var(--pa)}"]];
+const TRY=[["floating card", "@keyframes ufloat{50%{translate:0 -8px}} .pvcard{animation:ufloat 4s ease-in-out infinite}"],["sparkly name", ".pvname::before{content:\"✧ \"} .pvname::after{content:\" ✧\"}"],["bow on name", ".pvname::after{content:\" ୨୧\"}"],["heart trail", ".pvcard::after{content:\"♡ ⋆ ♡ ⋆ ♡\";display:block;margin-top:12px;opacity:.7}"],["stitched card", ".pvcard{outline:2px dashed var(--pa);outline-offset:-9px}"],["polka dot card", ".pvcard{background-image:radial-gradient(var(--pa) 2px,transparent 3px);background-size:22px 22px}"],["jelly links", "@keyframes ujelly{30%{scale:1.08 .9}60%{scale:.95 1.06}} .plink:hover{animation:ujelly .5s}"],["wonky stickers", ".plink:nth-child(odd){rotate:-1.5deg} .plink:nth-child(even){rotate:1.5deg}"],["candy name", ".pvname{background:linear-gradient(90deg,#ff8fc7,#b59cff,#8fd3ff);-webkit-background-clip:text;background-clip:text;color:transparent}"],["rounder card",".pvcard{border-radius:44px}"],["glassier card",".pvcard{backdrop-filter:blur(24px)}"],["links lift on hover",".plink:hover{transform:translateY(-4px)}"],["glowing name",".pvname{text-shadow:0 0 10px var(--pa),0 0 22px var(--pa)}"],["all lowercase",".pvcard{text-transform:lowercase}"],["highlight color",".pvcard ::selection{background:var(--pa)}"]];
 $("fx-try").innerHTML=TRY.map(([n],i)=>`<button type="button" data-i="${i}">+ ${n}</button>`).join("");
 $("fx-try").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=$("fx-css");t.value+=(t.value?"\n":"")+TRY[b.dataset.i][1];t.dispatchEvent(new Event("input"));};}
 const AUD=new Audio();AUD.loop=true;
@@ -1907,7 +1910,7 @@ $("art-x").onclick=()=>{S.art.url="";$("art-f").value="";artRows();renderPreview
 $("art-op").oninput=e=>{S.art.op=+e.target.value;$("art-op-v").textContent=S.art.op;renderPreview();};
 $("art-sc").oninput=e=>{S.art.sc=+e.target.value;renderPreview();};
 artRows();
-const _rp=renderPreview;renderPreview=function(){_rp();applyArt();applyCols();applyFx();renderPlayer();pageLayer();if(S.deco)renderDeco();};renderPreview();
+const _rp=renderPreview;renderPreview=function(){_rp();applyUserCss(S.css);applyArt();applyCols();applyFx();renderPlayer();pageLayer();if(S.deco)renderDeco();};renderPreview();
 $("p-settings").addEventListener("click",e=>{const b=e.target.closest("[data-toast]");if(b)toast(b.dataset.toast);const d=e.target.closest("[data-confirm]");if(d){window.SACT=d.dataset.act||"";$("s-dlg-t").textContent=d.dataset.confirm;$("s-dlg").showModal();}});
 $("s-no").onclick=()=>$("s-dlg").close();
 $("s-yes").onclick=async()=>{$("s-dlg").close();const act=window.SACT||"";window.SACT="";
