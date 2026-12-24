@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>whiny.cc</title><meta name="description" content="make your own cute little link page"><meta property="og:site_name" content="whiny"><meta property="og:title" content="whiny.cc"><meta property="og:description" content="make your own cute little link page">
 <link rel="icon" href="favicon.png">
@@ -1824,14 +1825,14 @@ function setStart(n){S.mus.start=n;const i=document.getElementById("m-st");if(i)
 AUD.addEventListener("loadstart",()=>{AUD._fresh=1;});
 AUD.addEventListener("ended",()=>{if(!S.mus.yt&&S.mus.src&&S.mus.start>0){try{AUD.currentTime=mStart();}catch(_){}AUD.play().catch(()=>{});}});
 /* ---- YouTube (hidden player) + Spotify embed ---- */
-let YTP=null,YTR=false,YTWANT=false,YTID="",YTST=-1,YTLOADING=false;
+const YTBAD=new Set();let YTP=null,YTR=false,YTWANT=false,YTID="",YTST=-1,YTLOADING=false;
 const YT_OK=/^[\w-]{11}$/,SP_OK=/^(track|album|playlist|episode):[A-Za-z0-9]{10,30}$/;
 function ytApi(cb){if(window.YT&&YT.Player)return cb();(window._ytq=window._ytq||[]).push(cb);if(YTLOADING)return;YTLOADING=true;const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){try{prev&&prev();}catch(_){}(window._ytq||[]).splice(0).forEach(f=>f());};const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";document.head.appendChild(sc);}
 function ytMake(id){let box=document.getElementById("ytp");if(!box){box=document.createElement("div");box.id="ytp";box.style.cssText="position:fixed;left:-9999px;top:0;width:200px;height:200px;pointer-events:none;opacity:0";box.innerHTML='<div id="ytp-i"></div>';document.body.appendChild(box);}
  YTP=new YT.Player("ytp-i",{width:200,height:200,videoId:id,playerVars:{playsinline:1,start:(S.mus.start||0),controls:0,disablekb:1,fs:0,rel:0,origin:location.origin},events:{
   onReady:()=>{YTR=true;try{YTP.setVolume(S.mus.vol);const vid=YTID||id;if(YTWANT){YTWANT=false;YTP.loadVideoById({videoId:vid,startSeconds:S.mus.start||0});}else YTP.cueVideoById({videoId:vid,startSeconds:S.mus.start||0});}catch(_){}},
   onStateChange:e=>{YTST=e.data;if(e.data===0){try{YTP.seekTo(S.mus.start||0);YTP.playVideo();}catch(_){}}renderPlayer();},
-  onError:()=>{YTST=-1;renderPlayer();toast("That video can't play outside YouTube, try another one ♡");}}});}
+  onError:e=>{YTST=-1;const lock=e.data===100||e.data===101||e.data===150;if(lock)YTBAD.add(YTID||id);renderPlayer();if(!visiting)toast(lock?"This video's owner blocks it on other sites. Try a different upload of the song ♡":"YouTube couldn't load that song here. Try opening your page in Safari or Chrome ♡");}}});}
 function ytLoad(id){if(!YT_OK.test(id||""))return;YTID=id;ytApi(()=>{if(!YTP)ytMake(id);else if(YTR){try{if(YTP.getVideoData().video_id!==id)YTP.cueVideoById({videoId:id,startSeconds:S.mus.start||0});}catch(_){}}});}
 function ytGo(on){const id=S.mus.yt;if(!YT_OK.test(id||""))return;YTID=id;
  if(!YTP||!YTR){YTWANT=on;if(!YTP)ytLoad(id);return;}
@@ -1844,7 +1845,7 @@ function spRender(){const M=S.mus,pv=$("pv");if(!SP_OK.test(M.sp||""))return;con
  d.innerHTML=`<iframe src="https://open.spotify.com/embed/${t}/${id}?utm_source=generator" width="100%" height="${h}" style="border:0;border-radius:14px" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify player"></iframe>`;
  const card=pv.querySelector(".pvcard");card?card.after(d):pv.appendChild(d);}
 function playSong(){if(S.mus.yt)return ytGo(true);if(!S.mus.src)return;AUD.volume=S.mus.vol/100;audStart();AUD._fresh=0;AUD.play().then(renderPlayer).catch(()=>{});}
-function renderPlayer(){const M=S.mus,pv=$("pv"),T=THEMES[S.theme];pv.querySelectorAll(".mplayer,.msp").forEach(x=>x.remove());if(M.style==="hidden")return;
+function renderPlayer(){const M=S.mus,pv=$("pv"),T=THEMES[S.theme];pv.querySelectorAll(".mplayer,.msp").forEach(x=>x.remove());if(M.style==="hidden"||(visiting&&M.yt&&YTBAD.has(M.yt)))return;
  if(M.sp&&!M.yt)return spRender();
  const pl=isPlaying(),C=M.col,p=document.createElement("div");
  p.className=`mplayer look-${M.look} m-${M.style} c-${M.corner}${M.glass?" glass":""}${pl?" playing":""}`;
@@ -3628,11 +3629,22 @@ document.getElementById("f-dcw").addEventListener("change",e=>{if(!e.target.chec
 </script>
 <style>
 .ent.go.k-ribbon .ea{transform:translate(-110%,-30%) rotate(-12deg)}.ent.go.k-ribbon .eb{transform:translate(110%,30%) rotate(-12deg)}
-.ent.k-ribbon::after{content:"🎀";position:absolute;left:50%;top:12%;translate:-50%;font-size:44px;z-index:2;transition:.6s}.ent.go.k-ribbon::after{scale:2;opacity:0}
+.ent.k-ribbon::after{content:"୨୧";position:absolute;left:50%;top:12%;translate:-50%;font-size:44px;z-index:2;transition:.6s}.ent.go.k-ribbon::after{scale:2;opacity:0}
 .ent.k-letter .ea{inset:0 0 50% 0;transform-origin:top}.ent.k-letter .eb{inset:50% 0 0 0}
 .ent.go.k-letter .ea{transform:perspective(600px) rotateX(100deg)}.ent.go.k-letter .eb{transform:translateY(101%)}
 .ent.go.k-blanket{animation:blk 1s ease-in forwards;border-radius:0 0 50% 50%}@keyframes blk{25%{transform:translateY(-6%)}to{transform:translateY(110%)}}
 .ent.go.k-bubble{animation:bub .8s forwards}@keyframes bub{0%{clip-path:circle(100%)}60%{clip-path:circle(18%)}80%{clip-path:circle(26%);opacity:1}to{clip-path:circle(60%);opacity:0}}
+.ent.k-gift .ea{inset:0 0 69.5% 0;border-bottom:10px solid var(--pa)}.ent.k-gift .eb{inset:30% 0 0 0}
+.ent.has-bg.k-gift .ea{inset:0;clip-path:inset(0 0 69.5% 0)}.ent.has-bg.k-gift .eb{inset:0;clip-path:inset(30% 0 0 0)}
+.ent.k-gift::after{content:"୨୧";position:absolute;left:50%;top:30%;translate:-50% -50%;font-size:52px;color:var(--pa);z-index:2;transition:.4s}
+.ent.go.k-gift .ea{transform:translateY(-150%) rotate(-14deg)}.ent.go.k-gift .eb{transform:translateY(105%)}.ent.go.k-gift::after{opacity:0;translate:-50% -220%}
+.ent.go.k-polaroid{animation:pol 1s ease-in forwards}@keyframes pol{35%{transform:scale(.62) rotate(-5deg);box-shadow:0 0 0 14px #fff,0 0 0 15px #ddd;border-radius:2px}55%{transform:scale(.62) rotate(3deg);box-shadow:0 0 0 14px #fff,0 0 0 15px #ddd;border-radius:2px}to{transform:translateY(130%) scale(.55) rotate(18deg);box-shadow:0 0 0 14px #fff;border-radius:2px}}
+@property --d{syntax:"<length>";inherits:false;initial-value:0px}
+.ent.go.k-polka{-webkit-mask:radial-gradient(circle,transparent var(--d),#000 calc(var(--d) + 1px)) 0 0/48px 48px;mask:radial-gradient(circle,transparent var(--d),#000 calc(var(--d) + 1px)) 0 0/48px 48px;animation:pkd 1s ease-in forwards}@keyframes pkd{to{--d:36px}}
+.ent.go.k-sign{transform-origin:8% 4%;animation:sgn 1.05s ease-in forwards}@keyframes sgn{30%{transform:rotate(14deg)}48%{transform:rotate(6deg)}65%{transform:rotate(17deg)}to{transform:translateY(125%) rotate(32deg)}}
+.ent.go.k-tv{animation:tvo .8s ease-in forwards}@keyframes tvo{55%{transform:scale(1,.012);filter:brightness(2.5)}85%{transform:scale(.04,.012);filter:brightness(3)}to{transform:scale(0);opacity:0}}
+.ent.go.k-peel{animation:pee .95s ease-in-out forwards}@keyframes pee{0%{clip-path:polygon(0 0,100% 0,100% 100%,100% 100%,0 100%)}50%{clip-path:polygon(0 0,100% 0,100% 0,0 100%,0 100%)}to{clip-path:polygon(0 0,0 0,0 0,0 0,0 0)}}
+.ent.go.k-jelly{animation:jel 1s ease-in forwards}@keyframes jel{20%{transform:scale(1.08,.88)}40%{transform:scale(.9,1.08)}55%{transform:scale(1.05,.95)}to{transform:translateY(-120%) scale(.7,1.2)}}
 #pv.fx-tilt .pvcard{transform:none}
 #pv.fx-tilt::after{content:"";position:absolute;inset:8px;pointer-events:none;z-index:4;--t:rgba(255,182,213,.75);background:linear-gradient(135deg,transparent 14px,var(--t) 14px 30px,transparent 30px) top left/60px 60px no-repeat,linear-gradient(225deg,transparent 14px,var(--t) 14px 30px,transparent 30px) top right/60px 60px no-repeat}
 #pv.fx-out .pvcard{text-shadow:none;outline:3px dotted var(--pa);outline-offset:4px;animation:twk 1.6s ease-in-out infinite alternate}@keyframes twk{to{outline-color:transparent}}
@@ -3647,7 +3659,7 @@ body[data-desk=garden] #dash .panel{border-radius:40px 8px;border:3px double #79
 <script>
 (function(){
 /* wake-ups */
-const NEW=[["ribbon","Ribbon untie"],["letter","Love letter"],["blanket","Blanket pull"],["bubble","Bubble pop"]];
+const NEW=[["ribbon","Ribbon untie"],["letter","Love letter"],["blanket","Blanket pull"],["bubble","Bubble pop"],["gift","Unwrap a gift"],["polaroid","Polaroid drop"],["polka","Polka melt"],["sign","Swinging sign"],["tv","Retro TV"],["peel","Sticker peel"],["jelly","Jelly hop"]];
 const fix=()=>{if(S.ent&&!NEW.some(n=>n[0]===S.ent.kind))S.ent.kind={curtains:"letter",slide:"blanket",iris:"bubble",zoom:"bubble",heart:"bubble",fade:"blanket"}[S.ent.kind]||"ribbon";};
 OPENERS.splice(0,OPENERS.length,...NEW);
 const pe=playEntrance;playEntrance=function(){fix();return pe.apply(this,arguments);};
