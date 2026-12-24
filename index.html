@@ -3644,6 +3644,8 @@ document.getElementById("f-dcw").addEventListener("change",e=>{if(!e.target.chec
 .ent.go.k-sign{transform-origin:8% 4%;animation:sgn 1.05s ease-in forwards}@keyframes sgn{30%{transform:rotate(14deg)}48%{transform:rotate(6deg)}65%{transform:rotate(17deg)}to{transform:translateY(125%) rotate(32deg)}}
 .ent.go.k-tv{animation:tvo .8s ease-in forwards}@keyframes tvo{55%{transform:scale(1,.012);filter:brightness(2.5)}85%{transform:scale(.04,.012);filter:brightness(3)}to{transform:scale(0);opacity:0}}
 .ent.go.k-peel{animation:pee .95s ease-in-out forwards}@keyframes pee{0%{clip-path:polygon(0 0,100% 0,100% 100%,100% 100%,0 100%)}50%{clip-path:polygon(0 0,100% 0,100% 0,0 100%,0 100%)}to{clip-path:polygon(0 0,0 0,0 0,0 0,0 0)}}
+.ent.go.k-blur{animation:blr 1s ease forwards}@keyframes blr{to{filter:blur(18px);transform:scale(1.08);opacity:0}}
+.ent.go.k-drop{animation:drp .8s cubic-bezier(.7,0,.2,1) forwards}@keyframes drp{to{transform:translateY(101%)}}
 .ent.go.k-jelly{animation:jel 1s ease-in forwards}@keyframes jel{20%{transform:scale(1.08,.88)}40%{transform:scale(.9,1.08)}55%{transform:scale(1.05,.95)}to{transform:translateY(-120%) scale(.7,1.2)}}
 #pv.fx-tilt .pvcard{transform:none}
 #pv.fx-tilt::after{content:"";position:absolute;inset:8px;pointer-events:none;z-index:4;--t:rgba(255,182,213,.75);background:linear-gradient(135deg,transparent 14px,var(--t) 14px 30px,transparent 30px) top left/60px 60px no-repeat,linear-gradient(225deg,transparent 14px,var(--t) 14px 30px,transparent 30px) top right/60px 60px no-repeat}
@@ -3659,7 +3661,7 @@ body[data-desk=garden] #dash .panel{border-radius:40px 8px;border:3px double #79
 <script>
 (function(){
 /* wake-ups */
-const NEW=[["ribbon","Ribbon untie"],["letter","Love letter"],["blanket","Blanket pull"],["bubble","Bubble pop"],["gift","Unwrap a gift"],["polaroid","Polaroid drop"],["polka","Polka melt"],["sign","Swinging sign"],["tv","Retro TV"],["peel","Sticker peel"],["jelly","Jelly hop"]];
+const NEW=[["ribbon","Ribbon untie"],["letter","Love letter"],["blanket","Blanket pull"],["bubble","Bubble pop"],["gift","Unwrap a gift"],["polaroid","Polaroid drop"],["polka","Polka melt"],["sign","Swinging sign"],["tv","Retro TV"],["peel","Sticker peel"],["jelly","Jelly hop"],["fade","Fade out"],["blur","Soft blur"],["zoom","Zoom in"],["slide","Slide up"],["drop","Slide down"],["curtains","Curtains"],["split","Split"],["iris","Circle reveal"]];
 const fix=()=>{if(S.ent&&!NEW.some(n=>n[0]===S.ent.kind))S.ent.kind={curtains:"letter",slide:"blanket",iris:"bubble",zoom:"bubble",heart:"bubble",fade:"blanket"}[S.ent.kind]||"ribbon";};
 OPENERS.splice(0,OPENERS.length,...NEW);
 const pe=playEntrance;playEntrance=function(){fix();return pe.apply(this,arguments);};
