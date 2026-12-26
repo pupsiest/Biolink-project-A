@@ -939,7 +939,7 @@ button.bx{cursor:pointer;padding:9px 6px}button.bx:active{transform:scale(.96)}
    <p class="msg" id="h-msg" aria-live="polite">Use 1 to 20 letters, numbers, or - _ ! ^</p>
    <details class="grp hm-d"><summary>How handles work</summary>
     <p class="note">Each handle is its own page with its own look. Tap a handle to edit that page. The eye picks which of your other handles show as links on the page you're editing. Hidden handles still work. Drop a handle and anyone can claim it, and you can claim it back if nobody does first.</p></details>
-   <details class="grp hm-d" id="shop"><summary>꒰ Little Handle Shop ꒱ + invalids</summary><div class="shop" id="shop-body"><small>loading&hellip;</small></div></details>
+   <details class="grp hm-d" id="shop"><summary>꒰ Little Handle Shop ꒱ + invalids</summary><div class="shop" id="shop-body"><small>loading&hellip;</small></div><div class="shop" id="inv-shop" style="margin-top:14px"><b>Invalid handles ♡ $5 each</b><small>Emojis, other alphabets, kaomojis and symbols. Each one has a single owner and can never be changed. Want a different one? Buy another.</small><small>Examples: @^_^ · @地雷系 · @天使界隈 · @ぴょん</small><div class="handle-row"><span>@</span><input id="inv-h" maxlength="40" autocomplete="off" placeholder="your invalid" aria-label="Your invalid handle"></div><button type="button" class="pill solid" data-ibuy="1">Buy for $5</button></div></details>
    <details class="grp hm-d"><summary>How they look on my page</summary>
     <div><div class="lbl">Style</div><div id="alt-st"></div></div>
     <div><div class="lbl">Transparent backgrounds</div><div class="chips" id="tr-list"></div><small>Turns the fill off and keeps a soft outline.</small></div></details>
@@ -3760,13 +3760,12 @@ V.onclick=e=>{const b=e.target.closest("button");if(!b)return;fc.querySelectorAl
 <script id="inv-shop-js">
 (function(){
 const d=document.getElementById("shop");if(!d)return;
-const box=document.createElement("div");box.className="shop";box.style.marginTop="14px";d.appendChild(box);
-box.id="inv-shop";box.innerHTML="<b>Invalid handles ♡ $5 each</b><small>loading…</small>";
+const box=document.getElementById("inv-shop");
 d.querySelector("summary").addEventListener("click",()=>setTimeout(draw,50));
 async function draw(){
  if(!ME)return;
  const {data,error}=await sb.from("invalid_orders").select("id,handle,ref_code,status").eq("user_id",ME.id).order("created_at",{ascending:false});
- if(error){box.innerHTML="<small>Invalid handles aren't open yet.</small>";return;}
+ if(error){console.error("invalids:",error);return;}
  const pend=(data||[]).find(o=>o.status==="pending");
  let h=`<b>Invalid handles ♡ $5 each</b><small>Emojis, other alphabets, kaomojis and symbols. Each one has a single owner and can never be changed. Want a different one? Buy another.</small><small>Examples: @^_^ · @地雷系 · @天使界隈 · @ぴょん</small>`;
  if(pend)h+=`<div class="rec"><div><b>@${esc(pend.handle)} is reserved for you</b><br><small>Send <b>$5</b> to <b>${esc(SHOP.cashtag)}</b> with <b>${esc(pend.ref_code)}</b> in the note. It's added once the founder checks it.</small></div><a class="pill solid sm" href="${SHOP.link}" target="_blank" rel="noopener">Open Cash App</a><button type="button" class="pill sbtn" data-icancel="${pend.id}">Cancel order</button></div>`;
