@@ -939,7 +939,7 @@ button.bx{cursor:pointer;padding:9px 6px}button.bx:active{transform:scale(.96)}
    <p class="msg" id="h-msg" aria-live="polite">Use 1 to 20 letters, numbers, or - _ ! ^</p>
    <details class="grp hm-d"><summary>How handles work</summary>
     <p class="note">Each handle is its own page with its own look. Tap a handle to edit that page. The eye picks which of your other handles show as links on the page you're editing. Hidden handles still work. Drop a handle and anyone can claim it, and you can claim it back if nobody does first.</p></details>
-   <details class="grp hm-d" id="shop"><summary>꒰ Little Handle Shop ꒱ + invalids</summary><div class="shop" id="shop-body"><small>loading&hellip;</small></div><div class="shop" id="inv-shop" style="margin-top:14px"><b>Invalid handles ♡ $5 each</b><small>Emojis, other alphabets, kaomojis and symbols. Each one has a single owner and can never be changed. Want a different one? Buy another.</small><small>Examples: @^_^ · @地雷系 · @天使界隈 · @ぴょん</small><div class="handle-row"><span>@</span><input id="inv-h" maxlength="40" autocomplete="off" placeholder="your invalid" aria-label="Your invalid handle"></div><button type="button" class="pill solid" data-ibuy="1">Buy for $5</button></div></details>
+   <details class="grp hm-d" id="shop"><summary>꒰ Little Handle Shop ꒱ + invalids</summary><div class="shop" id="shop-body"><small>loading&hellip;</small></div><div class="shop" id="inv-shop" style="margin-top:14px"><b>Invalid handles ♡ $5 each</b><small>Emojis, other alphabets, kaomojis and symbols. Each one has a single owner and can never be changed. Want a different one? Buy another.</small><small>Examples: @🎀 · @地雷系 · @天使界隈 · @ぴょん</small><div class="handle-row"><span>@</span><input id="inv-h" maxlength="40" autocomplete="off" placeholder="your invalid" aria-label="Your invalid handle"></div><button type="button" class="pill solid" data-ibuy="1">Buy for $5</button></div></details>
    <details class="grp hm-d"><summary>How they look on my page</summary>
     <div><div class="lbl">Style</div><div id="alt-st"></div></div>
     <div><div class="lbl">Transparent backgrounds</div><div class="chips" id="tr-list"></div><small>Turns the fill off and keeps a soft outline.</small></div></details>
@@ -2490,6 +2490,8 @@ async function openAdmin(){let d=$("adm");
    else if(a==="tkdel"){if(fail(await sb.from("guestbook_comments").delete().eq("id",b.dataset.cid)))return;toast("Comment deleted");}
    else if(a==="hdel"){if(!confirm("Remove @"+b.dataset.h+"? Its page is deleted."))return;if(fail(await sb.from("handles").delete().eq("handle",b.dataset.h)))return;toast("Removed @"+b.dataset.h);}
    else if(a==="oapp"){if(!confirm("Approve this order? The slots are added to their account."))return;if(fail(await sb.rpc("admin_approve_handle_order",{p_id:b.dataset.oid})))return;toast("Approved, slots added ✓");}
+   else if(a==="iapp"){if(!confirm("Approve this invalid? It gets added to their account permanently."))return;if(fail(await sb.rpc("admin_approve_invalid",{p_id:b.dataset.oid})))return;toast("Approved, invalid added ✓");}
+   else if(a==="irej"){if(!confirm("Reject this order?"))return;if(fail(await sb.rpc("admin_reject_invalid",{p_id:b.dataset.oid})))return;toast("Order rejected");}
    else if(a==="orej"){if(!confirm("Reject this order?"))return;if(fail(await sb.rpc("admin_reject_handle_order",{p_id:b.dataset.oid})))return;toast("Order rejected");}
    else if(a==="slot"){const n=Math.min(50,Math.max(1,(P.handle_slots||1)+ +b.dataset.d));if(fail(await sb.from("profiles").update({handle_slots:n}).eq("id",P.id)))return;toast("@"+P.handle+" now has "+n+" handle slots");}
    else if(a==="cgrant"){const inp=d.querySelector(`[data-cin="${P.id}"]`),h=normH(inp.value.trim());if(!h)return toast("Type a handle first");
@@ -2538,7 +2540,8 @@ async function openAdmin(){let d=$("adm");
  const dt=t=>t?new Date(t).toLocaleDateString():"",dtl=t=>t?new Date(t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"";
  const tk=(T&&T.data)||[],inv=(I&&I.data)||[],al=(AL&&AL.data)||[],fu=(FU&&FU.data)||[];
  const unused=inv.filter(i=>!i.used_by&&!i.used_at),used=inv.filter(i=>i.used_by||i.used_at).sort((a,b)=>new Date(b.used_at||0)-new Date(a.used_at||0));
- const ors=(OR&&OR.data)||[],openO=ors.filter(o=>o.status==="pending").length,openT=tk.filter(t=>t.status==="open").length,tab=d.dataset.tab||"members",q=(d.dataset.q||"").trim().toLowerCase();
+ const IO=await sb.from("invalid_orders").select("*").order("created_at",{ascending:false}).limit(100);const ios=IO.data||[];
+ const ors=(OR&&OR.data)||[],openO=ors.concat(ios).filter(o=>o.status==="pending").length,openT=tk.filter(t=>t.status==="open").length,tab=d.dataset.tab||"members",q=(d.dataset.q||"").trim().toLowerCase();
  const member=p=>{const hs=xh[p.id]||[],isAdm=(p.badges||[]).includes("admin"),s=(p.handle+" "+(p.display_name||"")+" "+hs.join(" ")).toLowerCase();
   return `<details class="mcard" data-id="${p.id}" data-s="${esc(s)}" ${d._open.has(p.id)?"open":""} ${q&&!s.includes(q)?"hidden":""}>
   <summary><span class="num">#${rk[p.id]}</span><b>@${esc(p.handle)}</b>${p.banned?'<span class="tag bad">banned</span>':""}${(p.badges||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")}<small style="margin-left:auto;color:var(--mist);text-align:right">joined ${dt(p.claimed_at)}<br>edited ${seen(av[p.id]?.last_edited)} · opened ${seen(av[p.id]?.last_opened)}</small></summary>
@@ -2572,6 +2575,8 @@ async function openAdmin(){let d=$("adm");
   <div class="tchart"><div class="tcol"><h4>Unused <span class="tag">${unused.length}</span></h4>${unused.map(codeUnused).join("")||'<div class="dnote">none left. Make some above.</div>'}</div>
   <div class="tcol"><h4>Used <span class="tag">${used.length}</span></h4>${used.map(codeUsed).join("")||'<div class="dnote">none used yet</div>'}</div></div></div>
  <div class="apane" data-pane="orders">
+  ${IO.error?`<div class="dnote">Invalid orders aren't set up. Run invalid-handles.sql in Supabase.</div>`:""}
+  ${ios.map(o=>`<div class="scard"><b>@${esc(hm[o.user_id]||"deleted account")}</b> <small>invalid @${esc(o.handle)} · ${money(o.price)} · ${dtl(o.created_at)} · ${esc(o.status)}</small><div class="lbtns"><code>${esc(o.ref_code)}</code>${o.status==="pending"?`<button type="button" class="pill solid sm" data-a="iapp" data-oid="${o.id}">Approve</button><button type="button" class="pill ghost sm" data-a="irej" data-oid="${o.id}">Reject</button>`:""}</div></div>`).join("")}
   ${OR&&OR.error?`<div class="dnote">Orders aren't set up yet. Run needy_update_shop.sql in Supabase.</div>`:""}
   ${ors.map(o=>`<div class="scard"><b>@${esc(hm[o.user_id]||"deleted account")}</b> <small>+${o.slots} slot${o.slots>1?"s":""} · ${money(o.price)} · ${dtl(o.created_at)} · ${esc(o.status)}</small><div class="lbtns"><code>${esc(o.ref_code)}</code>${o.status==="pending"?`<button type="button" class="pill solid sm" data-a="oapp" data-oid="${o.id}">Approve</button><button type="button" class="pill ghost sm" data-a="orej" data-oid="${o.id}">Reject</button>`:""}</div></div>`).join("")||(OR&&OR.error?"":'<div class="dnote">no orders yet</div>')}</div>
  <div class="apane" data-pane="tickets">${tk.map(t=>`<div class="scard"><b>${esc(t.kind)}</b> <small>from @${esc(hm[t.reporter]||"?")}${t.target_handle?` about @${esc(t.target_handle)}`:""} · ${dt(t.created_at)} · ${esc(t.status)}</small>${t.comment_text?`<small>comment: ${esc(t.comment_text)}</small>`:""}<div>${esc(t.body)}</div><button type="button" class="pill ghost sm" data-tchat="${t.id}">open chat</button>${t.status==="open"?`<div class="lbtns">${t.comment_id?`<button class="pill sm" data-a="tkdel" data-cid="${t.comment_id}">delete comment</button>`:""}<button class="pill solid sm" data-a="tk" data-s="resolved" data-id="${t.id}">resolve</button><button class="pill ghost sm" data-a="tk" data-s="dismissed" data-id="${t.id}">dismiss</button></div>`:""}</div>`).join("")||'<div class="dnote">no tickets</div>'}</div>
@@ -3767,7 +3772,7 @@ async function draw(){
  const {data,error}=await sb.from("invalid_orders").select("id,handle,ref_code,status").eq("user_id",ME.id).order("created_at",{ascending:false});
  if(error){console.error("invalids:",error);return;}
  const pend=(data||[]).find(o=>o.status==="pending");
- let h=`<b>Invalid handles ♡ $5 each</b><small>Emojis, other alphabets, kaomojis and symbols. Each one has a single owner and can never be changed. Want a different one? Buy another.</small><small>Examples: @^_^ · @地雷系 · @天使界隈 · @ぴょん</small>`;
+ let h=`<b>Invalid handles ♡ $5 each</b><small>Emojis, other alphabets, kaomojis and symbols. Each one has a single owner and can never be changed. Want a different one? Buy another.</small><small>Examples: @🎀 · @地雷系 · @天使界隈 · @ぴょん</small>`;
  if(pend)h+=`<div class="rec"><div><b>@${esc(pend.handle)} is reserved for you</b><br><small>Send <b>$5</b> to <b>${esc(SHOP.cashtag)}</b> with <b>${esc(pend.ref_code)}</b> in the note. It's added once the founder checks it.</small></div><a class="pill solid sm" href="${SHOP.link}" target="_blank" rel="noopener">Open Cash App</a><button type="button" class="pill sbtn" data-icancel="${pend.id}">Cancel order</button></div>`;
  else h+=`<div class="handle-row"><span>@</span><input id="inv-h" maxlength="40" autocomplete="off" placeholder="your invalid" aria-label="Your invalid handle"></div><button type="button" class="pill solid" data-ibuy="1">Buy for $5</button>`;
  box.innerHTML=h;}
@@ -3775,7 +3780,7 @@ d.addEventListener("toggle",()=>{if(d.open)draw();});
 box.addEventListener("click",async e=>{
  const b=e.target.closest("button");if(!b||!ME)return;
  if(b.dataset.ibuy){const h=normH(document.getElementById("inv-h").value.trim());
-  if(!h||[...h].length>20||!CUSTOM_RE.test(h)||/^[a-z0-9_-]+$/.test(h))return toast("Use 1 to 20 characters with no spaces, dots or / \\ ? # %, and not just plain letters or numbers");
+  if(!h||[...h].length>20||!CUSTOM_RE.test(h)||/^[a-z0-9_!^-]+$/.test(h))return toast("Use 1 to 20 characters with no spaces, dots or / \\ ? # %, and not just plain letters or numbers");
   if(!confirm("Order @"+h+"?\n\nOnce you pay, it can NEVER be changed. Check every character."))return;
   b.disabled=true;const r=await sb.rpc("create_invalid_order",{p_handle:h});toast(r.error?r.error.message:"Reserved! Send the payment to finish ♡");draw();}
  if(b.dataset.icancel){b.disabled=true;const r=await sb.rpc("cancel_invalid_order",{p_id:b.dataset.icancel});if(r.error)toast(r.error.message);draw();}
