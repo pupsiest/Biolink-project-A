@@ -3770,10 +3770,10 @@ d.querySelector("summary").addEventListener("click",()=>setTimeout(draw,50));
 async function draw(){
  if(!ME)return;
  const {data,error}=await sb.from("invalid_orders").select("id,handle,ref_code,status").eq("user_id",ME.id).order("created_at",{ascending:false});
- if(error){console.error("invalids:",error);return;}
+ if(error){console.error("invalids:",error);toast("Couldn't load invalid orders: "+error.message);return;}
  const pend=(data||[]).find(o=>o.status==="pending");
  let h=`<b>Invalid handles ♡ $5 each</b><small>Emojis, other alphabets, kaomojis and symbols. Each one has a single owner and can never be changed. Want a different one? Buy another.</small><small>Examples: @🎀 · @地雷系 · @天使界隈 · @ぴょん</small>`;
- if(pend)h+=`<div class="rec"><div><b>@${esc(pend.handle)} is reserved for you</b><br><small>Send <b>$5</b> to <b>${esc(SHOP.cashtag)}</b> with <b>${esc(pend.ref_code)}</b> in the note. It's added once the founder checks it.</small></div><a class="pill solid sm" href="${SHOP.link}" target="_blank" rel="noopener">Open Cash App</a><button type="button" class="pill sbtn" data-icancel="${pend.id}">Cancel order</button></div>`;
+ if(pend)h+=`<div class="rec"><div><b>@${esc(pend.handle)} is reserved for you</b><br><small>Send <b>$5</b> to <b>${esc(SHOP.cashtag)}</b> with <b>${esc(pend.ref_code)}</b> in the note. It's added once the founder checks it.</small></div><a class="pill solid sm" href="${SHOP.link}" target="_blank" rel="noopener">Open Cash App</a><div class="rec-code"><code>${esc(pend.ref_code)}</code><button type="button" class="pill sbtn" data-icopy="${esc(pend.ref_code)}">copy</button></div><button type="button" class="pill sbtn" data-icancel="${pend.id}">Cancel order</button></div>`;
  else h+=`<div class="handle-row"><span>@</span><input id="inv-h" maxlength="40" autocomplete="off" placeholder="your invalid" aria-label="Your invalid handle"></div><button type="button" class="pill solid" data-ibuy="1">Buy for $5</button>`;
  box.innerHTML=h;}
 d.addEventListener("toggle",()=>{if(d.open)draw();});
@@ -3782,7 +3782,10 @@ box.addEventListener("click",async e=>{
  if(b.dataset.ibuy){const h=normH(document.getElementById("inv-h").value.trim());
   if(!h||[...h].length>20||!CUSTOM_RE.test(h)||/^[a-z0-9_!^-]+$/.test(h))return toast("Use 1 to 20 characters with no spaces, dots or / \\ ? # %, and not just plain letters or numbers");
   if(!confirm("Order @"+h+"?\n\nOnce you pay, it can NEVER be changed. Check every character."))return;
-  b.disabled=true;const r=await sb.rpc("create_invalid_order",{p_handle:h});toast(r.error?r.error.message:"Reserved! Send the payment to finish ♡");draw();}
+  b.disabled=true;const r=await sb.rpc("create_invalid_order",{p_handle:h});toast(r.error?r.error.message:"Reserved! Send the payment to finish ♡");
+  if(!r.error&&r.data){box.innerHTML=`<div class="rec"><div><b>Order ${esc(r.data)}</b><br><small>Send the full <b>$5</b> to <b>${esc(SHOP.cashtag)}</b> and put this code in the note. @${esc(h)} is added once the founder approves it.</small></div><a class="pill solid sm" href="${SHOP.link}" target="_blank" rel="noopener">Open Cash App ♡</a><div class="rec-code"><code>${esc(r.data)}</code><button type="button" class="pill sbtn" data-icopy="${esc(r.data)}">copy</button></div></div>`;return;}
+  b.disabled=false;draw();}
+ if(b.dataset.icopy){navigator.clipboard.writeText(b.dataset.icopy).then(()=>toast("Copied!"),()=>toast("Couldn't copy"));return;}
  if(b.dataset.icancel){b.disabled=true;const r=await sb.rpc("cancel_invalid_order",{p_id:b.dataset.icancel});if(r.error)toast(r.error.message);draw();}
 });
 })();
