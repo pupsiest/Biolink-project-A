@@ -449,6 +449,8 @@ body[data-ed=dark] dialog::backdrop{background:rgba(0,0,0,.6)}
 .p-flake svg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(150,190,240,.9))}
 .p-petal svg{filter:drop-shadow(0 1px 2px rgba(143,106,128,.3))}
 .parts i.p-snow,.parts i.p-flake{animation-name:snowfall}.parts i.p-petal{animation-name:petalfall}
+.parts i.p-sprinkle:nth-child(5n+1) svg{fill:#ffb3d1;transform:rotate(35deg)}.parts i.p-sprinkle:nth-child(5n+2) svg{fill:#ffe99a;transform:rotate(-50deg)}
+.parts i.p-sprinkle:nth-child(5n+3) svg{fill:#b8edc9;transform:rotate(75deg)}.parts i.p-sprinkle:nth-child(5n+4) svg{fill:#b5dcff;transform:rotate(-15deg)}.parts i.p-sprinkle:nth-child(5n) svg{fill:#d9c2ff;transform:rotate(55deg)}
 @keyframes snowfall{0%{transform:translate(0,0)}50%{transform:translate(16px,320px)}100%{transform:translate(-8px,640px)}}
 @keyframes petalfall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(26px,320px) rotate(180deg)}100%{transform:translate(-10px,640px) rotate(360deg)}}
 /* ---- more name effects ---- */
@@ -560,6 +562,9 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
 .st-hover .ahint{font-size:.8rem;opacity:.7;font-weight:700;cursor:default}.st-hover .alist{display:none;gap:10px;flex-wrap:wrap;justify-content:center}
 .st-hover:hover .alist,.st-hover:focus .alist,.st-hover:focus-within .alist{display:flex}.st-hover:hover .ahint,.st-hover:focus .ahint,.st-hover:focus-within .ahint{display:none}
 .pvbadges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 6px}.lay-left .pvbadges{justify-content:flex-start}
+.lay-right{text-align:right}.lay-right .pfp,.lay-right .pfpw{margin-left:auto;margin-right:0}
+.lay-right .pvstats,.lay-right .plinks,.lay-right .pvalts,.lay-right .pvbadges{justify-content:flex-end}
+.lay-right .st-stacked{align-items:flex-end}
 .pbadge{font-size:.75rem;font-weight:700;padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--pa) 55%,#fff);color:#7d4f6c}
 .pbadge{display:inline-flex;align-items:center;gap:5px;line-height:1.15}.pbadge .bi{width:1.15em;height:1.15em;flex:none;object-fit:cover;border-radius:4px}
 .bz-s .pbadge{font-size:.66rem;padding:2px 9px}.bz-l .pbadge{font-size:.92rem;padding:5px 15px}
@@ -1435,6 +1440,25 @@ const THEMES={
  ember:{n:"Ember",dk:1,bg:"linear-gradient(160deg,#2a1410,#5a2a1c)",t:"#fdeee6",a:"#ff8a4c",c:"56,28,20"},
  arcade:{n:"Arcade",dk:1,bg:"linear-gradient(160deg,#0b0b14,#1f1240)",t:"#f1ecff",a:"#7c5cff",c:"24,18,44"},
  noir:{n:"Noir",dk:1,bg:"linear-gradient(160deg,#0a0a0a,#1c1c1c)",t:"#f4f4f4",a:"#d9d9d9",c:"26,26,26"},
+ crimson:{n:"Crimson",dk:1,bg:"linear-gradient(160deg,#1f0409,#5c0c1c)",t:"#fdeaec",a:"#c81e3f",c:"52,10,20"},
+ ash:{n:"Ash",dk:1,bg:"linear-gradient(160deg,#3a3a3f,#5c5c63)",t:"#f3f3f5",a:"#b9b9c2",c:"66,66,72"},
+ boba:{n:"Boba milk",bg:"linear-gradient(160deg,#ead9c6,#fbf6ef)",t:"#6b4c3b",a:"#d2ad8a",c:"255,255,255"},
+ matcha:{n:"Matcha latte",bg:"linear-gradient(160deg,#dcebc4,#fbfdf4)",t:"#4f6138",a:"#b7d48f",c:"255,255,255"},
+ taffy:{n:"Cotton taffy",bg:"linear-gradient(160deg,#ffd9ec,#d9efff)",t:"#6d5578",a:"#ffb8da",c:"255,255,255"},
+ strawmilk:{n:"Strawberry milk",bg:"linear-gradient(160deg,#ffd3dc,#fff7f5)",t:"#8a4a5c",a:"#ffaebf",c:"255,255,255"},
+ bluemoon:{n:"Blueberry nap",dk:1,bg:"linear-gradient(160deg,#1b1e45,#3d4385)",t:"#eef0ff",a:"#9ea8ff",c:"34,38,80"},
+ plum:{n:"Plum pudding",dk:1,bg:"linear-gradient(160deg,#2a1030,#5b2a5e)",t:"#fbeafc",a:"#d98be0",c:"58,26,64"},
+ cocoa:{n:"Cocoa puppy",dk:1,bg:"linear-gradient(160deg,#2b1b14,#5a3a2a)",t:"#fbeee4",a:"#d9a077",c:"58,38,28"},
+ raincloud:{n:"Sleepy raincloud",bg:"linear-gradient(160deg,#cfd4dc,#eef0f4)",t:"#424b5c",a:"#a9b4c6",c:"255,255,255"},
+ vampkiss:{n:"Vampire kiss",dk:1,bg:"linear-gradient(160deg,#0d0306,#3a0715)",t:"#ffe6ea",a:"#ff4d6d",c:"36,8,16"},
+ blackcat:{n:"Black cat",dk:1,bg:"linear-gradient(160deg,#08070b,#1b1722)",t:"#f1ecf7",a:"#b49cff",c:"26,22,34"},
+ witch:{n:"Witchy brew",dk:1,bg:"linear-gradient(160deg,#0f1a14,#2d1b45)",t:"#ecf8ee",a:"#9be37a",c:"28,30,44"},
+ moonpup:{n:"Moonlit pup",dk:1,bg:"linear-gradient(160deg,#0b1020,#232c48)",t:"#eaf0ff",a:"#f4d98b",c:"22,28,48"},
+ gothbun:{n:"Goth bunny",dk:1,bg:"linear-gradient(160deg,#0e0a0d,#2e1426)",t:"#ffeaf6",a:"#ff8fc8",c:"38,18,32"},
+ cherrycola:{n:"Cherry cola",dk:1,bg:"linear-gradient(160deg,#180a08,#45161a)",t:"#fdeceb",a:"#e8697a",c:"48,18,20"},
+ deepsea:{n:"Deep sea jelly",dk:1,bg:"linear-gradient(160deg,#031417,#0a3c45)",t:"#e3fbfa",a:"#56e0d0",c:"8,42,48"},
+ starjam:{n:"Starry jam",dk:1,bg:"linear-gradient(160deg,#140a2a,#4a1747)",t:"#f8eaff",a:"#ff9ee5",c:"44,20,56"},
+ charcoal:{n:"Charcoal cloud",dk:1,bg:"linear-gradient(160deg,#121315,#2a2c31)",t:"#f0f1f3",a:"#c3c8d2",c:"34,36,40"},
  slate:{n:"Slate",bg:"linear-gradient(160deg,#e4e8ee,#f8fafc)",t:"#3b4656",a:"#aebdd0",c:"255,255,255"},
  sand:{n:"Sand",bg:"linear-gradient(160deg,#efe6d8,#fbf8f2)",t:"#5b4b36",a:"#d7c3a0",c:"255,255,255"},
  denim:{n:"Denim",bg:"linear-gradient(160deg,#c9d8ea,#eef3f9)",t:"#2d4560",a:"#7ea1cc",c:"255,255,255"},
@@ -1463,9 +1487,10 @@ const PSVG={
  snow:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>',
  flake:'<svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>',
  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L10 22l9-12h-6.5z"/></svg>',
+ sprinkle:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="18" rx="3"/></svg>',
  ember:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg>'};
-const PARTS={sparkles:["sparkle","star"],hearts:["heart"],petals:["petal"],snow:["snow","snow","flake"],stars:["star","sparkle"],bolts:["bolt"],embers:["ember","ember","sparkle"]};
-const LAYS={tiles:["Tiles","Links are little rounded squares with icons, side by side."],stacked:["Stacked","Wide buttons with the icon and the link name."],grid:["Grid","Buttons with names, two across."],left:["Left","Left-aligned profile with tiles."],banner:["Banner","A soft color strip across the top of your card, with tiles."],split:["Split","Picture on the left, name and bio on the right."],polaroid:["Polaroid","A tilted photo-frame card with a white border."],minimal:["Minimal","No card at all, just you on the background."],scrapbook:["Scrapbook","Dashed card with slightly tilted link tiles."],window:["Retro window","A cute desktop window with a title bar."],postcard:["Postcard","Your picture is a little stamp, with a dashed border."],diary:["Diary page","Lined paper with washi tape across the top."],menu:["Cafe menu","Links as menu lines with dotted leaders."],charms:["Charm string","Round charms hanging from a dotted string."],sticker:["Stickers","Tilted tiles with white sticker borders."],receipt:["Receipt","Links as line items with a barcode at the bottom."],tcard:["Trading card","A shimmering holo card showing your stats."],lock:["Lock screen","A big clock on top, links as notifications."],bento:["Bento","Mixed-size link tiles, big and small."],idcard:["ID card","A lanyard ID card with tile links."],chat:["Chat","Links as text-message bubbles."],cassette:["Cassette","A tape on top, links as a tracklist."],term:["Terminal","Green-on-black retro computer."]};
+const PARTS={sprinkles:["sprinkle"],sparkles:["sparkle","star"],hearts:["heart"],petals:["petal"],snow:["snow","snow","flake"],stars:["star","sparkle"],bolts:["bolt"],embers:["ember","ember","sparkle"]};
+const LAYS={tiles:["Tiles","Links are little rounded squares with icons, side by side."],stacked:["Stacked","Wide buttons with the icon and the link name."],grid:["Grid","Buttons with names, two across."],left:["Left","Left-aligned profile with tiles."],right:["Right","Right-aligned profile with tiles."],banner:["Banner","A soft color strip across the top of your card, with tiles."],split:["Split","Picture on the left, name and bio on the right."],polaroid:["Polaroid","A tilted photo-frame card with a white border."],minimal:["Minimal","No card at all, just you on the background."],scrapbook:["Scrapbook","Dashed card with slightly tilted link tiles."],window:["Retro window","A cute desktop window with a title bar."],postcard:["Postcard","Your picture is a little stamp, with a dashed border."],diary:["Diary page","Lined paper with washi tape across the top."],menu:["Cafe menu","Links as menu lines with dotted leaders."],charms:["Charm string","Round charms hanging from a dotted string."],sticker:["Stickers","Tilted tiles with white sticker borders."],receipt:["Receipt","Links as line items with a barcode at the bottom."],tcard:["Trading card","A shimmering holo card showing your stats."],lock:["Lock screen","A big clock on top, links as notifications."],bento:["Bento","Mixed-size link tiles, big and small."],idcard:["ID card","A lanyard ID card with tile links."],chat:["Chat","Links as text-message bubbles."],cassette:["Cassette","A tape on top, links as a tracklist."],term:["Terminal","Green-on-black retro computer."]};
 const ST='fill="none" stroke="black" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
 const SV=(i,vb)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb||"0 0 24 24"}" fill="black">${i}</svg>`;
 const LOCAL={
@@ -1637,7 +1662,7 @@ function renderChoices(){
  $("lay-desc").textContent=LAYS[S.layout][1];renderXt();
  const row=(id,list,k)=>$(id).innerHTML=list.map(([v,n])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${n}</button>`).join("");
  row("pats",[["none","None"],["dots","Dots"],["stripes","Stripes"],["gingham","Gingham"],["grid","Grid"],["checker","Checker"],["carbon","Carbon"],["blueprint","Blueprint"]],"pat");
- row("parts",[["none","None"],["sparkles","Sparkles"],["hearts","Hearts"],["petals","Petals"],["snow","Snow"],["stars","Stars"],["bolts","Bolts"],["embers","Embers"]],"part");
+ row("parts",[["none","None"],["sparkles","Sparkles"],["hearts","Hearts"],["petals","Petals"],["snow","Snow"],["stars","Stars"],["bolts","Bolts"],["embers","Embers"],["sprinkles","Sprinkles"]],"part");
  row("bds",[["none","None"],["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"],["double","Double"]],"bd");
  row("fonts",Object.keys(FONTS).map(k=>[k,`<span style="font-family:'${FONTS[k]}'">${FONTS[k]}</span>`]),"font");
  $("hovers").innerHTML=HOVERS.map(h=>`<button type="button" data-hv="${h}" aria-pressed="${S.hover===h}">${h}</button>`).join("");
