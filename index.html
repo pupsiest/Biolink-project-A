@@ -430,6 +430,12 @@ body[data-ed=dark] dialog::backdrop{background:rgba(0,0,0,.6)}
 .pvcard.lay-boarding::before{content:"BOARDING PASS \2708";display:block;font-weight:700;letter-spacing:.2em;font-size:.75rem;padding-bottom:8px;margin-bottom:12px;border-bottom:2px solid var(--pa)}
 .pvcard.lay-boarding .pfpw{width:96px;height:96px;margin:0 0 8px}
 .pvcard.lay-boarding .plinks{margin-top:16px;padding-top:16px;border-top:3px dashed var(--pa)}
+@keyframes an-wave{50%{top:-.28em}}
+@keyframes an-squiggle{25%{rotate:-4deg}75%{rotate:4deg}}
+@keyframes an-bounce{40%{translate:0 -9px}60%{translate:0 0}75%{translate:0 -3px}}
+@keyframes an-jelly{30%{scale:1.15 .85}50%{scale:.9 1.1}70%{scale:1.05 .95}}
+@keyframes an-beat{14%,42%{scale:1.14}28%,70%{scale:1}}
+@keyframes an-float{50%{translate:0 -6px}}
 .ab-on:not(.nb-all):not(.nb-links) .plink,.ab-on:not(.nb-all):not(.nb-alts) .halt,.ab-on:not(.nb-all):not(.nb-badges) .pbadge,.ab-on:not(.nb-all):not(.nb-deco) .dsec{border:var(--ab-w,2px) var(--ab-s,solid) var(--ab-c,var(--pa))!important}
 .xt-pin .plink:first-child{transform:scale(1.1);box-shadow:0 0 0 3px var(--pa)}
 .hitc{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin:8px 0;font-family:"Space Mono",monospace}
@@ -1142,6 +1148,10 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
   <div><div class="lbl">Little assets border</div><div class="chips" id="abs"></div><small>Link tiles, handle pills and badges. Plain means no outline.</small>
    <label>Asset border color<input type="color" id="ab-c" value="#f8cfed"></label><label>Asset border thickness<input type="range" id="ab-w" min="1" max="6" value="2" aria-label="Asset border thickness"></label></div>
   <div><div class="lbl">Turn borders off</div><div class="chips" id="nb-list"></div><small>Pick what should have no outline. "Everything" removes them all.</small></div>
+  <div id="an-box"><div class="lbl">Little animations</div>
+    <label>What moves<select id="an-t"><option value=".pvname">Name</option><option value=".pvhandle">Handle</option><option value=".pvbio">Bio</option><option value=".pbadge">Badges</option><option value=".plink">Links</option><option value=".halt">Other handles</option><option value=".dsec">Deco sections</option><option value=".pfpw">Picture</option></select></label>
+    <label>How it moves<select id="an-a"><option value="">None</option><option value="wave">Wave</option><option value="squiggle">Squiggle</option><option value="bounce">Bounce</option><option value="jelly">Jelly</option><option value="beat">Heartbeat</option><option value="float">Float</option></select></label>
+    <label>Speed<input type="range" id="an-s" min="1" max="10" value="5"></label></div>
   <div class="lbl" style="margin-top:12px">Fun extras</div><div class="chips" id="xtras"></div>
   <div style="font-weight:700">Show or hide parts</div>
   <label class="tog"><input type="checkbox" data-sec="bio">Bio</label>
@@ -1654,7 +1664,14 @@ function renderXt(){const el=$("xtras");if(!el)return;S.xt=S.xt||{};const L=["lo
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-abs]");if(!b)return;S.ab=S.ab||{};S.ab.s=b.dataset.abs;renderXt();renderPreview();});
 document.addEventListener("input",e=>{const t=e.target;if(t.id==="ab-c"||t.id==="ab-w"){S.ab=S.ab||{};if(t.id==="ab-c")S.ab.c=t.value;else S.ab.w=+t.value;renderPreview();}else if(t.id==="bw"){S.bw=+t.value;renderPreview();}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-xt]");if(!b)return;S.xt=S.xt||{};S.xt[b.dataset.xt]=!S.xt[b.dataset.xt];renderXt();renderPreview();});
-function applyXt(c,pv){const x=S.xt||{},ab=S.ab||{},on=!!ab.s&&ab.s!=="none";pv.classList.toggle("xt-pin",!!x.pin);c.classList.toggle("lsync",!!x.sync);c.style.setProperty("--cc",THEMES[S.theme].c);
+const anSeg=t=>window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter().segment(t),x=>x.segment):Array.from(t);
+function anWave(el,d){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())if(w.currentNode.nodeValue.trim())ns.push(w.currentNode);let i=0;
+ ns.forEach(n=>{const box=document.createElement("span");anSeg(n.nodeValue).forEach(ch=>{if(!ch.trim()){box.append(ch);return;}const l=document.createElement("span");l.textContent=ch;l.style.cssText=`position:relative;animation:an-wave ${d}s ease-in-out ${(i++*.08).toFixed(2)}s infinite`;box.append(l);});n.replaceWith(box);});}
+function applyAnim(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;Object.entries(S.an||{}).forEach(([sel,o])=>{if(!o.a)return;const d=(3.3-(o.s||5)*.27).toFixed(2);
+ $("pv").querySelectorAll(sel).forEach((el,i)=>{if(o.a==="wave"&&sel!==".pfpw"){anWave(el,d);return;}el.style.animation=`an-${o.a} ${d}s ease-in-out ${i*.1}s infinite`;});});}
+function anSync(){const o=(S.an||{})[$("an-t").value]||{};$("an-a").value=o.a||"";$("an-s").value=o.s||5;}
+document.addEventListener("input",e=>{const id=e.target.id;if(id==="an-t"){anSync();return;}if(id!=="an-a"&&id!=="an-s")return;S.an=Object.assign({},S.an,{[$("an-t").value]:{a:$("an-a").value,s:+$("an-s").value}});renderPreview();});
+function applyXt(c,pv){applyAnim();if($("an-t"))anSync();const x=S.xt||{},ab=S.ab||{},on=!!ab.s&&ab.s!=="none";pv.classList.toggle("xt-pin",!!x.pin);c.classList.toggle("lsync",!!x.sync);c.style.setProperty("--cc",THEMES[S.theme].c);
  pv.classList.toggle("ab-on",on);if(on){pv.style.setProperty("--ab-s",ab.s);pv.style.setProperty("--ab-w",(ab.s==="double"?Math.max(3,ab.w||2):(ab.w||2))+"px");if(ab.c)pv.style.setProperty("--ab-c",ab.c);else pv.style.removeProperty("--ab-c");}
  c.dataset.time=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}).replace(/\s?[AP]M/i,"");
  const bio=c.querySelector(".pvbio");if(x.type&&visiting&&bio&&window._tyFor!==S.handle){window._tyFor=S.handle;const t=bio.textContent;bio.textContent="";let i=0;clearInterval(window._ty);window._ty=setInterval(()=>{bio.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(window._ty);},35);}}
