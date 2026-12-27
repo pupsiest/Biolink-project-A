@@ -1290,6 +1290,13 @@ button.bx{cursor:pointer;padding:9px 6px}button.bx:active{transform:scale(.96)}
 </dialog>
 
 <script>
+function pickLinks(p){const list=acctHandles().filter(x=>x!==p.handle);if(!list.length)return Promise.resolve();return new Promise(res=>{const d=document.createElement("dialog");d.style.cssText="width:min(90vw,360px);text-align:center";
+ d.innerHTML='<form style="display:grid;gap:10px"><h2 class="modal-title">꒰ Link handles ♡ ꒱</h2><p></p><div style="display:grid;gap:6px;text-align:left"></div><button class="pill solid">Done ♡</button></form>';
+ d.querySelector("p").textContent="Which handles should show on @"+p.handle+"'s page?";
+ list.forEach(x=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=x;c.checked=(p.alts||{})[x]!==false;l.className="tog";l.append(c," @"+x);d.querySelector("div").appendChild(l);});
+ d.addEventListener("cancel",e=>e.preventDefault());
+ d.querySelector("form").onsubmit=e=>{e.preventDefault();p.alts={...(p.alts||{})};d.querySelectorAll("input").forEach(c=>p.alts[c.value]=c.checked);d.close();};
+ d.addEventListener("close",()=>{d.remove();res();});document.body.appendChild(d);d.showModal();});}
 function pickLook(list){return new Promise(res=>{const d=document.createElement("dialog");d.style.cssText="width:min(90vw,360px);text-align:center";
  d.innerHTML='<div style="display:grid;gap:10px"><h2 class="modal-title">꒰ Copy which look? ꒱</h2><p>It replaces the look of the page you\'re editing.</p></div>';
  let v=null;const add=(t,c,val)=>{const b=document.createElement("button");b.type="button";b.className="pill "+c;b.textContent=t;b.onclick=()=>{v=val;d.close();};d.firstChild.appendChild(b);};
@@ -2218,7 +2225,7 @@ $("hrows").addEventListener("click",async e=>{const b=e.target.closest("button")
  if(b.dataset.edit!==undefined)return editPage(b.dataset.edit);
  if(b.dataset.claimopen!==undefined){HCLAIM=!HCLAIM;HCHG=false;renderHandles();const i=$("hrows").querySelector("[data-claim]");if(i)i.focus();return;}
  if(b.dataset.copymain!==undefined){const to=S.handle,src=await pickLook(acctHandles().filter(x=>x!==to&&PAGES[x]));if(!src)return;const old=PAGES[to],p=structuredClone(PAGES[src]);p.handle=to;p.name=old.name;p.alts=old.alts;p.feat=old.feat;if(ME)p.pid=ME.id;PAGES[to]=p;editPage(to);return say($("h-msg"),"@"+to+" now looks like @"+src+". Hit Save ♡","ok");}
- if(b.dataset.reset!==undefined){if(!await cute("confirm","Reset @"+S.handle+" back to the default look? This clears its colors, links and extras."))return;const h=S.handle;PAGES[h]=newPage(h);editPage(h);return say($("h-msg"),"@"+h+" is back to default. Hit Save ♡","ok");}
+ if(b.dataset.reset!==undefined){if(!await cute("confirm","Reset @"+S.handle+" back to the default look? This clears its colors, links and extras."))return;const h=S.handle;PAGES[h]=newPage(h);await pickLinks(PAGES[h]);editPage(h);return say($("h-msg"),"@"+h+" is back to default. Hit Save ♡","ok");}
  if(b.dataset.ren!==undefined){const old=b.dataset.ren,v=await cute("prompt","New name for @"+old+"? The page stays, and @"+old+" becomes free. Save any edits first.");if(!v)return;
   const r=checkHandle(v);if(!r.ok)return say($("h-msg"),r.msg,"bad");
   const x=await sb.rpc("rename_handle",{p_old:old,p_new:r.h});if(x.error)return say($("h-msg"),x.error.message,"bad");
@@ -2241,7 +2248,7 @@ $("hrows").addEventListener("click",async e=>{const b=e.target.closest("button")
   const x=await sb.rpc(i>=3?"claim_more_handle":"claim_extra_handle",{p_handle:r.h,p_slot:i});b.disabled=false;
   if(x.error&&/already claimed that slot/i.test(x.error.message)){await loadAccount(ME);ACCT=ACCT_OF[ME.handle];renderHandles();return say($("h-msg"),"You already have a handle in that slot. Your list was refreshed.","bad");}
   if(x.error)return say($("h-msg"),/duplicate|unique|taken/i.test(x.error.message)?"That handle is taken. Try another.":x.error.message,"bad");
-  ACCT.handles[i]=r.h;ACCT_OF[r.h]=ACCT;const copy=await cute("confirm","@"+r.h+" is yours! How should its page start?",null,"Copy my main's look","Start fresh");PAGES[r.h]=copy?seedPage(r.h):newPage(r.h);HCLAIM=false;persistSeed(r.h);
+  ACCT.handles[i]=r.h;ACCT_OF[r.h]=ACCT;const copy=await cute("confirm","@"+r.h+" is yours! How should its page start?",null,"Copy my main's look","Start fresh");PAGES[r.h]=copy?seedPage(r.h):newPage(r.h);HCLAIM=false;await pickLinks(PAGES[r.h]);persistSeed(r.h);
   renderHandles();editPage(r.h);say($("h-msg"),"@"+r.h+" is yours and "+(copy?"starts as a copy of your main page's look":"starts fresh with the default look")+". You're now editing it. Changes here only show on @"+r.h+".","ok");toast("Claimed @"+r.h+" — now editing it");}});
 $("hsw").addEventListener("click",e=>{const b=e.target.closest("button");if(b)editPage(b.dataset.edit);});
 function enterVisit(){visiting=true;editH=S.handle;document.body.classList.add("visiting");$("vbar").classList.remove("hidden");$("vbar-h").textContent="@"+S.handle;window.scrollTo(0,0);renderPreview();}
