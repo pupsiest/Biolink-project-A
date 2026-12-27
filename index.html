@@ -3992,5 +3992,26 @@ function draw(){box.textContent="";
 const rh=renderHandles;renderHandles=function(){const r=rh.apply(this,arguments);try{draw();}catch(_){}return r;};
 })();
 </script>
+<script>
+/* restore one of the last 3 saved versions (needs restore-history.sql) */
+(function(){
+const host=document.getElementById("hrows");if(!host)return;
+const box=document.createElement("details");box.className="scard";box.id="h-hist";
+box.innerHTML="<summary><b>Restore an earlier save</b></summary><div class=\"wrow\"></div>";host.after(box);
+const row=box.lastChild;let n=0;
+async function draw(){if(!box.open||!ME||!S)return;const h=S.handle,t=++n;row.textContent="Loading…";
+ const r=await sb.from("page_history").select("page,saved_at").eq("user_id",ME.id).eq("handle",h).order("id",{ascending:false}).limit(3);
+ if(t!==n)return;row.textContent=r.error?"Couldn't load: "+r.error.message:r.data.length?"":"No earlier saves for @"+h+" yet.";
+ (r.data||[]).forEach(v=>{const b=document.createElement("button");b.type="button";b.className="pill ghost sm";
+  b.textContent="Before "+new Date(v.saved_at).toLocaleString([],{dateStyle:"medium",timeStyle:"short"});
+  b.onclick=async()=>{if(S.handle!==h||!await cute("confirm","Put this version of @"+h+" back in the editor? Unsaved edits will be replaced."))return;
+   const keep={pid:S.pid,sbd:S.sbd,handle:S.handle,views:S.views,likes:S.likes,feat:S.feat};
+   Object.assign(S,structuredClone(DEFAULT),v.page,keep);syncEditor();renderPreview();toast("Restored. Press Save to make it live ♡");};
+  row.append(b);});}
+box.addEventListener("toggle",draw);
+const rh=renderHandles;let last;renderHandles=function(){const r=rh.apply(this,arguments);if(S&&S.handle!==last){last=S.handle;draw();}return r;};
+$("save").addEventListener("click",()=>setTimeout(draw,4000));
+})();
+</script>
 </body>
 </html>
