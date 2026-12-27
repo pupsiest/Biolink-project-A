@@ -1122,7 +1122,7 @@ button.bx{cursor:pointer;padding:9px 6px}button.bx:active{transform:scale(.96)}
     <button class="pill sbtn" type="button" data-toast="Session management is coming soon">Session management</button></div></div>
   <div class="sg" data-t="social"><h3>Email marketing</h3><div class="scard"><label class="srow"><span><b>Email updates</b><small>Occasional emails about launches, features and updates.</small></span><input type="checkbox" class="sw" role="switch" checked></label></div></div>
   <div class="sg" data-t="account"><h3>Account actions</h3><div class="scard"><p>Recovery codes are one-time use. Used codes can't be reused.</p>
-   <button class="pill sbtn" type="button" data-toast="Recovery codes need your backend">Regenerate recovery codes</button>
+   <span id="rec-slot"></span>
    <button class="pill sbtn" type="button" data-toast="Changing email is coming soon">Change email</button>
    <p>Add a password so this account can also use normal email login.</p>
    <button class="pill sbtn" type="button" data-toast="Password login is coming soon">Add password login</button>
@@ -3793,12 +3793,12 @@ V.onclick=e=>{const b=e.target.closest("button");if(!b)return;fc.querySelectorAl
 </script>
 <script>
 /* lets logged-in users make a new recovery code */
-(function(){const d=document.getElementById("dash");if(!d)return;
+(function(){const d=document.querySelector('#p-settings [data-t="account"] .scard');if(!d)return;
  const b=document.createElement("button");b.type="button";b.className="pill ghost sm";b.textContent="Get a new recovery code";b.style.cssText="display:block;margin:16px auto";
  b.onclick=async()=>{if(!await cute("confirm","Make a new recovery code? Any old code stops working."))return;
   const r=await sb.rpc("set_recovery");if(r.error||!r.data)return await cute("alert","Couldn't make a code: "+(r.error?r.error.message:"try again"));
   await cute("prompt","Save this code now. You need it with your main handle to reset your password:",r.data);};
- d.appendChild(b);})();
+ b.className="pill sbtn";b.style.cssText="";document.getElementById("rec-slot").replaceWith(b);})();
 </script>
 <script id="inv-shop-js">
 (function(){
