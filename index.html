@@ -459,7 +459,7 @@ body[data-ed=dark] dialog::backdrop{background:rgba(0,0,0,.6)}
 .fx-sparkle::before,.fx-sparkle::after,.fx-hearts::before,.fx-hearts::after{display:inline-block;font-size:.7em;vertical-align:.2em;margin:0 .35em;animation:tw 1.8s ease-in-out infinite}
 .fx-sparkle::before{content:"✦"}.fx-sparkle::after{content:"✧";animation-delay:.9s}
 .fx-sparkle::before,.fx-sparkle::after{color:var(--pa);filter:drop-shadow(0 0 1px rgba(93,86,99,.55))}
-.fx-hearts::before,.fx-hearts::after{content:"♡";color:#f27bc6}.fx-hearts::after{animation-delay:.9s}
+.fx-hearts::before,.fx-hearts::after{content:"♡";color:var(--fxc,#f27bc6)}.fx-hearts::after{animation-delay:.9s}
 @keyframes tw{0%,100%{opacity:.35;transform:scale(.75)}50%{opacity:1;transform:scale(1.15)}}
 .fx-wave .lt,.fx-bounce .lt{display:inline-block}
 .fx-wave .lt{animation:wv 1.6s ease-in-out infinite;animation-delay:calc(var(--i)*.09s)}
@@ -967,6 +967,7 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
   <p class="note" id="h-for"></p>
   <label>Display name<input id="f-name" maxlength="30"></label>
   <div><div style="font-weight:700;margin-bottom:8px">Name effect</div><div class="chips" id="fxs"></div></div>
+  <div id="fxc-row" hidden><label>Effect color<input type="color" id="fxc" value="#f27bc6"></label><button type="button" class="pill ghost sm" id="fxc-reset">Reset effect color</button></div>
   <div id="bd-sec"><div style="font-weight:700;margin-bottom:4px">Badges</div>
    <p class="note">Pick up to 6 to show as pills under your handles. Tap one of yours to edit its name, color, style and icon. Special badges (like admin) are given by the team.</p>
    <div id="bd-given" class="bd-given"></div><div id="bd-mine"></div><div id="bd-edit"></div>
@@ -2023,7 +2024,12 @@ const hexRGB=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255
 function applyArt(){const A=S.art,c=$("pvcard");c.querySelectorAll(".cardart").forEach(x=>x.remove());if(!A.url)return;
  const d=document.createElement("div");d.className="cardart";d.setAttribute("aria-hidden","true");
  d.style.cssText=`background-image:url("${A.url}");background-size:${A.fit};opacity:${A.op/100};--scr:rgba(${THEMES[S.theme].c},${A.sc/100})`;c.prepend(d);}
-function applyCols(){const C=S.col,pv=$("pv"),c=$("pvcard");
+function applyFxColor(){const ok=["glow","sparkle","hearts","gradient","neon","pop","highlighter","squiggle"].includes(S.fx),v=/^#[0-9a-f]{6}$/i.test(S.fxc||"")?S.fxc:"",n=$("pvcard").querySelector(".pvname");
+ if(ok&&v&&n){n.style.setProperty("--fxc",v);n.style.setProperty("--pa",v);}
+ $("fxc-row").hidden=!ok;$("fxc").value=v||"#f27bc6";}
+$("fxc").oninput=e=>{S.fxc=e.target.value;renderPreview();};
+$("fxc-reset").onclick=()=>{S.fxc="";renderPreview();};
+function applyCols(){applyFxColor();const C=S.col,pv=$("pv"),c=$("pvcard");
  if(C.bg)pv.style.background=(PATS[S.pat]?PATS[S.pat]+",":"")+`linear-gradient(${C.bg},${C.bg})`;
  if(C.card)c.style.background=`rgba(${hexRGB(C.card)},${S.op/100})`;
  if(C.text){c.style.color=C.text;pv.style.setProperty("--pt",C.text);}
@@ -2197,6 +2203,17 @@ const customRows=()=>(ACCT.custom||[]).map(h=>{const cur=S.handle;return `<div c
 function renderDomLinks(){const el=$("dl-rows");if(!el||!S||!S.handle)return;const h=S.handle;
  el.innerHTML=DOMAINS.map(d=>`<div class="eye"><span class="plink2">${esc(d)}/${esc(h)}</span><button type="button" data-copy="https://${esc(d)}/${esc(hurl(h))}" aria-label="Copy ${esc(d)}/${esc(h)}">copy</button></div>`).join("");}
 let HCLAIM=false,HCHG=false;
+/* ask whether a new handle is listed on the other handles' pages. Only the alts setting is written, so unsaved edits stay unsaved */
+async function askShowOnOthers(h){const others=acctHandles().filter(x=>x!==h&&PAGES[x]);if(!others.length||!ME)return;
+ if(!await cute("confirm","Show @"+h+" on your other handles' pages?",null,"Hide it","Show it"))return;
+ let failed=false;
+ for(const x of others){PAGES[x].alts={...(PAGES[x].alts||{}),[h]:false};
+  try{const main=x===ME.handle,q=()=>sb.from(main?"profiles":"handles"),where=b=>main?b.eq("id",ME.id):b.eq("handle",x).eq("user_id",ME.id);
+   const r=await where(q().select("page")).single();if(r.error)throw r.error;
+   let pg=r.data.page;if(!pg||!Object.keys(pg).length){pg=structuredClone(PAGES[x]);await offload(pg,ME.id);}
+   const u=await where(q().update({page:{...pg,alts:{...(pg.alts||{}),[h]:false}}})).select("page");if(u.error||!u.data.length)throw u.error||new Error("0 rows");
+  }catch(e){failed=true;console.error("alts:",e);}}
+ toast(failed?"Couldn't hide it everywhere. Hit Save to finish ♡":"@"+h+" is hidden on your other handles ♡");}
 /* a new handle starts as a copy of the main handle's page */
 function seedPage(h){const m=PAGES[ACCT.handles[0]];if(!m)return newPage(h);const p=structuredClone(m);p.handle=h;if(ME)p.pid=ME.id;p.feat=false;return p;}
 async function persistSeed(h){try{const pg=PAGES[h];if(!pg||!ME)return;await offload(pg,ME.id);await sb.from("handles").update({display_name:pg.name||h,pfp_url:pg.pfp||null,page:pg}).eq("handle",h).eq("user_id",ME.id);}catch(x){console.error("seed:",x);}}
@@ -2269,7 +2286,7 @@ $("hrows").addEventListener("click",async e=>{const b=e.target.closest("button")
   const x=await sb.rpc(i>=3?"claim_more_handle":"claim_extra_handle",{p_handle:r.h,p_slot:i});b.disabled=false;
   if(x.error&&/already claimed that slot/i.test(x.error.message)){await loadAccount(ME);ACCT=ACCT_OF[ME.handle];renderHandles();return say($("h-msg"),"You already have a handle in that slot. Your list was refreshed.","bad");}
   if(x.error)return say($("h-msg"),/duplicate|unique|taken/i.test(x.error.message)?"That handle is taken. Try another.":x.error.message,"bad");
-  ACCT.handles[i]=r.h;ACCT_OF[r.h]=ACCT;const copy=await cute("confirm","@"+r.h+" is yours! How should its page start?",null,"Copy my main's look","Start fresh");PAGES[r.h]=copy?seedPage(r.h):newPage(r.h);HCLAIM=false;await pickLinks(PAGES[r.h]);persistSeed(r.h);
+  ACCT.handles[i]=r.h;ACCT_OF[r.h]=ACCT;const copy=await cute("confirm","@"+r.h+" is yours! How should its page start?",null,"Copy my main's look","Start fresh");PAGES[r.h]=copy?seedPage(r.h):newPage(r.h);HCLAIM=false;await pickLinks(PAGES[r.h]);persistSeed(r.h);await askShowOnOthers(r.h);
   renderHandles();editPage(r.h);say($("h-msg"),"@"+r.h+" is yours and "+(copy?"starts as a copy of your main page's look":"starts fresh with the default look")+". You're now editing it. Changes here only show on @"+r.h+".","ok");toast("Claimed @"+r.h+" — now editing it");}});
 $("hsw").addEventListener("click",e=>{const b=e.target.closest("button");if(b)editPage(b.dataset.edit);});
 function enterVisit(){visiting=true;editH=S.handle;document.body.classList.add("visiting");$("vbar").classList.remove("hidden");$("vbar-h").textContent="@"+S.handle;window.scrollTo(0,0);renderPreview();}
