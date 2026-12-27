@@ -590,6 +590,7 @@ body.public .gear,body.public #s-open{display:none!important}#pubbar{position:fi
 .hchip small{font-size:.6rem;font-weight:700;color:var(--mist);text-transform:uppercase;letter-spacing:.04em}
 .hchip.on{border-color:var(--rosed);background:var(--p1)}
 .hchip.add{border-style:dashed}
+.hsel{max-width:100%;border:2px solid var(--p1);background:var(--p3);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700}
 .hchip.tg input{width:15px;height:15px;accent-color:var(--rosed);margin:0}
 .hbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .hlab{font-size:.75rem;font-weight:700;color:var(--mist);margin:8px 0 4px}
@@ -2243,7 +2244,9 @@ function renderHandles(){
   free=ACCT.handles.map((h,i)=>h?-1:i).filter(i=>i>=0),others=all.filter(x=>x.h!==cur);
  const chip=({h,i})=>`<button type="button" class="hchip${h===cur?" on":""}" data-edit="${esc(h)}" aria-pressed="${h===cur}" title="Edit @${esc(h)}'s page">@${esc(h)}${i===0?"<small>main</small>":i<0?"<small>custom</small>":""}</button>`;
  const acts=`<a class="pill ghost sm" href="/${esc(hurl(cur))}" target="_blank" rel="noopener">Open ↗</a>`+(ME&&ME.main_is_custom?"":`<button type="button" class="pill ghost sm" data-chg="1" aria-expanded="${HCHG}">Change main handle</button>`)+(isMain?"":`<button type="button" class="pill ghost sm" data-ren="${esc(cur)}">Rename</button>`)+(others.length?`<button type="button" class="pill ghost sm" data-copymain="1">Copy a look</button>`:"")+(isMain||isCustom?"":`<button type="button" class="pill ghost sm" data-reset="1">Reset to default</button><button type="button" class="pill ghost sm danger" data-drop="${esc(cur)}">Drop</button>`);
- $("hrows").innerHTML=`<div class="hchips">${all.map(chip).join("")}${free.length?`<button type="button" class="hchip add" data-claimopen="1" aria-expanded="${HCLAIM}">+ claim<small>${free.length} left</small></button>`:`<button type="button" class="hchip add" data-shop="1">꒰ get more ꒱</button>`}</div>`
+ const many=all.length>=6,opts=all.map(({h,i})=>`<option value="${esc(h)}"${h===cur?" selected":""}>@${esc(h)}${i===0?" (main)":i<0?" (custom)":""}</option>`).join(""),
+  sel=`<select class="hsel" data-pick="1" aria-label="Which handle to edit">${opts}</select>`;
+ $("hrows").innerHTML=`<div class="hchips">${many?sel:all.map(chip).join("")}${free.length?`<button type="button" class="hchip add" data-claimopen="1" aria-expanded="${HCLAIM}">+ claim<small>${free.length} left</small></button>`:`<button type="button" class="hchip add" data-shop="1">꒰ get more ꒱</button>`}</div>`
   +(HCLAIM&&free.length?`<div class="hrow empty"><div class="handle-row"><span>@</span><input data-claim="${free[0]}" maxlength="20" autocomplete="off" placeholder="claim a handle" aria-label="Claim a handle"></div><button type="button" class="pill solid sm" data-do="${free[0]}">Claim</button></div>`:"")
   +(others.length?`<div class="hbar"><small>Show on @${esc(cur)}'s page:</small><button type="button" class="pill ghost sm" data-showall="1">All</button><button type="button" class="pill ghost sm" data-showall="">None</button></div>`:"")
   +`<div class="hbar">${acts}</div>`
@@ -2251,7 +2254,7 @@ function renderHandles(){
   +(others.length?`<div class="hlab">Show on @${esc(cur)}'s page</div><div class="hchips">${others.map(x=>`<label class="hchip tg"><input type="checkbox" data-hs="${esc(x.h)}" aria-label="Show @${esc(x.h)} on @${esc(cur)}'s page" ${(S.alts||{})[x.h]===false?"":"checked"}>@${esc(x.h)}</label>`).join("")}</div>`:"");
  const hs=acctHandles();$("h-count").textContent=hs.length+" of "+ACCT.handles.length;
  $("hsw").classList.toggle("hidden",hs.length<2);
- $("hsw").innerHTML=hs.map(h=>`<button type="button" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}</button>`).join("");
+ $("hsw").innerHTML=many?sel:hs.map(h=>`<button type="button" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}</button>`).join("");
  $("h-for").textContent="Everything below is for @"+cur+"'s page.";renderAltUI();renderDomLinks();
 }
 function syncEditor(){
@@ -2308,6 +2311,7 @@ $("hrows").addEventListener("click",async e=>{const b=e.target.closest("button")
   if(x.error)return say($("h-msg"),/duplicate|unique|taken/i.test(x.error.message)?"That handle is taken. Try another.":x.error.message,"bad");
   ACCT.handles[i]=r.h;ACCT_OF[r.h]=ACCT;const copy=await cute("confirm","@"+r.h+" is yours! How should its page start?",null,"Copy my main's look","Start fresh");PAGES[r.h]=copy?seedPage(r.h):newPage(r.h);HCLAIM=false;await pickLinks(PAGES[r.h]);persistSeed(r.h);await askShowOnOthers(r.h);
   renderHandles();editPage(r.h);say($("h-msg"),"@"+r.h+" is yours and "+(copy?"starts as a copy of your main page's look":"starts fresh with the default look")+". You're now editing it. Changes here only show on @"+r.h+".","ok");toast("Claimed @"+r.h+" — now editing it");}});
+["hrows","hsw"].forEach(id=>$(id).addEventListener("change",e=>{if(e.target.dataset.pick)editPage(e.target.value);}));
 $("hsw").addEventListener("click",e=>{const b=e.target.closest("button");if(b)editPage(b.dataset.edit);});
 function enterVisit(){visiting=true;editH=S.handle;document.body.classList.add("visiting");$("vbar").classList.remove("hidden");$("vbar-h").textContent="@"+S.handle;window.scrollTo(0,0);renderPreview();}
 function exitVisit(){if(!visiting)return;visiting=false;document.body.classList.remove("visiting");$("vbar").classList.add("hidden");S=PAGES[editH];syncEditor();window.scrollTo(0,0);}
@@ -3975,8 +3979,10 @@ function draw(){box.textContent="";
  const list=ME&&ACCT?[...ACCT.handles.slice(1).filter(Boolean),...(ACCT.custom||[])]:[];box.hidden=!list.length;if(!list.length)return;
  const title=document.createElement("b");title.textContent="Switch your main handle";box.append(title);
  const row=document.createElement("div");row.className="wrow";box.append(row);
- list.forEach(h=>{const x=document.createElement("button");x.type="button";x.className="pill ghost sm";x.textContent="Make @"+h+" main";
-  x.onclick=async()=>{const keep=await pick(h,ACCT.handles[0]);if(keep===null)return;x.disabled=true;
+ const many=list.length+1>=6,sel=document.createElement("select");sel.className="hsel";sel.setAttribute("aria-label","New main handle");
+ list.forEach(h=>sel.add(new Option("@"+h,h)));if(many)row.append(sel);
+ (many?[null]:list).forEach(n=>{const x=document.createElement("button");x.type="button";x.className="pill ghost sm";x.textContent=n?"Make @"+n+" main":"Make main";
+  x.onclick=async()=>{const h=n||sel.value;const keep=await pick(h,ACCT.handles[0]);if(keep===null)return;x.disabled=true;
    const r=await sb.rpc("swap_main_handle",{p_handle:h,p_keep_look:keep});
    if(r.error){x.disabled=false;return toast("Couldn't switch: "+r.error.message);}
    try{localStorage.setItem("needy_edit",h);}catch(_){}
