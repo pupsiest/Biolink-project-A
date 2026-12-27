@@ -3954,5 +3954,32 @@ const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments)
 sync();
 })();
 </script>
+<script>
+/* switch which of your handles is the main one (needs the swap_main_handle database function) */
+(function(){
+const host=document.getElementById("hrows");if(!host)return;
+const box=document.createElement("div");box.className="scard";box.id="h-swap";host.after(box);
+const pick=(h,old)=>new Promise(res=>{const d=document.createElement("dialog");d.style.cssText="width:min(90vw,360px);text-align:center";
+ const f=document.createElement("div");f.style.cssText="display:grid;gap:12px";
+ const t=document.createElement("h2");t.className="modal-title";t.textContent="Make @"+h+" your main?";
+ const p=document.createElement("p");p.style.whiteSpace="pre-line";p.textContent="@"+old+" stays yours as an extra handle, with its current look.\n\nWhat should @"+h+" look like as your main? Using @"+old+"'s look replaces @"+h+"'s current one.\n\nYou'll log in with your main handle and the same password. Unsaved edits are lost, so Save first.";
+ let v=null;const b=(label,val,cls)=>{const x=document.createElement("button");x.type="button";x.className=cls;x.textContent=label;x.onclick=()=>{v=val;d.close();};return x;};
+ f.append(t,p,b("Keep @"+h+"'s own look",true,"pill solid"),b("Use @"+old+"'s look",false,"pill solid"),b("never mind",null,"pill ghost"));
+ d.append(f);d.addEventListener("close",()=>{d.remove();res(v);});document.body.appendChild(d);d.showModal();});
+function draw(){box.textContent="";
+ const list=ME&&ACCT?ACCT.handles.slice(1).filter(Boolean):[];box.hidden=!list.length;if(!list.length)return;
+ const title=document.createElement("b");title.textContent="Switch your main handle";box.append(title);
+ const row=document.createElement("div");row.className="wrow";box.append(row);
+ list.forEach(h=>{const x=document.createElement("button");x.type="button";x.className="pill ghost sm";x.textContent="Make @"+h+" main";
+  x.onclick=async()=>{const keep=await pick(h,ACCT.handles[0]);if(keep===null)return;x.disabled=true;
+   const r=await sb.rpc("swap_main_handle",{p_handle:h,p_keep_look:keep});
+   if(r.error){x.disabled=false;return toast("Couldn't switch: "+r.error.message);}
+   try{localStorage.setItem("needy_edit",h);}catch(_){}
+   toast(r.data&&r.data!==h?"@"+h+" is your main now ♡ Keep logging in with @"+r.data:"@"+h+" is your main now ♡");
+   setTimeout(()=>location.reload(),2500);};
+  row.append(x);});}
+const rh=renderHandles;renderHandles=function(){const r=rh.apply(this,arguments);try{draw();}catch(_){}return r;};
+})();
+</script>
 </body>
 </html>
