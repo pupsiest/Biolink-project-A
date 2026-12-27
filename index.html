@@ -1708,6 +1708,7 @@ function rbWidget(){const c=$("pvcard");let w=document.getElementById("rbw");con
 }
 window.DC_API=window.DC_API||""; // paste your bot URL here once it is running, e.g. "https://needy-bot.up.railway.app"
 const DCC={};
+const DC_API="https://needy-bot-production-e10096ed.up.railway.app"; // your Railway URL, like "https://yourbot.up.railway.app" (no / at the end)
 function dcWidget(){const pv=$("pv"),c=$("pvcard");let w=document.getElementById("dcw");
  const id=S.dc||"",on=/^\d{15,22}$/.test(id)&&S.dcw;
  if(!on||!c){if(w)w.remove();return;}
@@ -1720,7 +1721,7 @@ function dcWidget(){const pv=$("pv"),c=$("pvcard");let w=document.getElementById
  if(u===undefined){DCC[id]=null;const again=()=>setTimeout(()=>{delete DCC[id];dcWidget();},30000);
   fetch("/api/discord-user?id="+id).then(r=>r.ok?r.json():null).then(j=>{if(j){DCC[id]=j;dcWidget();}else again();}).catch(again);}
  const DL=window.DCL||(window.DCL={});
- if(DL[id]===undefined){DL[id]=null;const pull=()=>fetch("https://api.lanyard.rest/v1/users/"+id).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.success){DL[id]=j.data;if(S.dc===id)dcWidget();}}).catch(()=>{}).finally(()=>setTimeout(pull,30000));pull();}
+ if(DL[id]===undefined){DL[id]=null;const pull=()=>fetch((DC_API||"https://api.lanyard.rest")+"/v1/users/"+id).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.success){DL[id]=j.data;if(S.dc===id)dcWidget();}}).catch(()=>{}).finally(()=>setTimeout(pull,30000));pull();}
  const L=DL[id],lu=L&&L.discord_user;u=Object.assign({},u);
  if(lu){u.username=u.username||lu.username;u.name=u.name||lu.global_name||lu.username;if(!u.avatar&&lu.avatar)u.avatar=`https://cdn.discordapp.com/avatars/${id}/${lu.avatar}.png?size=256`;}
  w.style.flexDirection="column";w.style.alignItems="stretch";
