@@ -1719,7 +1719,7 @@ function playEntrance(){
  const t=o.querySelector(".ent-txt"),txt=E.txt||"click to enter";
  if(E.type){let n=0;const iv=setInterval(()=>{t.textContent=txt.slice(0,++n);if(n>=txt.length)clearInterval(iv);},70);}else t.textContent=txt;
  let done=false;const open=()=>{if(done)return;done=true;document.body.classList.remove("ent-lock");
-  playSong();if(matchMedia("(prefers-reduced-motion:reduce)").matches)return o.remove();
+  autoStart();if(matchMedia("(prefers-reduced-motion:reduce)").matches)return o.remove();
   o.classList.add("go");setTimeout(()=>o.remove(),1100);};
  o.onclick=open;o.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")open();};
  if(E.auto>0)setTimeout(open,E.auto*1000);
@@ -1989,6 +1989,11 @@ function spRender(){const M=S.mus,pv=$("pv");if(!SP_OK.test(M.sp||""))return;con
  d.innerHTML=`<iframe src="https://open.spotify.com/embed/${t}/${id}?utm_source=generator" width="100%" height="${h}" style="border:0;border-radius:14px" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify player"></iframe>`;
  const card=pv.querySelector(".pvcard");card?card.after(d):pv.appendChild(d);}
 function playSong(){if(S.mus.yt)return ytGo(true);if(!S.mus.src)return;AUD.volume=S.mus.vol/100;audStart();AUD._fresh=0;AUD.play().then(renderPlayer).catch(()=>{});}
+/* autoplay: try right away; if the browser blocks it, start on the visitor's first tap or key (works with the player hidden too) */
+const GEST=["click","keydown","touchend"];
+function stopWait(){GEST.forEach(n=>document.removeEventListener(n,onGest,true));}
+function onGest(e){if(isPlaying()||(e.target.closest&&e.target.closest(".mplayer")))return stopWait();playSong();}
+function autoStart(){stopWait();if(!(S.mus.yt||S.mus.src))return;GEST.forEach(n=>document.addEventListener(n,onGest,true));playSong();}
 function renderPlayer(){const M=S.mus,pv=$("pv"),T=THEMES[S.theme];pv.querySelectorAll(".mplayer,.msp").forEach(x=>x.remove());if(M.style==="hidden"||(visiting&&M.yt&&YTBAD.has(M.yt)))return;
  if(M.sp&&!M.yt)return spRender();
  const pl=isPlaying(),C=M.col,p=document.createElement("div");
@@ -2208,7 +2213,7 @@ Object.assign(S,{dcpf:true,dcbn:true,dcdn:true,dcun:false,dcst:true});
 const DEFAULT=structuredClone(S);
 const newPage=h=>{const p=structuredClone(DEFAULT);p.handle=h;p.name=h;p.alts={};if(ME)p.pid=ME.id;return p;};
 const acctHandles=()=>ACCT?[...ACCT.handles.filter(Boolean),...(ACCT.custom||[])]:[];
-function bindAudio(){AUD.pause();stopYT();if(S.mus.yt)ytLoad(S.mus.yt);if(S.mus.src&&!S.mus.yt)AUD.src=S.mus.src;else{AUD.removeAttribute("src");AUD.load();}}
+function bindAudio(){stopWait();AUD.pause();stopYT();if(S.mus.yt)ytLoad(S.mus.yt);if(S.mus.src&&!S.mus.yt)AUD.src=S.mus.src;else{AUD.removeAttribute("src");AUD.load();}}
 function checkHandle(raw){const h=raw.trim().toLowerCase().replace(/^@/,"");
  if(!h)return{msg:HANDLE_HINT};
  if(!HANDLE_RE.test(h))return{h,msg:"Handles can be 1 to 20 characters: letters, numbers, - _ ! ^",bad:1};
@@ -2306,7 +2311,7 @@ $("hrows").addEventListener("click",async e=>{const b=e.target.closest("button")
 $("hsw").addEventListener("click",e=>{const b=e.target.closest("button");if(b)editPage(b.dataset.edit);});
 function enterVisit(){visiting=true;editH=S.handle;document.body.classList.add("visiting");$("vbar").classList.remove("hidden");$("vbar-h").textContent="@"+S.handle;window.scrollTo(0,0);renderPreview();}
 function exitVisit(){if(!visiting)return;visiting=false;document.body.classList.remove("visiting");$("vbar").classList.add("hidden");S=PAGES[editH];syncEditor();window.scrollTo(0,0);}
-function visitPage(h){if(!PAGES[h])return;S=PAGES[h];bindAudio();$("vbar-h").textContent="@"+h;window.scrollTo(0,0);renderPreview();}
+function visitPage(h){if(!PAGES[h])return;S=PAGES[h];bindAudio();$("vbar-h").textContent="@"+h;window.scrollTo(0,0);renderPreview();autoStart();}
 $("pv").addEventListener("click",e=>{const a=e.target.closest("a[data-go]");if(!a)return;if(document.body.classList.contains("public"))return;e.preventDefault();
  visiting?visitPage(a.dataset.go):toast("Visitors tap this to open @"+a.dataset.go+"'s page. Use your handle tabs to edit it.");});
 $("visit").onclick=enterVisit;$("vback").onclick=exitVisit;
@@ -2755,7 +2760,7 @@ async function _route(){const h=pathH();if(!isHandle(h))return;
  $("site").classList.add("hidden");$("dash").classList.remove("hidden");document.body.classList.add("visiting","public");
  bindAudio();renderPreview();bootR();document.title=(S.name||h)+" · whiny";
  (isMine(owner,h)||seenRecently(h)?Promise.resolve({}):sb.rpc("add_view",{p_handle:owner.handle,p_page_handle:h,p_visitor:vid(),p_referrer:document.referrer||null,p_device:dev(),p_domain:location.hostname})).then(r=>{if(r.error)console.error("add_view:",r.error.message);});
- try{if(S.ent&&S.ent.on)playEntrance();}catch(x){}
+ try{if(S.ent&&S.ent.on)playEntrance();else autoStart();}catch(x){}
  window.PUBH=owner.handle;
  if(ME){const r=await sb.from("page_likes").select("page").eq("page",owner.id);S._liked=!!(r.data&&r.data.length);const fr=await sb.from("follows").select("handle").eq("follower",ME.id).eq("handle",owner.handle);S._fol=!!(fr.data&&fr.data.length);renderPreview();}
  else{try{if(localStorage.getItem("needy_like_"+window.PUBH)){S._liked=true;renderPreview();}}catch(_){}}
