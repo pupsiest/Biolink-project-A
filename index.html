@@ -3889,5 +3889,42 @@ box.addEventListener("click",async e=>{
 });
 })();
 </script>
+<style>
+#dash .grp>summary{position:relative;padding-right:24px}
+#dash .grp>summary::after{position:absolute;right:0;top:12px}
+#dash .grp>summary small{display:block;font-weight:500;font-size:.78rem;opacity:.65;margin-top:2px}
+#dash .rv{font-weight:700;font-size:.78rem;opacity:.7;margin-left:8px}
+#p-sections>.grp,#p-looks>.grp{margin-top:12px}
+</style>
+<script>
+/* tidy-up: cards with short hints, slider values. Only moves existing controls, so ids and handlers stay. */
+(function(){
+const g=id=>document.getElementById(id);
+const card=title=>{const d=document.createElement("details");d.className="grp";const s=document.createElement("summary");s.textContent=title;d.append(s);return d;};
+const hint=(d,t)=>{const s=d&&d.querySelector(":scope>summary");if(!s||s.querySelector("small"))return;const x=document.createElement("small");x.textContent=t;s.append(x);};
+const groupOf=id=>g(id)&&g(id).closest("details.grp");
+const rename=(d,t)=>{const s=d&&d.querySelector(":scope>summary");if(s)s.textContent=t;};
+/* particles get their own card */
+const parts=g("parts"),fonts=groupOf("parts");
+if(parts&&fonts){const d=card("Falling particles");d.append(parts.parentElement);fonts.after(d);rename(fonts,"Fonts, patterns & corners");hint(d,"Hearts, petals, snow and more");hint(fonts,"Text style, background pattern, card shape");}
+const art=groupOf("art-sc"),colors=document.querySelector('#p-looks input[data-col="bg"]'),fx=groupOf("fx-css");
+hint(art,"A picture on your card");
+if(colors){const d=colors.closest("details.grp");rename(d,"Colors");hint(d,"Page, card, text, name and links");}
+hint(fx,"Extras, filters and your own CSS");
+/* Layout tab: sort the long list into cards */
+const sec=g("p-sections");
+if(sec){const starts=[["Borders","Borders","Card, link and badge outlines"],["Fun extras","Fun extras","Little finishing touches"],["Show or hide parts","Show or hide","Pick what appears on your card"]];
+ let box=null;[...sec.children].forEach(el=>{const t=el.textContent.trim(),m=starts.find(x=>t===x[0]);
+  if(m){box=card(m[1]);hint(box,m[2]);el.before(box);el.remove();return;}
+  if(box)box.append(el);});}
+/* slider values */
+const UNITS={"f-op":"%","f-bl":"px","art-op":"%","art-sc":"%","f-rad":"px","fx-vig":"","bw":"px","ab-w":"px","f-wbw":"px","m-vol":"%","c-h":"px"};
+const list=Object.entries(UNITS).map(([id,u])=>{const i=g(id);if(!i)return null;const o=document.createElement("span");o.className="rv";o.setAttribute("aria-hidden","true");i.before(o);return()=>{o.textContent=i.value+u;};}).filter(Boolean);
+const sync=()=>list.forEach(f=>f());
+document.addEventListener("input",sync);
+const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments);setTimeout(sync,0);return r;};
+sync();
+})();
+</script>
 </body>
 </html>
