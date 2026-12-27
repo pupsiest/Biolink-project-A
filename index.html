@@ -1084,7 +1084,7 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
    <label class="srow"><span><b>Card tilt</b><small>Sit your card at a slight angle.</small></span><input type="checkbox" class="sw" role="switch" id="fx-tilt"></label>
    <label class="srow"><span><b>Text outline</b><small>A soft outline around your text.</small></span><input type="checkbox" class="sw" role="switch" id="fx-out"></label>
    <label class="srow"><span><b>Scanlines</b><small>Old monitor lines across the page.</small></span><input type="checkbox" class="sw" role="switch" id="fx-scan"></label>
-   <div><div class="lbl">Color grade</div><div class="chips" id="fx-grade"></div></div>
+   <div><div class="lbl">Color grade</div><div class="chips" id="fx-grade"></div><small>This filters your whole page, including your pfp, badges and falling effects. <b>Black &amp; white</b> turns everything gray, even rainbow sprinkles. Pick <b>none</b> to get your colors back, then Save. It’s separate from your theme.</small></div>
    <label>Vignette<input type="range" id="fx-vig" min="0" max="120" value="0"></label>
    <label>Custom CSS<textarea id="fx-css" rows="5" spellcheck="false" placeholder=".pvcard{border-radius:40px}"></textarea></label>
    <div class="lbl">New to CSS? Tap one to try it</div><div class="chips" id="fx-try"></div>
@@ -1609,7 +1609,7 @@ function renderPreview(){
  c.style.borderRadius=S.rad+"px";c.style.border=(S.bd==="none"||(S.nb&&(S.nb.card||S.nb.all)))?"0":`${S.bd==="double"?Math.max(3,S.bw||3):(S.bw||3)}px ${S.bd} var(--pa)`;c.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;
  pv.querySelectorAll(".parts").forEach(x=>x.remove());
  if(S.part!=="none"){const a=PARTS[S.part],d=document.createElement("div");d.className="parts";d.setAttribute("aria-hidden","true");
-  const o=ptOpt(),col={pastel:["#ffb3d1","#ffe99a","#b8edc9","#b5dcff","#d9c2ff"],vivid:["#ff2d55","#ff9500","#ffe100","#22d65b","#1e90ff","#a83dff"]}[S.part];
+  const o=ptOpt(),col={pastel:["#82c7ff","#d5d7f9","#fee0f1","#fee5db","#fcf9d3","#cffdd1","#ccfdfc"],vivid:["#5bb5ff","#5b64ff","#ff5bb8","#ff8a5b","#fff35b","#5bff62","#5bfffb"]}[S.part];
   d.innerHTML=Array.from({length:o.amt},(_,i)=>`<i class="p-${a[i%a.length]}" style="left:${(i*37+11)%96}%;opacity:${o.op/100};animation-delay:${-(i*.7)%9}s;animation-duration:${(7+i%5)*100/o.speed}s;animation-direction:${o.up?"reverse":"normal"};font-size:${(12+i%4*5)*o.size/100}px">${col?`<span style="display:block;width:.3em;height:1em;border-radius:1em;transform:rotate(${i*47%180}deg);background:${col[i%col.length]}!important;${o.spin?`animation:ptspin ${3+i%4}s linear infinite;`:o.sway?`animation:ptsway ${2+i%3}s ease-in-out infinite alternate;`:""}${o.glow?`box-shadow:0 0 6px 2px ${col[i%col.length]}`:""}"></span>`:PSVG[a[i%a.length]].replace("<svg",`<svg style="${col?`fill:${col[i%col.length]}!important;`:""}${o.spin?`animation:ptspin ${3+i%4}s linear infinite;`:o.sway?`animation:ptsway ${2+i%3}s ease-in-out infinite alternate;`:""}${o.glow?"filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 4px #fff)":""}"`)}</i>`).join("");pv.appendChild(d);}
  applyBgm();renderDeco();applyXt(c,pv);
 }
@@ -1982,7 +1982,7 @@ const sClose=()=>{$("p-settings").classList.add("hidden");$("p-settings").classL
 $("s-close").onclick=sClose;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("p-settings").classList.contains("sheet")&&!$("s-dlg").open)sClose();});
 const GR={noir:"grayscale(1) contrast(1.1)",sepia:"sepia(.8)",dream:"saturate(1.4) brightness(1.06)",bloom:"brightness(1.1) contrast(.95) saturate(1.2)"};
 function applyFx(){const pv=$("pv"),F=S.efx;["rb","tilt","out","scan"].forEach(k=>pv.classList.toggle("fx-"+k,!!F[k]));pv.style.filter=GR[F.grade]||"";pv.style.setProperty("--vig",F.vig);}
-$("fx-grade").innerHTML=["none","noir","sepia","dream","bloom"].map(g=>`<button type="button" data-g="${g}" aria-pressed="${g==="none"}">${g}</button>`).join("");
+$("fx-grade").innerHTML=["none","noir","sepia","dream","bloom"].map(g=>`<button type="button" data-g="${g}" aria-pressed="${g==="none"}">${g==="noir"?"black & white":g}</button>`).join("");
 $("fx-grade").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.efx.grade=b.dataset.g;$("fx-grade").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));applyFx();};
 [["fx-rb","rb"],["fx-tilt","tilt"],["fx-out","out"],["fx-scan","scan"]].forEach(([id,k])=>$(id).onchange=e=>{S.efx[k]=e.target.checked?1:0;applyFx();});
 $("fx-vig").oninput=e=>{S.efx.vig=+e.target.value;applyFx();};
