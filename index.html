@@ -1074,7 +1074,7 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
     </div>
     <label>3. New value<span class="cb-val" id="cb-val"></span></label>
     <div class="cb-out"><small>This is what gets typed for you:</small><code id="cb-code"></code><button class="pill sbtn solid" type="button" id="cb-add">Add to my CSS</button></div>
-    <details><summary class="bb-hint" style="cursor:pointer">What is each part called?</summary><div class="cb-sheet" id="cb-sheet"></div></details>
+    <details><summary class="bb-hint" style="cursor:pointer">Guide: what is each part called?</summary><div class="cb-sheet" id="cb-sheet"></div></details>
    </div>
    <small>This only changes your preview card. If something looks broken, clear the box.</small>
   </details>
@@ -3455,6 +3455,14 @@ const PARTS=[
 ["Location / time pills",".pvloc","location, time, discord pills"],
 ["Views & likes row",".pvstats","the little stats at the bottom"],
 ["Like button",".pvlike","the heart button"],
+["Other handle pills",".halt","your extra @names"],
+["Music player",".mplayer","the box around your song"],
+["Song title",".mplayer .mt","the song name"],
+["Play button",".mplayer .mpb","play and pause"],
+["Guestbook and section boxes",".dsec","the guestbook and your other extra sections"],
+["Section titles",".dlab","headings like GUESTBOOK"],
+["Section buttons",".dbtn","the chat and sign buttons"],
+["Comments and diary entries",".dent","each note inside a section"],
 ["Whole page","","the background behind your card"]
 ];
 const PROPS=[
@@ -3479,7 +3487,7 @@ const ps=g("cb-part"),pp=g("cb-prop"),pv=g("cb-val"),pc=g("cb-code");
 if(ps&&pp&&pv&&pc){
  ps.innerHTML=PARTS.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
  pp.innerHTML=PROPS.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
- g("cb-sheet").innerHTML=PARTS.map(p=>`<div><span>${p[0]}</span><code>${p[1]||"(page)"}</code></div>`).join("");
+ g("cb-sheet").innerHTML=PARTS.map(p=>`<div><span><b>${p[0]}</b><small style="display:block;opacity:.7">${p[2]}</small></span><code>${p[1]||"(page)"}</code></div>`).join("")+`<p class="bb-hint">How to use a name: <code>.pvhandle{color:#e0509a}</code> makes your @handle pink. Change the name to restyle something else.</p>`;
  function buildVal(){const p=PROPS[+pp.value];
   if(p[2]==="none")pv.innerHTML='<small class="bb-hint">nothing to type</small>';
   else if(p[2]==="color")pv.innerHTML=`<input type="color" id="cb-v" value="${p[3]}" aria-label="Pick a color"><input type="text" id="cb-vt" value="${p[3]}" aria-label="Color value">`;
