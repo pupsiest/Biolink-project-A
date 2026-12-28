@@ -2495,6 +2495,8 @@ try{const m=/^(\w+):(\w+)$/.exec(localStorage.getItem("needy_tab")||"");if(m)sho
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;d.setAttribute("popover","manual");document.body.appendChild(d);try{d.showPopover();}catch(x){}setTimeout(()=>d.remove(),2600);}
 $("save").onclick=async()=>{if(!ME||visiting)return toast("Log in first");
  const A=ACCT_OF[ME.handle]||ACCT,hs=A?[...A.handles.filter(Boolean),...(A.custom||[])]:[ME.handle];let err=null;
+ /* stop a blank starter page from overwriting a real one */
+ for(const h of hs){const pg=PAGES[h];if(pg&&pg.bio===DEFAULT.bio&&!pg.pfp&&!await cute("confirm","@"+h+" looks like a blank starter page. Saving will replace what is live now. Save anyway?"))return toast("Not saved");}
  for(const h of hs){const pg=PAGES[h];if(!pg)continue;
   try{await offload(pg,ME.id);}catch(x){return toast("Upload failed: "+x.message);}
   const r=h===ME.handle
