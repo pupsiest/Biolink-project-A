@@ -3009,7 +3009,7 @@ function applyBgm(){const pv=$("pv"),B=S.bgm,old=pv.querySelector(":scope > .bgm
 $("bgm-f").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const vd=f.type.startsWith("video/");
  if(!vd&&!f.type.startsWith("image/"))return toast("Pick a picture, GIF or video.");
  if(f.size>(vd?12582912:8388608))return toast(vd?"Videos can be 12MB max.":"Pictures and GIFs can be 8MB max.");
- const r=new FileReader();r.onload=()=>{S.bgm={url:r.result,kind:vd?"video":"image"};bgmRows();renderPreview();};r.readAsDataURL(f);};
+ const r=new FileReader();r.onload=()=>{S.bgm={url:r.result,kind:vd?"video":"image"};bgmRows();renderPreview();if(!vd){const q=new Image();q.onload=()=>{if(q.naturalWidth<1600)toast("Heads up: this pic is "+q.naturalWidth+"px wide, so it may look blurry on desktop. Try 1920px or wider ♡");};q.src=r.result;}};r.readAsDataURL(f);};
 $("bgm-x").onclick=()=>{S.bgm={url:"",kind:""};bgmRows();renderPreview();};
 
 function renderBdGiven(){const el=$("bd-given");if(!el)return;const ks=(S.sbd||[]).filter(k=>SPECIAL[k]),o=S.sbo=S.sbo||{};
