@@ -1042,7 +1042,7 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
    <div class="lbl" style="margin-top:14px">Add a badge</div><div id="bd-list"></div>
    <div class="lbl" style="margin-top:14px">Badge look</div><div id="bd-opt"></div>
   </div>
-  <label>Bio<textarea id="f-bio" maxlength="160"></textarea></label>
+  <label>Bio<textarea id="f-bio" maxlength="500"></textarea><small>Add a link like [meow](https://example.com)</small></label>
   <label>Location<input id="f-loc" maxlength="30" placeholder="somewhere quiet"></label>
   <label>Local time<select id="f-tz"><option value="">hidden</option></select><small>Shows a little clock pill under your location.</small></label>
   <input id="f-dc" type="hidden">
@@ -1601,6 +1601,9 @@ const LOCAL={
 const CUTE=[["heart","Heart"],["paw","Paw"],["bow","Bow"],["ribbon","Outline bow"],["flower","Flower"],["note","Music note"],["bunny","Bunny"],["kitty","Kitty"],["star","Star"],["moon","Moon"],["sparkle","Sparkle"],["cloud","Cloud"],["butterfly","Butterfly"],["cherry","Cherry"],["ghost","Ghost"],["cupcake","Cupcake"],["strawberry","Strawberry"],["crown","Crown"],["rainbow","Rainbow"],["sun","Sun"],["mushroom","Mushroom"],["bear","Bear"],["gem","Gem"],["lollipop","Lollipop"],["boba","Boba tea"],["bolt","Bolt"],["flame","Flame"],["skull","Skull"],["gamepad","Gamepad"],["headphones","Headphones"],["mountain","Mountain"],["rocket","Rocket"],["dumbbell","Dumbbell"],["ball","Basketball"],["planet","Planet"],["camera","Camera"]];
 const svgURI=v=>"data:image/svg+xml,"+encodeURIComponent(v).replace(/'/g,"%27").replace(/\(/g,"%28").replace(/\)/g,"%29");
 function safeUrl(u){u=(u||"").trim().replace(/^#+(?=\S)/,"");if(!u||u==="#")return "";if(/^(https?:|mailto:|tel:)/i.test(u))return u;if(/^[a-z][a-z0-9+.-]*:/i.test(u))return "";if(u.startsWith("//"))return "https:"+u;return "https://"+u.replace(/^\/+/,"");}
+const MDL=/\[([^\[\]\n]+)\]\(\s*((?:[^\s()]|\([^\s()]*\))+)\s*\)/g;
+/* [text](link) in bios; everything else is escaped and unsafe links stay as plain text */
+function bioHTML(t){t=String(t);let out="",i=0;for(const m of t.matchAll(MDL)){if(!safeUrl(m[2]))continue;out+=esc(t.slice(i,m.index))+`<a ${linkAttr({t:m[1],u:m[2]})} style="color:inherit;text-decoration:underline">${esc(m[1])}</a>`;i=m.index+m[0].length;}return out+esc(t.slice(i));}
 function linkAttr(l){const u=visiting?safeUrl(l.u):"";return u?`href="${esc(u)}" data-lt="${esc(l.t)}" target="_blank" rel="noopener noreferrer"`:`href="#" onclick="return false"`;}
 function icoHTML(s){const loc=LOCAL[s];
  return `<i class="ico${loc?" ok":""}" data-slug="${s}" style="--ic:url(${loc?svgURI(loc):ICON_URL(s)})"><b>${s[0].toUpperCase()}</b></i>`;}
@@ -1656,7 +1659,7 @@ function renderPreview(){
  ${/^\d{15,22}$/.test(S.dc||"")&&!S.dcw?`<div class="pvloc pvdc" data-id="${S.dc}">${dcText(S.dc)}</div>`:""}
  ${S.tz?`<div class="pvloc pvtime" data-tz="${esc(S.tz)}">${tzPill(S.tz)}</div>`:""}
  ${S.sec.loc&&S.note?`<div class="pvnote">${esc(S.note)}</div>`:""}
- ${S.sec.bio&&S.bio?`<p class="pvbio">${esc(S.bio)}</p>`:""}
+ ${S.sec.bio&&S.bio?`<p class="pvbio">${bioHTML(S.bio)}</p>`:""}
  ${S.sec.links&&!(S.deco&&S.deco.apart)?`<div class="plinks">${links}</div>`:""}
  ${codeBlock()}
  ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button>${document.body.classList.contains("public")&&ME&&window.PUBH&&ME.handle!==window.PUBH?`<button type="button" class="pvlike${S._fol?" on":""}" data-follow aria-pressed="${!!S._fol}" aria-label="${S._fol?"Unfollow":"Follow"} this page"><svg><use href="#person"/></svg> ${S._fol?"Following":"Follow"}</button>`:""}</div>`:""}
@@ -1686,7 +1689,7 @@ document.addEventListener("input",e=>{const id=e.target.id;if(id==="an-t"){anSyn
 function applyXt(c,pv){applyAnim();if($("an-t"))anSync();const x=S.xt||{},ab=S.ab||{},on=!!ab.s&&ab.s!=="none";pv.classList.toggle("xt-pin",!!x.pin);pv.classList.toggle("xt-glass",!!x.glass);c.classList.toggle("lsync",!!x.sync);c.style.setProperty("--cc",THEMES[S.theme].c);
  pv.classList.toggle("ab-on",on);if(on){pv.style.setProperty("--ab-s",ab.s);pv.style.setProperty("--ab-w",(ab.s==="double"?Math.max(3,ab.w||2):(ab.w||2))+"px");if(ab.c)pv.style.setProperty("--ab-c",ab.c);else pv.style.removeProperty("--ab-c");}
  c.dataset.time=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}).replace(/\s?[AP]M/i,"");
- const bio=c.querySelector(".pvbio");if(x.type&&visiting&&bio&&window._tyFor!==S.handle){window._tyFor=S.handle;const t=bio.textContent;bio.textContent="";let i=0;clearInterval(window._ty);window._ty=setInterval(()=>{bio.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(window._ty);},35);}}
+ const bio=c.querySelector(".pvbio");if(x.type&&visiting&&bio&&window._tyFor!==S.handle){window._tyFor=S.handle;const t=bio.textContent,full=bio.innerHTML;bio.textContent="";let i=0;clearInterval(window._ty);window._ty=setInterval(()=>{bio.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(window._ty);bio.innerHTML=full;}},35);}}
 function fxBit(x,y,k,sp){const d=document.createElement("i");d.className="fxbit";d.style.cssText=`left:${x-8}px;top:${y-8}px;color:${S.accent};--dx:${(Math.random()-.5)*sp}px;--dy:${-20-Math.random()*sp}px`;d.innerHTML=PSVG[k];document.body.appendChild(d);setTimeout(()=>d.remove(),950);}
 let _lt=0;$("pv").addEventListener("pointermove",e=>{if(!(S.xt&&S.xt.trail)||e.pointerType==="touch")return;const n=Date.now();if(n-_lt<60)return;_lt=n;fxBit(e.clientX,e.clientY,"sparkle",30);});
 $("pv").addEventListener("pointerdown",e=>{if(!(S.xt&&S.xt.burst))return;for(let i=0;i<6;i++)fxBit(e.clientX,e.clientY,"heart",90);});
@@ -3059,7 +3062,7 @@ function shareSync(){const sh=S.share=S.share||{col:"",title:"",desc:"",img:"pfp
  $("sh-big").innerHTML=[[false,"Small, on the right"],[true,"Big, underneath"]].map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${!!sh.big===v}">${n}</button>`).join("");
  shareMock();}
 function shareMock(){const sh=S.share||{},col=/^#[0-9a-f]{6}$/i.test(sh.col)?sh.col:(/^#[0-9a-f]{6}$/i.test(S.accent)?S.accent:"#f8cfed"),
- name=S.name||S.handle||"you",title=(sh.title||"").trim()||`${name} (@${S.handle||"you"}) · whiny`,desc=(sh.desc||"").trim()||S.bio||"come see my little corner of the internet",
+ name=S.name||S.handle||"you",title=(sh.title||"").trim()||`${name} (@${S.handle||"you"}) · whiny`,desc=(sh.desc||"").trim()||S.bio.replace(MDL,"$1")||"come see my little corner of the internet",
  img=shareImg(),big=!!sh.big&&!!img;
  $("sh-mock").innerHTML=`<div class="shm" style="--sc:${col}"><div class="shm-body"><div class="shm-site">needy</div><div class="shm-title">${esc(title.slice(0,70))}</div><div class="shm-desc">${esc(desc.slice(0,200))}</div>${big?`<div class="shm-big" style="background-image:url('${esc(img)}')"></div>`:""}</div>${img&&!big?`<div class="shm-thumb" style="background-image:url('${esc(img)}')"></div>`:""}</div>`;}
 $("sh-col").oninput=e=>{(S.share=S.share||{}).col=e.target.value;shareMock();};
