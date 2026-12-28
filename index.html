@@ -1660,7 +1660,6 @@ function renderPreview(){
  ${altsHTML()}
  ${badgesHTML()}
  ${S.sec.loc&&S.loc?`<div class="pvloc">${esc(S.loc)}</div>`:""}
- ${/^\d{15,22}$/.test(S.dc||"")&&!S.dcw?`<div class="pvloc pvdc" data-id="${S.dc}">${dcText(S.dc)}</div>`:""}
  ${S.tz?`<div class="pvloc pvtime" data-tz="${esc(S.tz)}">${tzPill(S.tz)}</div>`:""}
  ${S.sec.loc&&S.note?`<div class="pvnote">${esc(S.note)}</div>`:""}
  ${S.sec.bio&&S.bio?`<p class="pvbio">${bioHTML(S.bio)}</p>`:""}
