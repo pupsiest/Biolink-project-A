@@ -2672,10 +2672,10 @@ $("dc-conn").addEventListener("click",async()=>{const b=$("dc-conn");b.disabled=
  toast(m[1]==="cancelled"?"Discord connect cancelled":"Couldn't connect Discord. Try again.");
  try{history.replaceState(null,"",location.pathname+location.hash);}catch(_){}})();
 /* ===== handle shop: manual Cash App orders ===== */
-const SHOP={cashtag:"$likalles",link:"https://cash.app/$likalles",price:n=>n<3?Math.round(n*265)/100:n*2}; // <- your Cash App tag + prices. Keep prices in sync with handle_pack_price() in needy_update_shop.sql
+const SHOP={cashtag:"$likalles",link:"https://cash.app/$likalles",price:n=>(Math.floor(n/12)*1696+Math.floor(n%12/6)*954+Math.floor(n%6/3)*530+n%3*265)/100}; // <- your Cash App tag + prices. Keep prices in sync with handle_pack_price() in needy_update_shop.sql
 let SQ=1;
 const money=n=>"$"+(+n).toFixed(2).replace(/\.00$/,"");
-(function(){const el=$("su-ad-p");if(el)el.textContent="1 handle "+money(2.65)+" · 3 for "+money(6)+" · "+money(2)+" each after that. Send the full price on Cash App. The founder has to be online to receive it and add your handles ♡";})();
+(function(){const el=$("su-ad-p");if(el)el.textContent="1 handle "+money(2.65)+" · 3 for "+money(5.3)+" · 6 for "+money(9.54)+" · 12 for "+money(16.96)+". Send the full price on Cash App. The founder has to be online to receive it and add your handles ♡";})();
 async function renderShop(){
  const box=$("shop-body");if(!box||!ME)return;
  let slots=ME.handle_slots||1;
@@ -2687,7 +2687,7 @@ async function renderShop(){
  let h=`<small>You have <b>${slots}</b> of 50 handle slots. Each extra slot lets you claim another handle with its own page.</small><div class="shop-ad"><span class="sa-ico">&#9825;</span><div><b>Before you pay</b><small>Send the full price. Payments are checked by hand, so the founder has to be online to receive yours and give your handles.</small></div></div>`;
  if(pend)h+=`<div class="rec"><div><b>Order ${esc(pend.ref_code)}</b><br><small>Send the full <b>${money(pend.price)}</b> to <b>${esc(SHOP.cashtag)}</b> and put this code in the note. Your +${pend.slots} slot${pend.slots>1?"s":""} get added once the founder is online and sees it.</small></div><a class="pill solid sm" href="${SHOP.link}" target="_blank" rel="noopener">Open Cash App &#9825;</a><div class="rec-code"><code>${esc(pend.ref_code)}</code><button type="button" class="pill sbtn" data-copy="${esc(pend.ref_code)}">copy</button></div><button type="button" class="pill sbtn" data-cancel="${pend.id}">Cancel order</button></div>`;
  else if(left<=0)h+="<small>You're at the 50 handle max.</small>";
- else{SQ=Math.min(left,Math.max(1,SQ));h+=`<label>How many handles? (1 to ${left})<input type="number" id="shop-n" min="1" max="${left}" step="1" inputmode="numeric" value="${SQ}"></label><button type="button" class="pill solid" data-buy="pick">Buy ${SQ} for ${money(SHOP.price(SQ))}</button><small>Pay with Cash App for now. You'll get a code to put in the note.</small>`;}
+ else{SQ=Math.min(left,Math.max(1,SQ));h+=`<div class="shop-ad"><span class="sa-ico">&#9825;</span><div><b>How it works</b><small>Handles are $2.65 each, with bundles: 3 for $5.30, 6 for $9.54 and 12 for $16.96, applied automatically. Sometimes a bigger amount is cheaper (6 costs less than 5!). Tap Buy, send the full amount on Cash App and put your order code in the note. The founder checks payments by hand, then adds your handles. 50 total max, one open order at a time.</small></div></div><label>How many handles? (1 to ${left})<input type="number" id="shop-n" min="1" max="${left}" step="1" inputmode="numeric" value="${SQ}"></label><button type="button" class="pill solid" data-buy="pick">Buy ${SQ} for ${money(SHOP.price(SQ))}</button><small>Pay with Cash App for now. You'll get a code to put in the note.</small>`;}
   const past=o.filter(x=>x.status!=="pending");
  if(past.length)h+=`<div class="shop-hist">${past.map(x=>`<div><span>+${x.slots} · ${money(x.price)}</span><span class="st">${x.status==="paid"?"added ✓":esc(x.status)}</span></div>`).join("")}</div>`;
  box.innerHTML=h;}
