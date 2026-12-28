@@ -1384,7 +1384,7 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
 function pickLinks(p){const list=acctHandles().filter(x=>x!==p.handle);if(!list.length)return Promise.resolve();return new Promise(res=>{const d=document.createElement("dialog");d.style.cssText="width:min(90vw,360px);text-align:center";
  d.innerHTML='<form style="display:grid;gap:10px"><h2 class="modal-title">꒰ Link handles ♡ ꒱</h2><p></p><span style="display:flex;gap:8px;justify-content:center"><button type="button" class="pill ghost sm" data-all="1">All</button><button type="button" class="pill ghost sm" data-all="">None</button></span><div style="display:grid;gap:6px;text-align:left"></div><button class="pill solid">Done ♡</button></form>';
  d.querySelector("p").textContent="Which handles should show on @"+p.handle+"'s page?";
- list.forEach(x=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=x;c.checked=(p.alts||{})[x]!==false;l.className="tog";l.append(c," @"+x);d.querySelector("div").appendChild(l);});
+ list.forEach(x=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=x;c.checked=showsOn(p.alts,x);l.className="tog";l.append(c," @"+x);d.querySelector("div").appendChild(l);});
  d.addEventListener("cancel",e=>e.preventDefault());
  d.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>d.querySelectorAll("input").forEach(c=>c.checked=!!b.dataset.all));
  d.querySelector("form").onsubmit=e=>{e.preventDefault();p.alts={...(p.alts||{})};d.querySelectorAll("input").forEach(c=>p.alts[c.value]=c.checked);d.close();};
@@ -2328,6 +2328,8 @@ $("l-where").onclick=e=>{const b=e.target.closest("button");if(!b)return;const D
 Object.assign(S,{dcpf:true,dcbn:true,dcdn:true,dcun:false,dcst:true});
 const DEFAULT=structuredClone(S);
 const newPage=h=>{const p=structuredClone(DEFAULT);p.handle=h;p.name=h;p.alts={};if(ME)p.pid=ME.id;return p;};
+/* a page's own tick wins; otherwise a handle claimed with "Hide it" stays hidden */
+const showsOn=(al,h)=>(al||{})[h]??!(PAGES[h]&&PAGES[h].unlisted);
 const acctHandles=()=>ACCT?[...ACCT.handles.filter(Boolean),...(ACCT.custom||[])]:[];
 function bindAudio(){stopWait();AUD.pause();stopYT();if(S.mus.yt)ytLoad(S.mus.yt);if(S.mus.src&&!S.mus.yt)AUD.src=S.mus.src;else{AUD.removeAttribute("src");AUD.load();}}
 function checkHandle(raw){const h=raw.trim().toLowerCase().replace(/^@/,"");
@@ -2335,14 +2337,16 @@ function checkHandle(raw){const h=raw.trim().toLowerCase().replace(/^@/,"");
  if(!HANDLE_RE.test(h))return{h,msg:"Handles can be 1 to 20 characters: letters, numbers, - _ ! ^",bad:1};
  if(TAKEN.includes(h)||PAGES[h])return{h,msg:"That handle is taken. Try another.",bad:1};
  return{h,msg:"That handle is available.",ok:1};}
-const customRows=()=>(ACCT.custom||[]).map(h=>{const cur=S.handle;return `<div class="hrow${h===cur?" cur":""}"><button type="button" class="hn" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}<small>${h===cur?" · editing now":" · custom · tap to edit"}</small></button>${h===cur?"":`<label class="tog"><input type="checkbox" data-hs="${esc(h)}" ${(S.alts||{})[h]===false?"":"checked"}>Show on @${esc(cur)}'s page</label>`}<a class="pill ghost sm" href="/${esc(hurl(h))}" target="_blank" rel="noopener">open ↗</a></div>`;}).join("");
+const customRows=()=>(ACCT.custom||[]).map(h=>{const cur=S.handle;return `<div class="hrow${h===cur?" cur":""}"><button type="button" class="hn" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}<small>${h===cur?" · editing now":" · custom · tap to edit"}</small></button>${h===cur?"":`<label class="tog"><input type="checkbox" data-hs="${esc(h)}" ${showsOn(S.alts,h)?"checked":""}>Show on @${esc(cur)}'s page</label>`}<a class="pill ghost sm" href="/${esc(hurl(h))}" target="_blank" rel="noopener">open ↗</a></div>`;}).join("");
 function renderDomLinks(){const el=$("dl-rows");if(!el||!S||!S.handle)return;const h=S.handle;
  el.innerHTML=DOMAINS.map(d=>`<div class="eye"><span class="plink2">${esc(d)}/${esc(h)}</span><button type="button" data-copy="https://${esc(d)}/${esc(hurl(h))}" aria-label="Copy ${esc(d)}/${esc(h)}">copy</button></div>`).join("");}
 let HCLAIM=false,HCHG=false;
 /* ask whether a new handle is listed on the other handles' pages. Only the alts setting is written, so unsaved edits stay unsaved */
 async function askShowOnOthers(h){const others=acctHandles().filter(x=>x!==h&&PAGES[x]);if(!others.length||!ME)return;
  if(!await cute("confirm","Show @"+h+" on your other handles' pages?",null,"Hide it","Show it"))return;
- let failed=false;
+ /* remember the choice on the new handle itself, so pages without a tick for it keep it hidden */
+ PAGES[h].unlisted=true;
+ let failed=!await persistSeed(h);
  for(const x of others){PAGES[x].alts={...(PAGES[x].alts||{}),[h]:false};
   try{const main=x===ME.handle,q=()=>sb.from(main?"profiles":"handles"),where=b=>main?b.eq("id",ME.id):b.eq("handle",x).eq("user_id",ME.id);
    const r=await where(q().select("page")).single();if(r.error)throw r.error;
@@ -2351,8 +2355,8 @@ async function askShowOnOthers(h){const others=acctHandles().filter(x=>x!==h&&PA
   }catch(e){failed=true;console.error("alts:",e);}}
  toast(failed?"Couldn't hide it everywhere. Hit Save to finish ♡":"@"+h+" is hidden on your other handles ♡");}
 /* a new handle starts as a copy of the main handle's page */
-function seedPage(h){const m=PAGES[ACCT.handles[0]];if(!m)return newPage(h);const p=structuredClone(m);p.handle=h;if(ME)p.pid=ME.id;p.feat=false;return p;}
-async function persistSeed(h){try{const pg=PAGES[h];if(!pg||!ME)return;await offload(pg,ME.id);await sb.from("handles").update({display_name:pg.name||h,pfp_url:pg.pfp||null,page:pg}).eq("handle",h).eq("user_id",ME.id);}catch(x){console.error("seed:",x);}}
+function seedPage(h){const m=PAGES[ACCT.handles[0]];if(!m)return newPage(h);const p=structuredClone(m);p.handle=h;delete p.unlisted;if(ME)p.pid=ME.id;p.feat=false;return p;}
+async function persistSeed(h){try{const pg=PAGES[h];if(!pg||!ME)return;await offload(pg,ME.id);const u=await sb.from("handles").update({display_name:pg.name||h,pfp_url:pg.pfp||null,page:pg}).eq("handle",h).eq("user_id",ME.id).select("handle");if(u.error||!u.data.length)throw u.error||new Error("0 rows");return true;}catch(x){console.error("seed:",x);return false;}}
 function renderHandles(){
  if(!ACCT)return;const cur=S.handle,main=ACCT.handles[0],isMain=cur===main,isCustom=(ACCT.custom||[]).includes(cur);
  const all=[...ACCT.handles.map((h,i)=>h?{h,i}:null).filter(Boolean),...(ACCT.custom||[]).map(h=>({h,i:-1}))],
@@ -2366,7 +2370,7 @@ function renderHandles(){
   +(others.length?`<div class="hbar"><small>Show on @${esc(cur)}'s page:</small><button type="button" class="pill ghost sm" data-showall="1">All</button><button type="button" class="pill ghost sm" data-showall="">None</button></div>`:"")
   +`<div class="hbar">${acts}</div>`
   +(HCHG?`<div class="hrow empty"><div class="handle-row"><span>@</span><input data-newmain="1" maxlength="20" autocomplete="off" placeholder="new main handle (now @${esc(main)})" aria-label="New main handle"></div><button type="button" class="pill solid sm" data-gomain="1">Switch</button></div>`:"")
-  +(others.length?`<div class="hlab">Show on @${esc(cur)}'s page</div><div class="hchips">${others.map(x=>`<label class="hchip tg"><input type="checkbox" data-hs="${esc(x.h)}" aria-label="Show @${esc(x.h)} on @${esc(cur)}'s page" ${(S.alts||{})[x.h]===false?"":"checked"}>@${esc(x.h)}</label>`).join("")}</div>`:"");
+  +(others.length?`<div class="hlab">Show on @${esc(cur)}'s page</div><div class="hchips">${others.map(x=>`<label class="hchip tg"><input type="checkbox" data-hs="${esc(x.h)}" aria-label="Show @${esc(x.h)} on @${esc(cur)}'s page" ${showsOn(S.alts,x.h)?"checked":""}>@${esc(x.h)}</label>`).join("")}</div>`:"");
  const hs=acctHandles();$("h-count").textContent=hs.length+" of "+ACCT.handles.length;
  $("hsw").classList.toggle("hidden",hs.length<2);
  $("hsw").innerHTML=many?sel:hs.map(h=>`<button type="button" data-edit="${esc(h)}" aria-pressed="${h===cur}">@${esc(h)}</button>`).join("");
@@ -2400,8 +2404,8 @@ $("hrows").addEventListener("click",async e=>{const b=e.target.closest("button")
  if(b.dataset.edit!==undefined)return editPage(b.dataset.edit);
  if(b.dataset.showall!==undefined){const boxes=$("hrows").querySelectorAll("input[data-hs]");boxes.forEach(c=>{c.checked=!!b.dataset.showall;c.dispatchEvent(new Event("change",{bubbles:true}));});return;}
  if(b.dataset.claimopen!==undefined){HCLAIM=!HCLAIM;HCHG=false;renderHandles();const i=$("hrows").querySelector("[data-claim]");if(i)i.focus();return;}
- if(b.dataset.copymain!==undefined){const to=S.handle,src=await pickLook(acctHandles().filter(x=>x!==to&&PAGES[x]));if(!src)return;const old=PAGES[to],p=structuredClone(PAGES[src]);p.handle=to;p.name=old.name;p.alts=old.alts;p.feat=old.feat;if(ME)p.pid=ME.id;PAGES[to]=p;editPage(to);return say($("h-msg"),"@"+to+" now looks like @"+src+". Hit Save ♡","ok");}
- if(b.dataset.reset!==undefined){if(!await cute("confirm","Reset @"+S.handle+" back to the default look? This clears its colors, links and extras."))return;const h=S.handle;PAGES[h]=newPage(h);await pickLinks(PAGES[h]);editPage(h);return say($("h-msg"),"@"+h+" is back to default. Hit Save ♡","ok");}
+ if(b.dataset.copymain!==undefined){const to=S.handle,src=await pickLook(acctHandles().filter(x=>x!==to&&PAGES[x]));if(!src)return;const old=PAGES[to],p=structuredClone(PAGES[src]);p.handle=to;p.name=old.name;p.alts=old.alts;p.feat=old.feat;p.unlisted=old.unlisted;if(ME)p.pid=ME.id;PAGES[to]=p;editPage(to);return say($("h-msg"),"@"+to+" now looks like @"+src+". Hit Save ♡","ok");}
+ if(b.dataset.reset!==undefined){if(!await cute("confirm","Reset @"+S.handle+" back to the default look? This clears its colors, links and extras."))return;const h=S.handle;const u=PAGES[h].unlisted;PAGES[h]=newPage(h);PAGES[h].unlisted=u;await pickLinks(PAGES[h]);editPage(h);return say($("h-msg"),"@"+h+" is back to default. Hit Save ♡","ok");}
  if(b.dataset.ren!==undefined){const old=b.dataset.ren,v=await cute("prompt","New name for @"+old+"? The page stays, and @"+old+" becomes free. Save any edits first.");if(!v)return;
   const r=checkHandle(v);if(!r.ok)return say($("h-msg"),r.msg,"bad");
   const x=await sb.rpc("rename_handle",{p_old:old,p_new:r.h});if(x.error)return say($("h-msg"),x.error.message,"bad");
@@ -2424,7 +2428,7 @@ $("hrows").addEventListener("click",async e=>{const b=e.target.closest("button")
   const x=await sb.rpc(i>=3?"claim_more_handle":"claim_extra_handle",{p_handle:r.h,p_slot:i});b.disabled=false;
   if(x.error&&/already claimed that slot/i.test(x.error.message)){await loadAccount(ME);ACCT=ACCT_OF[ME.handle];renderHandles();return say($("h-msg"),"You already have a handle in that slot. Your list was refreshed.","bad");}
   if(x.error)return say($("h-msg"),/duplicate|unique|taken/i.test(x.error.message)?"That handle is taken. Try another.":x.error.message,"bad");
-  ACCT.handles[i]=r.h;ACCT_OF[r.h]=ACCT;const copy=await cute("confirm","@"+r.h+" is yours! How should its page start?",null,"Copy my main's look","Start fresh");PAGES[r.h]=copy?seedPage(r.h):newPage(r.h);HCLAIM=false;await pickLinks(PAGES[r.h]);persistSeed(r.h);await askShowOnOthers(r.h);
+  ACCT.handles[i]=r.h;ACCT_OF[r.h]=ACCT;const copy=await cute("confirm","@"+r.h+" is yours! How should its page start?",null,"Copy my main's look","Start fresh");PAGES[r.h]=copy?seedPage(r.h):newPage(r.h);HCLAIM=false;await pickLinks(PAGES[r.h]);await persistSeed(r.h);await askShowOnOthers(r.h);
   renderHandles();editPage(r.h);say($("h-msg"),"@"+r.h+" is yours and "+(copy?"starts as a copy of your main page's look":"starts fresh with the default look")+". You're now editing it. Changes here only show on @"+r.h+".","ok");toast("Claimed @"+r.h+" — now editing it");}});
 ["hrows","hsw"].forEach(id=>$(id).addEventListener("change",e=>{if(e.target.dataset.pick)editPage(e.target.value);}));
 $("hsw").addEventListener("click",e=>{const b=e.target.closest("button");if(b)editPage(b.dataset.edit);});
@@ -2440,7 +2444,7 @@ function nameHTML(){const n=S.name||S.handle;
  return `<span class="nm-sr">${esc(n)}</span><span aria-hidden="true">${[...n].map((ch,i)=>`<span class="lt" style="--i:${i}">${ch===" "?"&nbsp;":esc(ch)}</span>`).join("")}</span>`;}
 const ALTST=[["pills","Pills","[@a] [@b]"],["grid","Grid pages","3 across, with arrows"],["menu","Dropdown","+2 handles ▾"],["spaced","Spaced","@a @b @c"],["commas","Commas","@a, @b, @c"],["slashes","Slashes","@a / @b / @c"],["dots","Dots","@a · @b · @c"],["hover","On hover","hover your name"],["stacked","Stacked","one per line"],["brackets","Brackets","[@a] [@b]"],["arrows","Arrows","@a → @b → @c"],["stars","Stars","@a ✦ @b ✦ @c"],["hearts","Hearts","@a ♡ @b ♡ @c"]];
 function altsHTML(){const A=ACCT_OF[S.handle];if(!A)return"";const al=S.alts||{};
- const l=[...A.handles,...(A.custom||[])].filter(h=>h&&h!==S.handle&&al[h]!==false);if(!l.length)return"";
+ const l=[...A.handles,...(A.custom||[])].filter(h=>h&&h!==S.handle&&showsOn(al,h));if(!l.length)return"";
  const st=S.altStyle||"pills",link=h=>`<a class="halt" href="/${esc(hurl(h))}" data-go="${esc(h)}">@${esc(h)}</a>`,it=l.map(link).join("");
   if(st==="grid")return `<div class="pvalts st-grid" data-p="0">${l.map((h,i)=>link(h).replace("<a ",i>5?'<a style="display:none" ':"<a ")).join("")}${l.length>6?'<div class="gnav"><button type="button" data-gp="-1" aria-label="Previous handles">\u00ab</button><button type="button" data-gp="1" aria-label="More handles">\u00bb</button></div>':""}</div>`;
   if(l.length>8&&st!=="menu"&&st!=="hover")return `<div class="pvalts st-${st}">${l.slice(0,6).map(link).join("")}</div><div class="pvalts st-menu"><button type="button" class="amb" aria-expanded="false" aria-haspopup="true">+${l.length-6} more ▾</button><div class="amenu" popover="manual" hidden>${l.slice(6).map(link).join("")}</div></div>`;
