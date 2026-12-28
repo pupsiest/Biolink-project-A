@@ -438,6 +438,7 @@ body[data-ed=dark] dialog::backdrop{background:rgba(0,0,0,.6)}
 @keyframes an-float{50%{translate:0 -6px}}
 .pvalts.st-menu{z-index:60}
 .pvalts.st-menu .amenu{max-height:240px;overflow-y:auto;overscroll-behavior:contain;width:max-content;max-width:78vw}
+.pvalts.st-menu .amenu[popover]:popover-open{position:fixed;inset:auto;margin:0;transform:none}
 .xt-glass .pvalts.st-menu .amenu{background:transparent;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .xt-glass .pvalts.st-menu .amenu .halt{color:var(--pt)}
 .ab-on:not(.nb-all):not(.nb-links) .plink,.ab-on:not(.nb-all):not(.nb-alts) .halt,.ab-on:not(.nb-all):not(.nb-badges) .pbadge,.ab-on:not(.nb-all):not(.nb-deco) .dsec{border:var(--ab-w,2px) var(--ab-s,solid) var(--ab-c,var(--pa))!important}
@@ -2221,7 +2222,10 @@ $("pv").addEventListener("click",e=>{
 /* handle dropdown on the card: tap to open, tap anywhere else to close */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".amb");
  document.querySelectorAll(".amenu:not([hidden])").forEach(m=>{if(!b||m!==b.nextElementSibling){m.hidden=true;const x=m.previousElementSibling;if(x)x.setAttribute("aria-expanded","false");}});
- if(b){const m=b.nextElementSibling,open=m.hidden;m.hidden=!open;b.setAttribute("aria-expanded",String(open));}});
+ if(b){const m=b.nextElementSibling,open=m.hidden;m.hidden=!open;b.setAttribute("aria-expanded",String(open));if(open)placeMenu(b,m);}});
+function placeMenu(b,m){if(!m.showPopover)return;if(!m.matches(":popover-open"))m.showPopover();const r=b.getBoundingClientRect(),below=innerHeight-r.bottom-14,above=r.top-14,up=below<200&&above>below;
+ m.style.maxHeight=Math.max(120,up?above:below)+"px";m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left+r.width/2-m.offsetWidth/2))+"px";m.style.top=(up?Math.max(8,r.top-m.offsetHeight-6):r.bottom+6)+"px";}
+addEventListener("scroll",e=>{if(e.target.closest&&e.target.closest(".amenu"))return;document.querySelectorAll(".amenu:not([hidden])").forEach(m=>{m.hidden=true;m.previousElementSibling.setAttribute("aria-expanded","false");});},true);
 /* guestbook sign-in popup: log in without leaving the page you are visiting */
 var GBP=null;
 function openGbLogin(){authTab(false);$("auth-title").textContent="Log in to sign ♡";window.AUTH_RET="gb";
@@ -2420,7 +2424,7 @@ const ALTST=[["pills","Pills","[@a] [@b]"],["menu","Dropdown","+2 handles ▾"],
 function altsHTML(){const A=ACCT_OF[S.handle];if(!A)return"";const al=S.alts||{};
  const l=[...A.handles,...(A.custom||[])].filter(h=>h&&h!==S.handle&&al[h]!==false);if(!l.length)return"";
  const st=S.altStyle||"pills",it=l.map(h=>`<a class="halt" href="/${esc(hurl(h))}" data-go="${esc(h)}">@${esc(h)}</a>`).join("");
- if(st==="menu")return `<div class="pvalts st-menu"><button type="button" class="amb" aria-expanded="false" aria-haspopup="true">+${l.length} handle${l.length>1?"s":""} ▾</button><div class="amenu" hidden>${it}</div></div>`;
+ if(st==="menu")return `<div class="pvalts st-menu"><button type="button" class="amb" aria-expanded="false" aria-haspopup="true">+${l.length} handle${l.length>1?"s":""} ▾</button><div class="amenu" popover="manual" hidden>${it}</div></div>`;
  return st==="hover"?`<div class="pvalts st-hover" tabindex="0"><span class="ahint">also known as…</span><span class="alist">${it}</span></div>`:`<div class="pvalts st-${st}">${it}</div>`;}
 
 function syncCode(){
