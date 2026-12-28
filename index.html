@@ -445,6 +445,9 @@ body[data-ed=dark] dialog::backdrop{background:rgba(0,0,0,.6)}
 .xt-glass .pvalts.st-menu .amenu{background:transparent;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .xt-glass .pvalts.st-menu .amenu .halt{color:var(--pt)}
 #hrows .hlab+.hchips{max-height:220px;overflow-y:auto}
+.pvalts.st-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;width:100%;align-items:center}
+.st-grid .halt{text-align:center;overflow-wrap:anywhere}
+.st-grid .gnav{grid-column:1/-1;justify-self:end;display:flex;gap:4px}.st-grid .gnav button{background:none;border:0;color:inherit;font-size:1.2rem;padding:4px 10px;cursor:pointer}
 .ab-on:not(.nb-all):not(.nb-links) .plink,.ab-on:not(.nb-all):not(.nb-alts) .halt,.ab-on:not(.nb-all):not(.nb-badges) .pbadge,.ab-on:not(.nb-all):not(.nb-deco) .dsec{border:var(--ab-w,2px) var(--ab-s,solid) var(--ab-c,var(--pa))!important}
 .xt-pin .plink:first-child{transform:scale(1.1);box-shadow:0 0 0 3px var(--pa)}
 .hitc{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin:8px 0;font-family:"Space Mono",monospace}
@@ -2223,6 +2226,8 @@ $("pv").addEventListener("click",e=>{
  if(!ME){GBP={t:t,gp:S.pid,gh:S.handle};return openGbLogin();}
  inp.value="";const gh=S.handle,gp=S.pid;sb.from("guestbook_comments").insert({page:gp,author:ME.id,body:t,handle:gbH(gh)}).then(async r=>{if(r.error)return toast(/slow/i.test(r.error.message)?"Slow down a little ♡":r.error.message);await loadGB(gp,gh);toast("Signed ♡");});});
 
+/* grid handle pages: 3 across, 2 rows */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-gp]");if(!b)return;const g=b.closest(".st-grid"),L=[...g.querySelectorAll(".halt")],n=Math.ceil(L.length/6),p=(+g.dataset.p+ +b.dataset.gp+n)%n;g.dataset.p=p;L.forEach((a,i)=>a.style.display=Math.floor(i/6)===p?"":"none");});
 /* handle dropdown on the card: tap to open, tap anywhere else to close */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".amb");
  document.querySelectorAll(".amenu:not([hidden])").forEach(m=>{if(!b||m!==b.nextElementSibling){m.hidden=true;const x=m.previousElementSibling;if(x)x.setAttribute("aria-expanded","false");}});
@@ -2433,10 +2438,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&visiting)exitVisit(
 function nameHTML(){const n=S.name||S.handle;
  if(!["wave","bounce","confetti","jelly","swing","flip","pulse","shiver","drift"].includes(S.fx))return esc(n);
  return `<span class="nm-sr">${esc(n)}</span><span aria-hidden="true">${[...n].map((ch,i)=>`<span class="lt" style="--i:${i}">${ch===" "?"&nbsp;":esc(ch)}</span>`).join("")}</span>`;}
-const ALTST=[["pills","Pills","[@a] [@b]"],["menu","Dropdown","+2 handles ▾"],["spaced","Spaced","@a @b @c"],["commas","Commas","@a, @b, @c"],["slashes","Slashes","@a / @b / @c"],["dots","Dots","@a · @b · @c"],["hover","On hover","hover your name"],["stacked","Stacked","one per line"],["brackets","Brackets","[@a] [@b]"],["arrows","Arrows","@a → @b → @c"],["stars","Stars","@a ✦ @b ✦ @c"],["hearts","Hearts","@a ♡ @b ♡ @c"]];
+const ALTST=[["pills","Pills","[@a] [@b]"],["grid","Grid pages","3 across, with arrows"],["menu","Dropdown","+2 handles ▾"],["spaced","Spaced","@a @b @c"],["commas","Commas","@a, @b, @c"],["slashes","Slashes","@a / @b / @c"],["dots","Dots","@a · @b · @c"],["hover","On hover","hover your name"],["stacked","Stacked","one per line"],["brackets","Brackets","[@a] [@b]"],["arrows","Arrows","@a → @b → @c"],["stars","Stars","@a ✦ @b ✦ @c"],["hearts","Hearts","@a ♡ @b ♡ @c"]];
 function altsHTML(){const A=ACCT_OF[S.handle];if(!A)return"";const al=S.alts||{};
  const l=[...A.handles,...(A.custom||[])].filter(h=>h&&h!==S.handle&&al[h]!==false);if(!l.length)return"";
  const st=S.altStyle||"pills",link=h=>`<a class="halt" href="/${esc(hurl(h))}" data-go="${esc(h)}">@${esc(h)}</a>`,it=l.map(link).join("");
+  if(st==="grid")return `<div class="pvalts st-grid" data-p="0">${l.map((h,i)=>link(h).replace("<a ",i>5?'<a style="display:none" ':"<a ")).join("")}${l.length>6?'<div class="gnav"><button type="button" data-gp="-1" aria-label="Previous handles">\u00ab</button><button type="button" data-gp="1" aria-label="More handles">\u00bb</button></div>':""}</div>`;
   if(l.length>8&&st!=="menu"&&st!=="hover")return `<div class="pvalts st-${st}">${l.slice(0,6).map(link).join("")}</div><div class="pvalts st-menu"><button type="button" class="amb" aria-expanded="false" aria-haspopup="true">+${l.length-6} more ▾</button><div class="amenu" popover="manual" hidden>${l.slice(6).map(link).join("")}</div></div>`;
  if(st==="menu")return `<div class="pvalts st-menu"><button type="button" class="amb" aria-expanded="false" aria-haspopup="true">+${l.length} handle${l.length>1?"s":""} ▾</button><div class="amenu" popover="manual" hidden>${it}</div></div>`;
  return st==="hover"?`<div class="pvalts st-hover" tabindex="0"><span class="ahint">also known as…</span><span class="alist">${it}</span></div>`:`<div class="pvalts st-${st}">${it}</div>`;}
