@@ -436,6 +436,10 @@ body[data-ed=dark] dialog::backdrop{background:rgba(0,0,0,.6)}
 @keyframes an-jelly{30%{scale:1.15 .85}50%{scale:.9 1.1}70%{scale:1.05 .95}}
 @keyframes an-beat{14%,42%{scale:1.14}28%,70%{scale:1}}
 @keyframes an-float{50%{translate:0 -6px}}
+.pvalts.st-menu{z-index:60}
+.pvalts.st-menu .amenu{max-height:240px;overflow-y:auto;overscroll-behavior:contain;width:max-content;max-width:78vw}
+.xt-glass .pvalts.st-menu .amenu{background:transparent;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.xt-glass .pvalts.st-menu .amenu .halt{color:var(--pt)}
 .ab-on:not(.nb-all):not(.nb-links) .plink,.ab-on:not(.nb-all):not(.nb-alts) .halt,.ab-on:not(.nb-all):not(.nb-badges) .pbadge,.ab-on:not(.nb-all):not(.nb-deco) .dsec{border:var(--ab-w,2px) var(--ab-s,solid) var(--ab-c,var(--pa))!important}
 .xt-pin .plink:first-child{transform:scale(1.1);box-shadow:0 0 0 3px var(--pa)}
 .hitc{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin:8px 0;font-family:"Space Mono",monospace}
@@ -1657,7 +1661,7 @@ function renderPreview(){
   d.innerHTML=Array.from({length:o.amt},(_,i)=>`<i class="p-${a[i%a.length]}" style="left:${(i*37+11)%96}%;opacity:${o.op/100};animation-delay:${-(i*.7)%9}s;animation-duration:${(7+i%5)*100/o.speed}s;animation-direction:${o.up?"reverse":"normal"};font-size:${(12+i%4*5)*o.size/100}px">${col?`<span style="display:block;width:.3em;height:1em;border-radius:1em;transform:rotate(${i*47%180}deg);background:${col[i%col.length]}!important;${o.spin?`animation:ptspin ${3+i%4}s linear infinite;`:o.sway?`animation:ptsway ${2+i%3}s ease-in-out infinite alternate;`:""}${o.glow?`box-shadow:0 0 6px 2px ${col[i%col.length]}`:""}"></span>`:PSVG[a[i%a.length]].replace("<svg",`<svg style="${col?`fill:${col[i%col.length]}!important;`:""}${o.spin?`animation:ptspin ${3+i%4}s linear infinite;`:o.sway?`animation:ptsway ${2+i%3}s ease-in-out infinite alternate;`:""}${o.glow?"filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 4px #fff)":""}"`)}</i>`).join("");pv.appendChild(d);}
  applyBgm();renderDeco();applyXt(c,pv);
 }
-const XT=[["trail","Sparkle trail"],["burst","Tap hearts"],["type","Typewriter bio"],["hit","Hit counter"],["pin","Pin first link"]];
+const XT=[["trail","Sparkle trail"],["burst","Tap hearts"],["type","Typewriter bio"],["hit","Hit counter"],["pin","Pin first link"],["glass","See-through dropdown"]];
 function renderXt(){const el=$("xtras");if(!el)return;S.xt=S.xt||{};const L=["lock","tcard","term"].includes(S.layout)?[...XT,["sync","Match my theme colors"]]:XT;el.innerHTML=L.map(([k,n])=>`<button type="button" data-xt="${k}" aria-pressed="${!!S.xt[k]}">${n}</button>`).join("");
  const a=S.ab||{},ab=$("abs");if(ab)ab.innerHTML=[["none","Plain"],["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"],["double","Double"]].map(([k,n])=>`<button type="button" data-abs="${k}" aria-pressed="${(a.s||"none")===k}">${n}</button>`).join("");
  if($("bw"))$("bw").value=S.bw||3;if($("ab-c"))$("ab-c").value=a.c||S.accent||"#f8cfed";if($("ab-w"))$("ab-w").value=a.w||2;}
@@ -1671,7 +1675,7 @@ function applyAnim(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)re
  $("pv").querySelectorAll(sel).forEach((el,i)=>{if(o.a==="wave"&&sel!==".pfpw"){anWave(el,d);return;}el.style.animation=`an-${o.a} ${d}s ease-in-out ${i*.1}s infinite`;});});}
 function anSync(){const o=(S.an||{})[$("an-t").value]||{};$("an-a").value=o.a||"";$("an-s").value=o.s||5;}
 document.addEventListener("input",e=>{const id=e.target.id;if(id==="an-t"){anSync();return;}if(id!=="an-a"&&id!=="an-s")return;S.an=Object.assign({},S.an,{[$("an-t").value]:{a:$("an-a").value,s:+$("an-s").value}});renderPreview();});
-function applyXt(c,pv){applyAnim();if($("an-t"))anSync();const x=S.xt||{},ab=S.ab||{},on=!!ab.s&&ab.s!=="none";pv.classList.toggle("xt-pin",!!x.pin);c.classList.toggle("lsync",!!x.sync);c.style.setProperty("--cc",THEMES[S.theme].c);
+function applyXt(c,pv){applyAnim();if($("an-t"))anSync();const x=S.xt||{},ab=S.ab||{},on=!!ab.s&&ab.s!=="none";pv.classList.toggle("xt-pin",!!x.pin);pv.classList.toggle("xt-glass",!!x.glass);c.classList.toggle("lsync",!!x.sync);c.style.setProperty("--cc",THEMES[S.theme].c);
  pv.classList.toggle("ab-on",on);if(on){pv.style.setProperty("--ab-s",ab.s);pv.style.setProperty("--ab-w",(ab.s==="double"?Math.max(3,ab.w||2):(ab.w||2))+"px");if(ab.c)pv.style.setProperty("--ab-c",ab.c);else pv.style.removeProperty("--ab-c");}
  c.dataset.time=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}).replace(/\s?[AP]M/i,"");
  const bio=c.querySelector(".pvbio");if(x.type&&visiting&&bio&&window._tyFor!==S.handle){window._tyFor=S.handle;const t=bio.textContent;bio.textContent="";let i=0;clearInterval(window._ty);window._ty=setInterval(()=>{bio.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(window._ty);},35);}}
