@@ -3986,6 +3986,40 @@ const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments)
 setTimeout(build,800);
 })();
 </script>
+<style>#pol-look{display:grid;gap:10px;margin-top:14px}#pol-look.hidden{display:none}#pol-look select,#pol-look input[type=range]{width:100%}</style>
+<script>
+(function(){
+const box=document.getElementById("c-html"),css=document.getElementById("c-css"),ez=document.getElementById("ez");if(!box||!css||!ez)return;
+const RE=/\n?\/\* pol-look (\{[^}]*\}) \*\/[\s\S]*?\/\* end pol-look \*\//,HEX=/^#[0-9a-f]{6}$/i;
+const el=document.createElement("div");el.id="pol-look";el.className="hidden";
+const col=(k,n,d)=>`<label>${n} <input type="color" data-k="${k}" data-d="${d}" value="${d}"></label>`;
+el.innerHTML=`<h3>Polaroid diary look</h3><label>Border style<select data-k="bs"><option value="">same as my page</option><option value="none">none</option><option value="solid">solid</option><option value="dashed">dashed</option><option value="dotted">dotted</option><option value="double">double</option></select></label>
+<label>Border thickness<input type="range" data-k="bw" data-d="2" min="1" max="8" value="2"></label>
+<label>Corners (left = square)<input type="range" data-k="br" data-d="22" min="0" max="40" value="22"></label>
+${col("tc","Text color","#999999")}${col("bc","Border + line color","#e08cbd")}${col("bg","Card color","#fdf7fa")}
+<button type="button" class="pill ghost sm">Reset look</button>`;
+ez.append(el);
+function read(){const m=css.value.match(RE);try{return m?JSON.parse(m[1]):{};}catch(x){return{};}}
+function write(o){const num=v=>/^\d{1,2}$/.test(v),r=[];
+ const B=".bbx.bbt-pol .bbx-box,.bbx.bbt-pol .pl-ic";
+ if(/^(none|solid|dashed|dotted|double)$/.test(o.bs))r.push(B+"{border-style:"+o.bs+"!important"+(o.bs==="none"?"":";border-width:"+(o.bs==="double"?Math.max(3,o.bw||3):(o.bw||2))+"px!important")+"}");
+ else if(num(o.bw))r.push(B+"{border-width:"+o.bw+"px!important}");
+ if(num(o.br))r.push(".bbx.bbt-pol .bbx-box{border-radius:"+o.br+"px!important}.bbx.bbt-pol .bbx-img{border-radius:"+Math.round(o.br*.6)+"px!important}");
+ if(HEX.test(o.tc))r.push(".bbx.bbt-pol,.bbx.bbt-pol .bbx-text{color:"+o.tc+"!important}");
+ if(HEX.test(o.bc))r.push(B+",.bbx.bbt-pol .pl-tag,.bbx.bbt-pol .pl-li{border-color:"+o.bc+"!important}");
+ if(HEX.test(o.bg))r.push(".bbx.bbt-pol .bbx-box{background:"+o.bg+"!important}");
+ let v=css.value.replace(RE,"").replace(/\s+$/,"");
+ if(r.length)v+=(v?"\n":"")+"/* pol-look "+JSON.stringify(o)+" */\n"+r.join("\n")+"\n/* end pol-look */";
+ css.value=v;css.dispatchEvent(new Event("input"));}
+function sync(){el.classList.toggle("hidden",!box.value.includes("bbt-pol"));if(el.contains(document.activeElement))return;
+ const o=read();el.querySelectorAll("[data-k]").forEach(i=>{i.value=o[i.dataset.k]||i.dataset.d||"";});}
+el.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const o=read();if(e.target.value)o[k]=e.target.value;else delete o[k];write(o);});
+el.querySelector("button").onclick=e=>{e.target.blur();write({});sync();};
+box.addEventListener("input",sync);
+const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments);try{sync();}catch(_){}return r;};
+setTimeout(sync,900);
+})();
+</script>
 <style>#bs{border:2px dashed #e08cbd;border-radius:18px;padding:14px;display:grid;gap:10px}#bs.hidden{display:none}#bs input:not([type=color]):not([type=checkbox]),#bs select{width:100%}</style>
 <script>
 (function(){
