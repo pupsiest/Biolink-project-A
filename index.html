@@ -4612,5 +4612,51 @@ wrap.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.p)
 if(cur==="font"){S.font=b.dataset.f;renderChoices();}else S[cur]=FONTS[b.dataset.f];renderPreview();};
 apply();draw();})();
 </script>
+<style>
+#sk{border:2px solid currentColor;border-radius:24px;padding:18px;width:min(340px,88vw);background:#fff;color:#4a2f55}
+#sk::backdrop{background:rgba(40,20,50,.5)}
+#sk button,#sk input{font:inherit;color:inherit;border:1.5px solid #d9a5c8;border-radius:999px;background:#fdf0f8;padding:6px 12px;margin:3px}
+.sk-row{border-top:1px dashed #d9a5c8;padding:8px 0}
+</style>
+<dialog id="sk"></dialog>
+<script>
+(()=>{const save=document.getElementById("save"),d=document.getElementById("sk");if(!save||!d)return;
+const btn=document.createElement("button");btn.type="button";btn.className="pill solid sm";btn.textContent="♡ spare key";save.before(btn);
+let held=null;
+const el=(t,x,p,f)=>{const e=document.createElement(t);e.textContent=x;if(f)e.onclick=f;p.append(e);return e;};
+const call=async(n,a)=>{const r=await sb.rpc(n,a);if(r.error){toast(r.error.message);return false;}return true;};
+async function open(){
+ if(!ME||visiting)return toast("Log in first");
+ const r=await sb.from("spare_keys").select("*");if(r.error)return toast(r.error.message);
+ const ids=r.data.map(k=>k.holder),n=ids.length?await sb.from("profiles").select("id,handle").in("id",ids):{data:[]};
+ const who=Object.fromEntries((n.data||[]).map(p=>[p.id,p.handle]));
+ d.textContent="";el("h3","♡ spare key",d);
+ const i=el("input","",d);i.placeholder="whose page? (handle)";
+ el("button","ask for a key",d,async()=>{const h=i.value.trim().toLowerCase().replace(/^@/,"");if(await call("key_request",{p_handle:h})){toast("Asked ♡");open();}});
+ for(const k of r.data){const row=el("div","",d);row.className="sk-row";const mine=k.owner===ME.id;
+  el("div",mine?`@${who[k.holder]||"someone"} ${k.accepted?"has a key to":"wants a key to"} @${k.page_handle}`:`@${k.page_handle}: ${k.accepted?"you have a key ♡":"waiting for a yes"}`,row);
+  if(mine){const l=el("label","",row),c=el("input","",l);c.type="checkbox";c.checked=k.can_code;l.append(" let them edit code");
+   const set=async()=>{if(await call("key_answer",{p_id:k.id,p_accept:true,p_code:c.checked}))open();};
+   if(k.accepted)c.onchange=set;else el("button","yes ♡",row,set);}
+  else if(k.accepted)el("button","edit page",row,()=>edit(k));
+  el("button",mine?(k.accepted?"take key back":"no thanks"):"remove",row,async()=>{if(await call("key_answer",{p_id:k.id,p_accept:false}))open();});}
+ el("button","close",d,()=>d.close());
+ if(!d.open)d.showModal();}
+async function edit(k){
+ const h=k.page_handle;
+ let r=await sb.from("profiles").select("page").eq("id",k.owner).eq("handle",h).maybeSingle();
+ if(!r.data)r=await sb.from("handles").select("page").eq("user_id",k.owner).eq("handle",h).maybeSingle();
+ if(!r.data)return toast("That page moved");
+ const back=held?held.back:editH;
+ PAGES[h]=Object.assign(newPage(h),r.data.page,{handle:h});held={id:k.id,page:PAGES[h],h,back};
+ d.close();editPage(h);toast("Editing @"+h+" ♡ hit Save when done");}
+btn.onclick=open;
+const old=save.onclick;
+save.onclick=async function(){
+ if(!held||S!==held.page)return old.apply(this,arguments);
+ try{await offload(S,ME.id);}catch(x){return toast("Upload failed: "+x.message);}
+ if(await call("key_save",{p_id:held.id,p_page:S})){toast("Saved to @"+held.h+" ♡");editPage(held.back);held=null;}};
+})();
+</script>
 </body>
 </html>
