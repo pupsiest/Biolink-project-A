@@ -3785,6 +3785,14 @@ const POLC=[".bbt-pol{position:relative;padding:10px 4px;text-align:center;overf
 ".bbt-round .pl-wide,.bbt-round .pl-tall{border-radius:18px}",
 ".bbt-round .pl-ic{border-radius:50%}",
 ".bbt-round .pl-tag{border-radius:999px}"].join("\n");
+BB.push({g:"Templates",n:"Soft name card",x:1,
+ h:(()=>{const box=t=>`<div class="sn-box">\n      ${TX(t,"sn-head")}\n      ${TX("your text here")}\n    </div>`,a=()=>`<a href="https://example.com">${TX("&#9825; link")}</a>`;return `<div class="bbx {ID} bbn-softname bbt-sn">\n  <div class="sn-col">\n    ${TX("name","sn-name")}\n    ${TX("mbti, prns, etc")}\n    ${box("before you interact")}\n    ${box("do not interact if")}\n  </div>\n  <div class="sn-col">\n    ${IM("sn-pic")}\n    <div class="sn-links">${a()}${a()}${a()}</div>\n    ${TX("&lt;3 . . . your likes")}\n    ${TX("&lt;/3 . . . your dislikes")}\n  </div>\n  ${IM("sn-banner")}\n</div>`;})(),
+ c:XC.concat([".bbt-sn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;text-align:center;overflow-wrap:anywhere}",".bbt-sn .sn-name{font-size:28px;font-weight:800}",".bbt-sn .sn-box{border:1px solid var(--accent);margin-top:10px;text-align:left}",".bbt-sn .sn-box p{margin:0;padding:6px}",".bbt-sn .sn-box .sn-head{background:color-mix(in srgb,var(--accent) 35%,transparent)}",".bbt-sn .sn-pic{width:100%;aspect-ratio:1;object-fit:cover}",".bbt-sn .sn-links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}",".bbt-sn .sn-banner{grid-column:1/-1;width:100%;aspect-ratio:3/1;object-fit:cover}"]).join("\n"),
+ t:"Name, two info boxes, a picture, links and a wide banner."});
+BB.push({g:"Templates",n:"Ticket stub",x:1,
+ h:(()=>{const a=()=>`<a href="https://example.com">${TX("&#9825; link")}</a>`;return `<div class="bbx {ID} bbn-ticket bbt-tk">\n  ${TX("ADMIT ONE","tk-title")}\n  ${TX("to name's page")}\n  ${IM("tk-pic")}\n  <div class="tk-row">${TX("age<br>info")}${TX("prns<br>info")}${TX("mbti<br>info")}</div>\n  <hr class="tk-tear">\n  ${TX("before you enter: your text here")}\n  <div class="tk-links">${a()}${a()}${a()}</div>\n</div>`;})(),
+ c:XC.concat([".bbt-tk{border:2px solid currentColor;border-radius:14px;padding:14px;text-align:center;overflow-wrap:anywhere}",".bbt-tk .tk-title{font-size:26px;font-weight:800}",".bbt-tk .tk-pic{width:100%;aspect-ratio:2;object-fit:cover}",".bbt-tk .tk-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}",".bbt-tk .tk-tear{border:0;border-top:2px dashed currentColor;margin:12px 0}",".bbt-tk .tk-links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}"]).join("\n"),
+ t:"A little entry ticket. Change the ADMIT ONE text to anything you like."});
 BB.push({g:"Templates",n:"Polaroid diary ♡",x:1,h:POLH(""),c:POLC,t:"Photos, notes, a list and three picture links. Use the Polaroid diary options below for borders, rounded corners and paws."});
 const car={};
 /* adds a "your stuff goes here" note above each line someone can edit */
@@ -3822,7 +3830,7 @@ if(list){
  list.after(o);
  const bs=document.createElement("div");bs.innerHTML='<div class="bb-gl">All templates: corners and border</div>'+[["Corners",["round","Rounded"],["sharp","Sharp"]],["Border",["solid","Solid"],["none","None"]]].map(([n,...v])=>`<label class="tog">${n} <select data-g="${v.map(x=>"bbs-"+x[0]).join(" ")}"><option value="">Template default</option>${v.map(x=>`<option value="bbs-${x[0]}">${x[1]}</option>`).join("")}</select></label>`).join("");o.after(bs);
  bs.onchange=e=>{const t=g("c-html"),drop=e.target.dataset.g.split(" "),add=e.target.value;if(!/class="bbx [^"]*bbt-/.test(t.value)){say("Add a template first");return;}
-  addCss("c-css",".bbs-round,.bbs-round *{border-radius:18px!important}\n.bbs-sharp,.bbs-sharp *{border-radius:0!important}\n.bbs-solid>*{border:2px solid currentColor!important}\n.bbs-none,.bbs-none *{border:0!important}");
+  addCss("c-css",".bbs-round,.bbs-round *{border-radius:18px!important}\n.bbs-sharp,.bbs-sharp *{border-radius:0!important}\n.bbs-solid>*{border:2px solid currentColor!important}\n.bbs-none,.bbs-none *{border:0!important}\n.bbt-tk.bbs-solid{border:2px solid currentColor!important}");
   t.value=t.value.replace(/class="(bbx [^"]*bbt-[^"]*)"/g,(m,k)=>{const c=k.split(" ").filter(x=>!drop.includes(x));if(add)c.push(add);return `class="${c.join(" ")}"`;});t.dispatchEvent(new Event("input"));};
  const t=g("c-html"),re=/class="(bbx bbx-\d+ bbt-pol[^"]*)"/g;
  const sync=()=>{const m=t.value.match(/class="bbx bbx-\d+ bbt-pol[^"]*"/);if(!m)return;o.querySelectorAll("input").forEach(i=>{i.checked=m[0].includes(i.dataset.c)!==(i.dataset.inv==="1");});};
