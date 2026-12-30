@@ -1481,7 +1481,7 @@ dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});
 $("tab-signup").onclick=()=>authTab(true);$("tab-login").onclick=()=>authTab(false);
 
 $("step-code").onsubmit=async e=>{e.preventDefault();
- const {data,error}=await sb.rpc("invite_valid",{p_code:$("code").value});
+ const {data,error}=await sb.rpc("invite_valid",{p_code:$("code").value.trim()});
  if(error)return say($("code-msg"),"Couldn’t check the code: "+error.message,"bad");
  if(data){show("step-account");if(window.PRE_H){$("handle").value=window.PRE_H;window.PRE_H="";$("handle").dispatchEvent(new Event("input"));}$("handle").focus();}
  else say($("code-msg"),"That code isn’t valid or was already used. Ask a friend for one.","bad");};
@@ -1497,8 +1497,9 @@ $("step-account").onsubmit=async e=>{e.preventDefault();
  let tk=await tsToken();if(!tk)return say($("pw-msg"),TS_FAIL,"bad");
  let r=await sb.auth.signUp({email:hex(h),password:pw,options:{captchaToken:tk}});
  if(r.error&&/registered/i.test(r.error.message))r=await sb.auth.signInWithPassword({email:hex(h),password:pw,options:{captchaToken:await tsToken()}});
+  if(r.error&&/invalid login/i.test(r.error.message))r=await sb.auth.signUp({email:crypto.randomUUID()+"@users.needy.cc",password:pw,options:{captchaToken:await tsToken()}});
  if(r.error)return say($("pw-msg"),r.error.message,"bad");
- const c=await sb.rpc("claim_handle",{p_handle:h,p_code:$("code").value,p_display:h,p_domain:location.hostname});
+ const c=await sb.rpc("claim_handle",{p_handle:h,p_code:$("code").value.trim(),p_display:h,p_domain:location.hostname});
  if(c.error){await sb.auth.signOut();return say($("pw-msg"),/duplicate|unique/i.test(c.error.message)?"That handle was just taken. Try another.":c.error.message,"bad");}
  pendingH=h;$("done-url").textContent=DOMAINS[0]+"/"+h;show("step-done");};
 $("to-dash").onclick=async()=>{await loadMe();openDash();};
