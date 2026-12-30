@@ -1637,6 +1637,7 @@ function codeDoc(k,html,css,js,bg,auto){
  const csp=js?"":'<meta http-equiv="Content-Security-Policy" content="script-src \'nonce-'+nonce+'\'; base-uri \'none\'; form-action \'none\'">';
  const rz=auto?'<script nonce="'+nonce+'">(function(){function s(){var h=Math.ceil(document.documentElement.getBoundingClientRect().height);parent.postMessage({nxh:1,h:h},"*")}try{new ResizeObserver(s).observe(document.documentElement)}catch(x){}addEventListener("load",s);s()})()<'+'/script>':"";
  const sc=js?"<"+"script>"+js+"<"+"/script>":"";
+ if(auto){const vh=x=>String(x||"").replace(/(\d*\.?\d+)[dsl]?vh\b/g,(m,n)=>n*6+"px");css=vh(css)+"html,body{height:auto!important;min-height:0!important}";html=vh(html);}
  return '<!doctype html><meta charset="utf-8"><base target="_blank">'+csp+'<style>html,body{overflow:hidden}body{margin:0;'+(bg?"":"padding:8px;")+'font-family:Quicksand,Trebuchet MS,sans-serif;color:'+T.t+(bg?";background:transparent":"")+'}'+css+'</style>'+html+sc+rz;}
 var CODEH={};
 function codeFrame(k,html,css,jsIn,xs){const au=k.auto!==false,h=au&&CODEH[editH]?CODEH[editH]:k.h;
