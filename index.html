@@ -1638,7 +1638,7 @@ function codeDoc(k,html,css,js,bg,auto){
  const rz=auto?'<script nonce="'+nonce+'">(function(){function s(){var h=Math.ceil(document.documentElement.getBoundingClientRect().height);parent.postMessage({nxh:1,h:h},"*")}try{new ResizeObserver(s).observe(document.documentElement)}catch(x){}addEventListener("load",s);s()})()<'+'/script>':"";
  const sc=js?"<"+"script>"+js+"<"+"/script>":"";
  if(auto){const vh=x=>String(x||"").replace(/(\d*\.?\d+)[dsl]?vh\b/g,(m,n)=>n*6+"px");css=vh(css)+"html,body{height:auto!important;min-height:0!important}";html=vh(html);}
- return '<!doctype html><meta charset="utf-8"><base target="_blank">'+csp+'<style>html,body{overflow:hidden}body{margin:0;'+(bg?"":"padding:8px;")+'font-family:Quicksand,Trebuchet MS,sans-serif;color:'+T.t+(bg?";background:transparent":"")+'}'+css+'</style>'+html+sc+rz;}
+ return '<!doctype html><meta charset="utf-8"><base target="_blank">'+csp+'<style>:root{--pa:'+(S.accent||T.t)+'}'+(S.nb&&S.nb.all?'.bbx-box{border:0!important}':'')+'html,body{overflow:hidden}body{margin:0;'+(bg?"":"padding:8px;")+'font-family:Quicksand,Trebuchet MS,sans-serif;color:'+T.t+(bg?";background:transparent":"")+'}'+css+'</style>'+html+sc+rz;}
 var CODEH={};
 function codeFrame(k,html,css,jsIn,xs){const au=k.auto!==false,h=au&&CODEH[editH]?CODEH[editH]:k.h;
  return `<iframe class="${au?"autoh":""}" title="My code block" scrolling="no" sandbox="${(jsIn||au?"allow-scripts ":"")+"allow-popups allow-popups-to-escape-sandbox"}" srcdoc="${esc(codeDoc(k,html,css,jsIn,0,au))}" style="width:100%;height:${h}px;border:0;border-radius:16px;overflow:hidden;${xs||""}"></iframe>`;}
@@ -3675,6 +3675,87 @@ bbB.onclick=function(){bbN++;bbB.textContent="tap me: "+bbN;};`,
  c:XC.concat([".bbt-tl{display:grid;gap:10px}",".bbt-tl .bbx-box{text-align:left;border-width:0 0 0 4px;border-radius:6px 18px 18px 6px}",".bbt-tl .bbx-text{margin:0}"]).join("\n"),
  t:"Stacked entries with a line down the left side."}
 ];
+const POLH=(x)=>{const im=c=>`<img class="bbx-slot bbx-img ${c}" src="${PH}" alt="">`,a=()=>`  <a class="pl-link" href="https://example.com">\n    ${im("pl-ic")}\n    ${TX("link name")}\n  </a>`,li=`    ${TX("&#9825; your text here","pl-li")}`;
+return `<div class="bbx {ID} bbt-pol${x}">
+<div class="pl-row pl-top">
+  <div class="bbx-box pl-a">
+    ${im("pl-tall")}
+    ${TX("caption here","pl-cap")}
+  </div>
+  <div class="bbx-box pl-b">
+    ${im("pl-wide")}
+    ${TX("caption here","pl-cap")}
+  </div>
+</div>
+<div class="pl-row">
+  <div class="bbx-box pl-l">
+    ${TX("title here","pl-h")}
+    ${TX("your text here")}
+    ${TX("your text here your text here your text here")}
+    ${TX("your text here your text here your text here &#9825;")}
+  </div>
+  <div class="bbx-box pl-r">
+    ${TX("title here","pl-h")}
+    ${TX("your text here your text here your text here your text here your text here")}
+  </div>
+</div>
+<div class="pl-row">
+  <div class="bbx-box pl-l2">
+    ${TX("title here","pl-h")}
+${li}
+${li}
+${li}
+  </div>
+  <div class="bbx-box pl-r2">
+    ${TX("title here","pl-h")}
+    ${TX("your text here")}
+    ${TX("YOUR TEXT HERE","pl-tag")}
+  </div>
+</div>
+<div class="pl-links">
+${a()}
+${a()}
+${a()}
+</div>
+${TX("your text here","pl-foot")}
+<i class="pl-paw p1"></i><i class="pl-paw p2"></i><i class="pl-paw p3"></i>
+</div>`;};
+const PAWM=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='6' cy='11' r='2.2'/%3E%3Ccircle cx='9.6' cy='6.6' r='2.4'/%3E%3Ccircle cx='14.4' cy='6.6' r='2.4'/%3E%3Ccircle cx='18' cy='11' r='2.2'/%3E%3Cpath d='M12 12c-3 0-6 3.500-6 6 0 2 1.500 3 3 3s2-.5 3-.5 1.500.5 3 .5 3-1 3-3c0-2.500-3-6-6-6z'/%3E%3C/svg%3E") center/contain no-repeat`;
+const POLC=[".bbt-pol{position:relative;padding:10px 4px;text-align:center;overflow-wrap:anywhere;font-size:13px}",
+".bbt-pol .pl-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin-bottom:22px}",
+".bbt-pol .pl-top{grid-template-columns:2fr 5fr}",
+".bbt-pol .bbx-box{min-width:0;padding:14px 8px;border:2px solid var(--pa);background:color-mix(in srgb,currentColor 4%,transparent);box-shadow:0 6px 16px color-mix(in srgb,var(--pa) 30%,transparent)}",
+".bbt-pol .bbx-text{margin:0 0 10px;line-height:1.6}",
+".bbt-pol .pl-h{font-size:1.25em;font-weight:700}",
+".bbt-pol .bbx-img{display:block;width:100%;object-fit:cover}",
+".bbt-pol .pl-a{transform:rotate(-4deg);padding:8px 6px}",
+".bbt-pol .pl-b{transform:rotate(1deg);padding:22px 6px 8px}",
+".bbt-pol .pl-tall{aspect-ratio:2/3;border-radius:12px}",
+".bbt-pol .pl-wide{aspect-ratio:9/5}",
+".bbt-pol .pl-a .pl-cap{margin:10px 0 0}",
+".bbt-pol .pl-b .pl-cap{margin:22px 0 0}",
+".bbt-pol .pl-l{transform:rotate(-2deg)}",
+".bbt-pol .pl-r{transform:rotate(1.5deg);margin-top:18px}",
+".bbt-pol .pl-l2{transform:rotate(1deg)}",
+".bbt-pol .pl-r2{transform:rotate(-2deg);margin-top:16px}",
+".bbt-pol .pl-li{margin:0;padding:8px 0}",
+".bbt-pol .pl-li+.pl-li{border-top:2px dashed color-mix(in srgb,currentColor 30%,transparent)}",
+".bbt-pol .pl-tag{display:inline-block;margin:0;padding:6px 10px;border:2px dashed color-mix(in srgb,currentColor 30%,transparent)}",
+".bbt-pol .pl-links{display:flex;justify-content:space-around;gap:8px}",
+".bbt-pol .pl-link{color:inherit;text-decoration:none;width:64px}",
+".bbt-pol .pl-ic{aspect-ratio:1;border-radius:14px;margin-bottom:6px;border:2px solid var(--pa)}",
+".bbt-pol .pl-foot{margin:8px 0 0;opacity:.8}",
+".bbt-pol .pl-paw{position:absolute;width:26px;height:26px;background:var(--pa);-webkit-mask:"+PAWM+";mask:"+PAWM+";pointer-events:none}",
+".bbt-pol .p1{top:0;right:12%;transform:rotate(20deg)}",
+".bbt-pol .p2{top:27%;left:28%;transform:rotate(-20deg)}",
+".bbt-pol .p3{top:57%;left:47%;transform:rotate(35deg)}",
+".bbt-nob .bbx-box,.bbt-nob .pl-ic{border:0!important}",
+".bbt-pol:not(.bbt-paws) .pl-paw{display:none}",
+".bbt-round .bbx-box{border-radius:22px}",
+".bbt-round .pl-wide,.bbt-round .pl-tall{border-radius:18px}",
+".bbt-round .pl-ic{border-radius:50%}",
+".bbt-round .pl-tag{border-radius:999px}"].join("\n");
+BB.push({g:"Templates",n:"Polaroid diary",x:1,h:POLH(""),c:POLC,t:"Photos, notes, a list and three picture links. Use the Polaroid diary options below for borders, rounded corners and paws."});
 const car={};
 /* adds a "your stuff goes here" note above each line someone can edit */
 function notes(h){return h.split("\n").map(line=>{const n=[];
@@ -3703,6 +3784,20 @@ if(list){
   const bid=nextId();if(k.x||STY.has(k.n))want=bid;put("c-html",notes(deco(k,bid)),true);addCss("c-css",k.c);if(k.js)put("c-js",k.j,false);
   if(tip){tip.innerHTML="<b>"+k.n+":</b> "+k.t;tip.classList.remove("hidden");}
   say(k.n+" added ♡");};
+}
+
+if(list){
+ const o=document.createElement("div");
+ o.innerHTML='<div class="bb-gl">Polaroid diary options</div>'+[["bbt-nob","Borders",1],["bbt-round","Rounded corners",0],["bbt-paws","Little paws",0]].map(([c,n,inv])=>`<label class="tog"><input type="checkbox" data-c="${c}" data-inv="${inv}"${inv?" checked":""}>${n}</label>`).join("");
+ list.after(o);
+ const t=g("c-html"),re=/class="(bbx bbx-\d+ bbt-pol[^"]*)"/g;
+ const sync=()=>{const m=t.value.match(/class="bbx bbx-\d+ bbt-pol[^"]*"/);if(!m)return;o.querySelectorAll("input").forEach(i=>{i.checked=m[0].includes(i.dataset.c)!==(i.dataset.inv==="1");});};
+ t.addEventListener("input",sync);o.addEventListener("pointerenter",sync);setTimeout(sync,1500);
+ o.onchange=e=>{const i=e.target,c=i.dataset.c,on=i.checked!==(i.dataset.inv==="1");
+  if(!t.value.includes("bbt-pol")){say("Add the Polaroid diary first");return;}
+  addCss("c-css",POLC);
+  t.value=t.value.replace(re,(m,k)=>{const set=k.split(" ").filter(x=>x!==c);if(on)set.push(c);return `class="${set.join(" ")}"`;});
+  t.dispatchEvent(new Event("input"));};
 }
 
 /* ---- style my blocks ---- */
