@@ -4800,5 +4800,19 @@ async function open(quiet){
 const b=el("button","♡ gift",s.parentNode,()=>open());b.className="pill solid sm";s.before(b);
 let tries=0;const t=setInterval(()=>{if(ME){clearInterval(t);open(true);}else if(++tries>20)clearInterval(t);},1000);})();
 </script>
+<script>
+(()=>{let box,busy=false;
+async function load(){
+ box=document.createElement("div");box.id="inv-stats";box.innerHTML='<h4>♡ friend invites</h4><p></p><input placeholder="find a handle"><div style="max-height:260px;overflow:auto">loading…</div>';
+ const sum=box.querySelector("p"),q=box.querySelector("input"),list=box.lastChild,mine=box;
+ const r=await sb.rpc("admin_invite_stats");if(r.error){list.textContent=r.error.message;return mine;}
+ const all=r.data,total=k=>all.reduce((n,x)=>n+x[k],0);
+ sum.textContent=all.length?`top inviter: @${all[0].handle} (${all[0].joined}) · ${total("joined")} friends joined · ${total("slots")} slots claimed`:"no invites yet ♡";
+ const draw=()=>{list.textContent="";all.forEach((x,i)=>{if(!x.handle.includes(q.value.trim().toLowerCase()))return;const p=document.createElement("p");p.textContent=`${i+1}. @${x.handle}: ${x.joined}/${x.codes} joined, ${x.slots} slot claimed`;list.append(p);});};
+ q.oninput=draw;draw();return mine;}
+new MutationObserver(async()=>{const d=document.getElementById("adm"),t=d&&d.querySelector('[data-tab="invites"][aria-pressed="true"]');
+ if(!t||busy||d.querySelector("#inv-stats"))return;busy=true;try{const b=await load();t.parentNode.after(b);}finally{busy=false;}
+}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-pressed","open"]});})();
+</script>
 </body>
 </html>
