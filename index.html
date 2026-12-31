@@ -4727,5 +4727,54 @@ inp.oninput=()=>{clearTimeout(t);const mine=++n;out.textContent="";t=setTimeout(
  const r=await sb.rpc("handle_free",{p_handle:c.h});if(mine!==n)return;out.textContent=r.error?"couldn't check, try again":r.data?`@${c.h} is free ♡`:`@${c.h} is taken`;},400);};
 })();
 </script>
+<script>
+(()=>{const a=document.getElementById("fonts");if(!a)return;
+const box=document.createElement("div");box.innerHTML='<p class="note">♡ move your card art</p><label>spot <select data-a="spot"><option value="">behind everything</option><option value="top">behind my icon + name</option></select></label><br><label>left ↔ right <input type="range" data-a="x" min="0" max="100"></label><br><label>up ↕ down <input type="range" data-a="y" min="0" max="100"></label><br><label>height (icon spot) <input type="range" data-a="h" min="80" max="420"></label>';a.parentNode.append(box);
+const def={spot:"",x:50,y:50,h:220};
+const paint=()=>{const d=document.querySelector("#pv .cardart"),A=S.art||{};if(!d)return;
+ d.style.backgroundPosition=`${A.x??50}% ${A.y??50}%`;
+ if(A.spot==="top"){d.style.setProperty("bottom","auto");d.style.height=(+A.h||220)+"px";}else{d.style.removeProperty("bottom");d.style.height="";}};
+const sync=()=>box.querySelectorAll("[data-a]").forEach(i=>i.value=(S.art||{})[i.dataset.a]??def[i.dataset.a]);
+box.addEventListener("input",e=>{const k=e.target.dataset.a;if(!k)return;S.art[k]=k==="spot"?e.target.value:+e.target.value;renderPreview();});
+const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments);paint();return r;};
+const se=syncEditor;syncEditor=function(){const r=se.apply(this,arguments);sync();paint();return r;};
+sync();paint();})();
+</script>
+<style>
+#disc{position:fixed;inset:0;z-index:9999;overflow:auto;text-align:center;padding:24px;background:#fdeef7;color:#6b4560}
+#disc .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-width:640px;margin:16px auto}
+#disc .g a{background:#fff;border:2px solid #efb6d6;border-radius:22px;padding:14px 8px;text-decoration:none;color:inherit;overflow:hidden}
+#disc img{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 8px}
+</style>
+<script>
+(()=>{const a=document.getElementById("fonts");
+if(a){const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";l.append(c," show my main page on /profiles ♡");a.parentNode.append(l);
+ c.onchange=()=>{S.listed=c.checked;};
+ const se=syncEditor;syncEditor=function(){const r=se.apply(this,arguments);c.checked=!!S.listed;return r;};c.checked=!!S.listed;}
+if(!/^\/profiles\/?$/.test(location.pathname))return;
+const d=document.createElement("div");d.id="disc";d.innerHTML='<h2>meet the pages ♡</h2><a href="/">back home</a><div class="g">loading…</div>';document.body.append(d);
+const g=d.querySelector(".g");
+(async()=>{const r=await sb.from("profiles").select("handle,display_name,pfp_url").eq("page->>listed","true").eq("banned",false).limit(100);
+ if(r.error){g.textContent="couldn't load pages, try again";return;}
+ g.textContent=r.data.length?"":"no pages here yet ♡";
+ for(const p of r.data){const x=document.createElement("a");x.href="/"+encodeURIComponent(p.handle);
+  if(/^https:/.test(p.pfp_url||"")){const i=new Image();i.src=p.pfp_url;i.alt="";i.loading="lazy";x.append(i);}
+  x.append(p.display_name||"@"+p.handle);g.append(x);}})();
+})();
+</script>
+<dialog id="inv" style="border:2px solid #efb6d6;border-radius:24px;padding:20px;background:#fff;color:#6b4560;text-align:center"></dialog>
+<script>
+(()=>{const s=document.getElementById("save"),d=document.getElementById("inv");if(!s||!d)return;
+const make=(t,x,f)=>{const e=document.createElement(t);e.textContent=x;if(f){e.type="button";e.className="pill ghost sm";e.onclick=f;}return e;};
+const b=make("button","♡ invite",async()=>{if(!ME||visiting)return toast("Log in first");
+ const r=await sb.rpc("my_invites");if(r.error)return toast(r.error.message);
+ const c=r.data.codes||[],used=c.filter(x=>x.used).length;d.textContent="";
+ d.append(make("h3","invite 5 friends ♡"),make("p",used+"/5 joined · reward: 1 extra handle"));
+ for(const x of c){const p=make("p",x.code+" ");p.append(x.used?"used ♡":make("button","copy",()=>navigator.clipboard.writeText(x.code).then(()=>b.textContent="♡ copied")));d.append(p);}
+ if(r.data.claimed)d.append(make("p","reward claimed ♡"));
+ else if(used>=5)d.append(make("button","claim my handle",async()=>{const q=await sb.rpc("claim_invite_reward");if(q.error)return toast(q.error.message);d.close();location.reload();}));
+ d.append(make("button","close",()=>d.close()));d.showModal();});
+b.className="pill solid sm";s.before(b);})();
+</script>
 </body>
 </html>
