@@ -1181,6 +1181,21 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
    <label>Asset border color<input type="color" id="ab-c" value="#f8cfed"></label><label>Asset border thickness<input type="range" id="ab-w" min="1" max="6" value="2" aria-label="Asset border thickness"></label></div>
   <div><div class="lbl">Turn borders off</div><div class="chips" id="nb-list"></div><small>Pick what should have no outline. "Everything" removes them all.</small></div>
   <div class="lbl" style="margin-top:12px">Fun extras</div><div class="chips" id="xtras"></div>
+  <div class="scard" id="sb-card"><label class="srow"><span><b>Side scroll bar</b><small>Shows on your page when there's something to scroll. Never on the dashboard.</small></span><input type="checkbox" class="sw" role="switch" data-sb="on"></label>
+   <label>Side<select data-sb="side"><option value="right">Right</option><option value="left">Left</option></select></label>
+   <label>Look<select data-sb="look"><option value="solid">Solid</option><option value="gradient">Gradient</option><option value="stripes">Candy stripes</option><option value="glow">Glow</option></select></label>
+   <label>Bar color<input type="color" data-sb="c1"></label>
+   <label>Second color (gradient and stripes)<input type="color" data-sb="c2"></label>
+   <label>Track color<input type="color" data-sb="tc"></label>
+   <label>Track strength<input type="range" data-sb="to" min="0" max="100"></label>
+   <label>Width<input type="range" data-sb="w" min="4" max="28"></label>
+   <label>Bar length<input type="range" data-sb="len" min="30" max="200"></label>
+   <label>Roundness<input type="range" data-sb="r" min="0" max="14"></label>
+   <label>Space from edge<input type="range" data-sb="gap" min="0" max="24"></label>
+   <label>Charm on the bar<select data-sb="charm"><option value="">None</option><option value="♥">Heart</option><option value="★">Star</option><option value="✿">Flower</option><option value="✦">Sparkle</option><option value="☾">Moon</option></select></label>
+   <label>Charm color<input type="color" data-sb="cc"></label>
+   <label class="tog"><input type="checkbox" data-sb="fade">Fade out when not scrolling</label>
+   <button type="button" class="pill ghost sm" id="sb-reset">reset scroll bar</button></div>
   <div id="an-box"><div class="lbl">Little animations</div>
     <label>What moves<select id="an-t"><option value=".pvname">Name</option><option value=".pvhandle">Handle</option><option value=".pvbio">Bio</option><option value=".pbadge">Badges</option><option value=".plink">Links</option><option value=".halt">Other handles</option><option value=".dsec">Deco sections</option><option value=".pfpw">Picture</option></select></label>
     <label>How it moves<select id="an-a"><option value="">None</option><option value="wave">Wave</option><option value="squiggle">Squiggle</option><option value="bounce">Bounce</option><option value="jelly">Jelly</option><option value="beat">Heartbeat</option><option value="float">Float</option></select></label>
@@ -4486,6 +4501,92 @@ new MutationObserver(async()=>{const d=document.getElementById("adm"),t=d&&d.que
 const fold=(title,nodes)=>{if(!nodes[0])return;const d=document.createElement("details"),h=document.createElement("summary");d.className="grp";h.textContent=title;nodes[0].before(d);d.append(h,...nodes);return d;};
 const lbl=id=>{const n=document.getElementById(id);if(!n)return[];const p=n.previousElementSibling;if(p&&p.classList.contains("lbl")){p.remove();}return[n];};
 fold("add a badge ♡",lbl("bd-list"));fold("badge look",lbl("bd-opt"));fold("badges ♡",[...sec.childNodes]);})();
+</script>
+<style>
+#sbar{position:fixed;top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom));z-index:30;width:var(--w);transition:opacity .35s}
+#sbar[hidden]{display:none}
+#sbar.idle{opacity:0}
+#sbar .trk{position:absolute;inset:0;border-radius:var(--r);background:var(--tc);opacity:var(--to)}
+#sbar .thm{position:absolute;left:0;width:100%;height:var(--len);border-radius:var(--r);background:var(--c1);cursor:grab;touch-action:none}
+#sbar .thm::before{content:"";position:absolute;inset:0 -10px}
+#sbar .thm span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:calc(var(--w) + 6px)/1 sans-serif;color:var(--cc);pointer-events:none}
+#sbar[data-look=gradient] .thm{background:linear-gradient(var(--c1),var(--c2))}
+#sbar[data-look=stripes] .thm{background:repeating-linear-gradient(45deg,var(--c1) 0 6px,var(--c2) 6px 12px)}
+#sbar[data-look=glow] .thm{box-shadow:0 0 10px 3px var(--c1)}
+html.has-sbar{scrollbar-width:none}
+html.has-sbar::-webkit-scrollbar{display:none}
+</style>
+<div id="sbar" aria-hidden="true" hidden><div class="trk"></div><div class="thm"><span></span></div></div>
+<script>
+(()=>{
+const bar=document.getElementById("sbar"),thm=bar.querySelector(".thm"),root=document.documentElement,body=document.body;
+const hex=v=>/^#[0-9a-f]{6}$/i.test(v);
+/* colors left unset follow the page's accent color */
+const conf=()=>{const a=hex(S.accent)?S.accent:"#f8cfed";return Object.assign({on:true,side:"right",look:"solid",c1:a,c2:"#ffffff",tc:a,to:25,w:10,len:70,r:14,gap:4,charm:"",cc:"#ffffff",fade:false},S.sb||{});};
+const onPage=()=>body.classList.contains("public")||body.classList.contains("visiting");
+const room=()=>root.scrollHeight-innerHeight;
+let timer;
+function place(){const m=room();thm.style.top=(m>0?Math.min(1,Math.max(0,scrollY/m)):0)*Math.max(0,bar.clientHeight-thm.offsetHeight)+"px";}
+function wake(){bar.classList.remove("idle");clearTimeout(timer);if(conf().fade)timer=setTimeout(()=>bar.classList.add("idle"),1200);}
+function draw(){const c=conf(),want=onPage()&&!!c.on,show=want&&room()>2;
+ root.classList.toggle("has-sbar",want);bar.hidden=!show;if(!show)return;
+ bar.dataset.look=c.look;bar.style.left=bar.style.right="";bar.style[c.side==="left"?"left":"right"]=(+c.gap||0)+"px";
+ [["w",c.w+"px"],["len",c.len+"px"],["r",c.r+"px"],["to",c.to/100],["c1",c.c1],["c2",c.c2],["tc",c.tc],["cc",c.cc]].forEach(([k,v])=>bar.style.setProperty("--"+k,v));
+ thm.firstElementChild.textContent=String(c.charm||"").slice(0,2);place();wake();}
+function fill(){const c=conf();document.querySelectorAll("[data-sb]").forEach(e=>{if(e.type==="checkbox")e.checked=!!c[e.dataset.sb];else e.value=c[e.dataset.sb];});}
+function edit(e){const k=e.target.dataset&&e.target.dataset.sb;if(!k)return;const t=e.target;
+ S.sb=Object.assign({},S.sb,{[k]:t.type==="checkbox"?t.checked:t.type==="range"?+t.value:t.value});renderPreview();draw();}
+document.addEventListener("input",edit);document.addEventListener("change",edit);
+document.getElementById("sb-reset").onclick=()=>{delete S.sb;fill();renderPreview();draw();};
+let grab=null;
+thm.addEventListener("pointerdown",e=>{e.preventDefault();grab=e.clientY-thm.getBoundingClientRect().top;thm.setPointerCapture(e.pointerId);});
+thm.addEventListener("pointermove",e=>{if(grab===null)return;const span=bar.clientHeight-thm.offsetHeight;if(span<=0)return;
+ scrollTo({top:(e.clientY-bar.getBoundingClientRect().top-grab)/span*room(),behavior:"instant"});});
+["pointerup","pointercancel"].forEach(n=>thm.addEventListener(n,()=>grab=null));
+addEventListener("scroll",()=>{if(!bar.hidden){place();wake();}},{passive:true});
+addEventListener("resize",draw);
+new ResizeObserver(draw).observe(body);
+new MutationObserver(draw).observe(body,{attributes:true,attributeFilter:["class"]});
+new MutationObserver(()=>{fill();draw();}).observe(document.getElementById("pvcard"),{childList:true});
+fill();draw();
+})();
+</script>
+<style>body.collab #hrows,body.collab #hsw,body.collab .bnav [data-p="advanced"]{display:none!important}
+#collab-d{width:min(90vw,360px);text-align:center}#collab-d>div{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}</style>
+<dialog id="collab-d"></dialog>
+<script>
+(()=>{const save=document.getElementById("save"),d=document.getElementById("collab-d");if(!save||!d)return;
+let C=null,busy=false;
+const el=(t,x,p,f)=>{const e=document.createElement(t);e.textContent=x;if(f){e.type="button";e.className="pill ghost sm";e.onclick=f;}p.append(e);return e;};
+const run=async(n,a)=>{const r=await sb.rpc(n,a);if(r.error){toast(r.error.message);return null;}return{data:r.data};};
+async function open(){
+ if(!ME||visiting)return toast("Log in first");
+ const r=await run("collab_list",{});if(!r)return;const L=r.data||[];
+ d.textContent="";el("h3","♡ collab",d);
+ if(C){el("p","you're editing @"+C.h+". Save writes to their page.",d);el("button","back to my pages",d,()=>location.reload());}
+ else{const h=S.handle,row=el("div","",d);el("p","who can edit @"+h,row);
+  for(const x of L.filter(x=>x.mine&&x.page_handle===h)){const q=el("div","",d);el("span","@"+x.who,q);el("button","remove",q,async()=>{if(await run("collab_remove",{p_page:h,p_user:x.user_id}))open();});}
+  const q=el("div","",d),i=el("input","",q);i.placeholder="their handle";i.setAttribute("aria-label","Handle to invite");
+  el("button","invite ♡",q,async()=>{if(!confirm("Let @"+i.value.trim().replace(/^@/,"")+" edit @"+h+"?"))return;if(await run("collab_add",{p_page:h,p_to:i.value.trim().toLowerCase().replace(/^@/,"")}))open();});
+  const theirs=L.filter(x=>!x.mine);if(theirs.length)el("p","pages you can edit",d);
+  for(const x of theirs){const q=el("div","",d);el("span","@"+x.page_handle,q);el("button","edit",q,()=>enter(x.page_handle));el("button","leave",q,async()=>{if(await run("collab_remove",{p_page:x.page_handle,p_user:x.user_id}))open();});}}
+ el("button","close",d,()=>d.close());if(!d.open)d.showModal();}
+async function enter(h){
+ if(dirty&&!confirm("You have unsaved changes on your own page. Leave them?"))return;
+ const r=await run("collab_load",{p_page:h});if(!r)return;const{d:row,o}=r.data;
+ const old=structuredClone(row.page||{}),pg=rowPage(row,o||undefined);
+ C={h,old};PAGES[h]=pg;S=pg;editH=h;document.body.classList.add("collab");d.close();
+ showTab("profile");syncEditor();renderPreview();snapNow();toast("Editing @"+h+" ♡");}
+async function push(){
+ if(busy)return;busy=true;
+ try{const pg=PAGES[C.h];await offload(pg,ME.id);const data=structuredClone(pg);delete data.pick;delete data._liked;delete data._fol;
+  const r=await run("collab_save",{p_page:C.h,p_new:data,p_old:C.old,p_name:pg.name||C.h,p_pfp:pg.pfp||null});
+  if(r){C.old=r.data;snapNow();toast("Saved @"+C.h+" ♡");}}
+ catch(x){toast("Couldn't save: "+x.message);}finally{busy=false;}}
+/* while collabing, Save must only ever write their page, never your own */
+const mine=save.onclick;save.onclick=e=>C?push():mine.call(save,e);
+const b=el("button","♡ collab",save.parentNode,open);b.className="pill solid sm";save.before(b);save.parentNode.style.cssText+=";flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 12px)";
+})();
 </script>
 </body>
 </html>
