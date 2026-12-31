@@ -3025,7 +3025,7 @@ async function openAdmin(){let d=$("adm");
  const codeUsed=i=>{const u=byId[i.used_by];return `<div class="tcode"><code>${esc(i.code)}</code><small>${i.note?"invite for "+esc(i.note):"no note"}</small><small>claimed by ${u?`<b>@${esc(u.handle)}</b> (#${rk[u.id]})`:"a deleted account"}${i.used_at?" · "+dtl(i.used_at):""}</small></div>`;};
  d.innerHTML=head+`
  <div class="astats"><div class="astat"><b>${ps.length}</b><span>members</span></div><div class="astat"><b>${ps.filter(p=>p.banned).length}</b><span>banned</span></div><div class="astat"><b>${unused.length}</b><span>unused codes</span></div><div class="astat"><b>${openT}</b><span>open tickets</span></div></div>
- <div class="chips atabs">${[["members","Members"],["badges","Badges"],["fonts","Fonts"+(fu.length?" ("+fu.length+")":"")],["invites","Invites"],["orders","Orders"+(openO?" ("+openO+")":"")],["tickets","Tickets"+(openT?" ("+openT+")":"")],["bans","Bans"],["activity","Activity"]].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join("")}</div>
+ <div class="chips atabs">${[["members","Members"],["badges","Badges"],["fonts","Fonts"+(fu.length?" ("+fu.length+")":"")],["invites","Invites"],["pals","Puppy Pals ♡"],["orders","Orders"+(openO?" ("+openO+")":"")],["tickets","Tickets"+(openT?" ("+openT+")":"")],["bans","Bans"],["activity","Activity"]].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join("")}</div>
  <div class="apane" data-pane="members"><input type="search" id="adm-q" placeholder="Search members…" value="${esc(d.dataset.q||"")}" style="width:100%;margin-bottom:12px" autocomplete="off">${ps.map(member).join("")||'<div class="dnote">no members yet</div>'}</div>
  <div class="apane" data-pane="badges">
   <p class="note">Badges only admins can give. Make new ones here, then hand them out from a member's card. You can also change the icon, name or color of the built-in ones.</p>
@@ -3034,6 +3034,7 @@ async function openAdmin(){let d=$("adm");
   <div class="lbtns"><small>Every font members upload shows up here, newest first.</small><button type="button" class="pill ghost sm" data-a="rfs">refresh</button></div>
   ${FU&&FU.error?`<div class="dnote">Fonts log isn't set up yet. Run needy_update_7.sql in Supabase.</div>`:""}
   ${fu.map(f=>`<div class="scard"><b>${esc(f.name)}</b> <small>by @${esc(hm[f.user_id]||"deleted account")} · ${dtl(f.created_at)}${f.size?" · "+(f.size/1048576).toFixed(1)+"MB":""}</small><div class="fsamp" data-fs="${f.id}" style="font-size:1.25rem"></div><div class="lbtns"><button type="button" class="pill ghost sm" data-a="fpv" data-fid="${f.id}" data-u="${esc(f.url)}">preview</button><a class="pill ghost sm" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">file</a><button type="button" class="pill danger sm" data-a="fdel" data-fid="${f.id}" data-p="${esc(f.path||"")}" data-n="${esc(f.name)}">delete</button></div></div>`).join("")||'<div class="dnote">no fonts uploaded yet</div>'}</div>
+ <div class="apane" data-pane="pals"></div>
  <div class="apane" data-pane="invites">
   <div class="scard"><b>Make invite codes</b><div class="lbtns"><select id="adm-n"><option>1</option><option>5</option><option>10</option></select><input id="adm-note" type="text" placeholder="who is it for? (optional)"><button class="pill solid sm" data-a="gen">Generate</button></div>${d.dataset.new?`<p style="word-break:break-all;font-weight:700;margin:0">${esc(d.dataset.new)}</p>`:""}</div>
   <div class="tchart"><div class="tcol"><h4>Unused <span class="tag">${unused.length}</span></h4>${unused.map(codeUnused).join("")||'<div class="dnote">none left. Make some above.</div>'}</div>
@@ -4472,19 +4473,41 @@ async function open(quiet){
 const b=el("button","♡ gift",s.parentNode,()=>open());b.className="pill solid sm";s.before(b);
 let tries=0;const t=setInterval(()=>{if(ME){clearInterval(t);open(true);}else if(++tries>20)clearInterval(t);},1000);})();
 </script>
+<style>
+#adm .pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px;align-items:start}
+#adm .pal{border:2px solid var(--line);border-radius:22px;background:var(--w,#fff);overflow:hidden}
+#adm .pal summary{cursor:pointer;list-style:none;padding:14px;text-align:center;display:grid;gap:6px;justify-items:center}
+#adm .pal summary::-webkit-details-marker{display:none}
+#adm .pal .face{width:58px;height:58px;border-radius:50%;object-fit:cover;background:var(--p1);display:grid;place-items:center;font-size:1.5rem}
+#adm .pal .paws{letter-spacing:5px;font-size:1.2rem;color:var(--rosed)}
+#adm .pal .mbody{font-size:.88rem;overflow-wrap:anywhere}
+#adm .palbar{display:flex;gap:8px;margin-bottom:12px}#adm .palbar input{flex:1;min-width:0}
+</style>
 <script>
-(()=>{let box,busy=false;
-async function load(){
- box=document.createElement("div");box.id="inv-stats";box.innerHTML='<h4>♡ friend invites</h4><p></p><input placeholder="find a handle"><div style="max-height:260px;overflow:auto">loading…</div>';
- const sum=box.querySelector("p"),q=box.querySelector("input"),list=box.lastChild,mine=box;
- const r=await sb.rpc("admin_invite_stats");if(r.error){list.textContent=r.error.message;return mine;}
- const all=r.data,total=k=>all.reduce((n,x)=>n+x[k],0);
- sum.textContent=all.length?`top inviter: @${all[0].handle} (${all[0].joined}) · ${total("joined")} friends joined · ${total("slots")} slots claimed`:"no invites yet ♡";
- const draw=()=>{list.textContent="";all.forEach((x,i)=>{if(!x.handle.includes(q.value.trim().toLowerCase()))return;const p=document.createElement("p");p.textContent=`${i+1}. @${x.handle}: ${x.joined}/${x.codes} joined, ${x.slots} slot claimed`;list.append(p);});};
- q.oninput=draw;draw();return mine;}
-new MutationObserver(async()=>{const d=document.getElementById("adm"),t=d&&d.querySelector('[data-tab="invites"][aria-pressed="true"]');
- if(!t||busy||d.querySelector("#inv-stats"))return;busy=true;try{const b=await load();t.parentNode.after(b);}finally{busy=false;}
-}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-pressed","open"]});})();
+(()=>{const E=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const day=t=>t?new Date(t).toLocaleDateString():"never";
+const card=x=>`<details class="pal"><summary>${/^(https:|data:image)/.test(x.pfp||"")?`<img class="face" src="${E(x.pfp)}" alt="" loading="lazy">`:'<span class="face">♡</span>'}
+<b>@${E(x.handle)}</b>${x.banned?'<span class="tag bad">banned</span>':""}
+<span class="paws" aria-label="${x.now} of 5">${"♥".repeat(x.now)}${"♡".repeat(5-x.now)}</span>
+<small>${x.joined} invited · ${x.claimed} slot${x.claimed==1?"":"s"} claimed</small>
+${x.ready?'<span class="tag">reward ready</span>':""}${x.slots<1+x.claimed?'<span class="tag bad">check slots</span>':""}</summary>
+<div class="mbody"><div class="kv">${[["Display name",x.name||"-"],["Total slots",x.slots],["Bought slots",x.bought],["Unused codes",x.codes.length-x.joined],["Last friend joined",day(x.last)],["Extra handles",(x.handles||[]).map(h=>"@"+h).join(", ")||"none"]].map(([k,v])=>`<div><small>${k}</small>${E(v)}</div>`).join("")}</div>
+<div><b>Friends who joined</b>${x.codes.filter(c=>c.at).map(c=>`<div>${c.friend?"@"+E(c.friend):"deleted account"} · ${day(c.at)}<br><small>${E(c.code)}</small></div>`).join("")||"<div>nobody yet</div>"}</div>
+<div><b>Waiting codes</b>${x.codes.filter(c=>!c.at).map(c=>`<div>${E(c.code)}</div>`).join("")||"<div>none</div>"}</div></div></details>`;
+async function load(box){
+ box.textContent="fetching the pups…";
+ const r=await sb.rpc("admin_invite_stats");if(r.error){box.textContent=r.error.message;return;}
+ const all=(r.data||[]).map(x=>{const codes=x.codes||[],used=codes.filter(c=>c.at),joined=used.length;
+  return{...x,codes,joined,last:used.length?used[used.length-1].at:null,ready:joined>=5*(x.claimed+1),now:Math.max(0,Math.min(5,joined-5*x.claimed))};});
+ const sum=k=>all.reduce((n,x)=>n+x[k],0);
+ box.innerHTML=`<div class="astats">${[[all.length,"inviters"],[sum("joined"),"friends joined"],[sum("claimed"),"slots claimed"]].map(([n,l])=>`<div class="astat"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+ <div class="palbar"><input type="search" placeholder="Find a handle or friend…" aria-label="Search"><select aria-label="Sort"><option value="joined">most invites</option><option value="claimed">most claimed</option><option value="last">newest join</option></select></div><div class="pals"></div>`;
+ const q=box.querySelector("input"),s=box.querySelector("select"),list=box.querySelector(".pals");
+ const draw=()=>{const v=q.value.trim().toLowerCase().replace(/^@/,""),k=s.value;
+  list.innerHTML=all.filter(x=>[x.handle,...x.codes.map(c=>c.friend||"")].some(h=>h.toLowerCase().includes(v)))
+   .sort((a,b)=>k==="last"?String(b.last||"").localeCompare(String(a.last||"")):b[k]-a[k]).map(card).join("")||"no pups here yet ♡";};
+ q.oninput=s.onchange=draw;draw();}
+new MutationObserver(()=>{const box=document.querySelector('#adm [data-pane="pals"]');if(box&&!box.dataset.on){box.dataset.on=1;load(box);}}).observe(document.body,{childList:true,subtree:true});})();
 </script>
 <style>#bd-list{max-height:180px;overflow:auto}</style>
 <script>
