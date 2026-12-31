@@ -4653,9 +4653,10 @@ async function edit(k){
 btn.onclick=open;
 const old=save.onclick;
 save.onclick=async function(){
- if(!held||S!==held.page)return old.apply(this,arguments);
- try{await offload(S,ME.id);}catch(x){return toast("Upload failed: "+x.message);}
- if(await call("key_save",{p_id:held.id,p_page:S})){toast("Saved to @"+held.h+" ♡");editPage(held.back);held=null;}};
+ if(!held||editH!==held.h)return old.apply(this,arguments);
+ const pg=PAGES[held.h];if(!pg)return toast("Open the page again from ♡ spare key");
+ try{await offload(pg,ME.id);}catch(x){return toast("Upload failed: "+x.message);}
+ if(await call("key_save",{p_id:held.id,p_page:pg})){toast("Saved to @"+held.h+" ♡");editPage(held.back);held=null;}};
 })();
 </script>
 </body>
