@@ -4407,7 +4407,7 @@ inp.oninput=()=>{clearTimeout(t);const mine=++n;out.textContent="";t=setTimeout(
 </script>
 <script>
 (()=>{const a=document.getElementById("fonts");if(!a)return;
-const box=document.createElement("div");box.innerHTML='<p class="note">♡ move your card art</p><label>spot <select data-a="spot"><option value="">behind everything</option><option value="top">behind my icon + name</option></select></label><br><label>left ↔ right <input type="range" data-a="x" min="0" max="100"></label><br><label>up ↕ down <input type="range" data-a="y" min="0" max="100"></label><br><label>height (icon spot) <input type="range" data-a="h" min="80" max="420"></label>';a.parentNode.append(box);
+const box=document.createElement("div");box.innerHTML='<p class="note">♡ move your card art</p><label>spot <select data-a="spot"><option value="">behind everything</option><option value="top">behind my icon + name</option></select></label><br><label>left ↔ right <input type="range" data-a="x" min="0" max="100"></label><br><label>up ↕ down <input type="range" data-a="y" min="0" max="100"></label><br><label>height (icon spot) <input type="range" data-a="h" min="80" max="420"></label>';document.getElementById("art-f").closest("details").append(box);
 const def={spot:"",x:50,y:50,h:220};
 const paint=()=>{const d=document.querySelector("#pv .cardart"),A=S.art||{};if(!d)return;
  d.style.backgroundPosition=`${A.x??50}% ${A.y??50}%`;
