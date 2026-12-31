@@ -4745,16 +4745,16 @@ const se3=syncEditor;syncEditor=function(){const r=se3.apply(this,arguments);fil
 controls();paint();})();
 </script>
 <style>#names{overflow:auto;place-content:safe center;z-index:2147483647!important;pointer-events:auto!important;touch-action:manipulation}#names{grid-template-columns:minmax(0,1fr)}
-#names .bub{width:100%;max-width:520px;margin:0 auto}
-#names .bub h2{font-family:var(--f-disp);font-size:28px}
-#names .bub small{display:block;text-align:left;opacity:.5;margin:18px 6px 8px}
-#names .bub div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-#names .bub span{background:#fff;border-radius:999px;padding:14px 20px;box-shadow:0 4px 14px rgba(217,105,165,.12)}#names button,#names textarea{font:inherit;color:inherit;border:2px solid #efb6d6;border-radius:22px;background:#fff;padding:10px 16px}</style>
+#names .nlist{width:100%;max-width:520px;margin:0 auto}
+#names .nlist h2{font-family:var(--f-disp);font-size:28px}
+#names .nlist small{display:block;text-align:left;opacity:.5;margin:18px 6px 8px}
+#names .nlist div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#names .nlist span{background:#fff;border-radius:999px;padding:14px 20px;box-shadow:0 4px 14px rgba(217,105,165,.12)}#names button,#names textarea{font:inherit;color:inherit;border:2px solid #efb6d6;border-radius:22px;background:#fff;padding:10px 16px}</style>
 <script>
 (()=>{const n=document.getElementById("names");if(!n)return;
 const W="absent apathetic awkward arcane adorable adore affection affectionate angel angelic apricot attached attach awh awe achoo amour blunt bare bitter brief bleak beg begged begging boy bad bab babe baby babydoll ballerina bandage berry biscuit bite blanket blonde blossom blush bonbon bow bows bouquet bounce bunny bun buttercup butterfly bland blue brazen cage caged cake cakepop candy candie care careful caress cat catgirl cherub chibi chiikawa chocolate chu cinnamon clingy collar collared comfy comfort cookie cottoncandy coquette cozy cradle crybaby cuddle cuddled cuddly cupcake curly cute cutely cuter cutest dainty darling dear dearly delicate desire desired diary ditsy doll dolly doe dove drowsy docile dream dreamy earnest eclair elf elfin ethereal envy echo ego edge embrace euphoria enamored embellish endearing enchant enchanting envelope evanescent fawn fae feminine floral flower fluffy fond fool foolish fragile faint frill frilled frilly froufrou flutter flan gentle gently glee gf giggle girlfriend girl glimmer glitter glossy gyaru gloom gloomy hai hei halo haze heart hehe hime hiccup hiya holdable honey hug hugs hugged hugging huggable itty idle itsy innocent innocence innocently immoral jelly jellybean jewel jingle joy juicy jam jammy jester jitter kit kuma kid kiddy kiss kisses kiwi kandy kin kawaii kind kitten kitty kogal kurousa lull lyre lush lace laced lacy lamb loom lilac little lolita love lover loved lovely lullaby locket lucid lurk lapse linger mew mini maid marshmallow mitten meow meowed meowing maiden minty milkshake milk miniature moe muffin mwah muse mellow mirage no nu nuh net nap naps null noir nod needle nurturing numb naive naively needy neko nekomimi nibble nightie nosy nurse nursery nymph nymphic nya nyan nuzzle nuzzled nectar nervous niche paci pacifier pajamas pamper panda parfait pastel pastry pats paws peach pearl pearls petal petite pigtail pink pillow plush plushie polka-dot precious pretty princess puffy pure purely purr pounce parasol pancake pixie phantom quaint quiet quietly quiver quirk quote quota quartz query ruff runt rogue rue rift rabbit regret regretting randoseru ribbon romance romantic rose rosy ruffle ruffled sad satin snout sulk sulky sigh smug snooze snoozy shiver slumber swan sherbet sprinkle sensitive shimmer shirousa shortcake shy shyly silky silly skirt sleepy slobber small smile sniffle sniffled sniffling snore snored snoring snow soft softly sob sobbed sobbing sparkle strawberry stubborn sugar sweet sweeter sweetheart sweetly sweetest snug snuggle snuggled snuggly tear tears teary tantrum tutu teacup tame tint tag teddy uni usagi urge undo unseen use used ultra unicorn uwu unfazed utter vanilla valentine velvet vulnerable vague vow void veer vain vanish vanished wuff wry wilt woof wan wafu waffle wagged wagging whimper whimsy whimsical whine whined whinier whining whisker wife wink wander weary xo xi xoxo xeno yume yearn yelp yandere yawn yummy zen zzz zero zeno zephyr".split(" ");
 const add=(t,x)=>{const e=document.createElement(t);e.textContent=x;n.append(e);return e;};
-const out=add("div","");out.className="bub";document.documentElement.append(n);
+const out=add("div","");out.className="nlist";document.documentElement.append(n);
 let run=0;
 async function check(list){try{const me=++run,names=[...new Set(list.map(w=>checkHandle(w)).filter(c=>c.h&&!c.bad).map(c=>c.h))].sort().slice(0,1000);
  out.textContent="";const t=document.createElement("h2"),st=document.createElement("p"),box=document.createElement("section");t.textContent="all handles available 4 u ! ♡";st.textContent="finding them…";out.append(t,st,box);
@@ -4765,6 +4765,6 @@ async function check(list){try{const me=++run,names=[...new Set(list.map(w=>chec
  st.textContent=(found?"":"none free right now")+(failed?` (${failed} couldn't be checked)`:"");}catch(x){out.textContent="something broke: "+x.message;}}
 check(W);})();
 </script>
-<style>#names,#names *{font-family:Gaegu,Quicksand,cursive!important;font-weight:700}#names{font-size:20px}#names .bub h2{font-size:32px}</style>
+<style>#names,#names *{font-family:Gaegu,Quicksand,cursive!important;font-weight:700}#names{font-size:20px}#names .nlist h2{font-size:26px}</style>
 </body>
 </html>
