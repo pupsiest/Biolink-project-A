@@ -1257,7 +1257,7 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
   <div class="sg" data-t="skins"><h3>Skins</h3><div class="scard"><input id="sk-q" type="text" placeholder="search skins..." aria-label="Search skins"><div class="chips" id="sk-f"></div></div><div class="skins" id="sk-grid"></div>
    <div class="scard"><b>My skin</b><label>Background<input type="color" id="my-bg" value="#fde6f5"></label><label>Text<input type="color" id="my-t" value="#8a6a80"></label><label>Accent<input type="color" id="my-a" value="#fbd3ee"></label><button class="pill sbtn solid" id="my-go" type="button">Wear my skin</button></div></div>
   <div class="sg" data-t="skins"><h3>Your desk</h3><div class="scard"><p>What the whole dashboard is made of. “match my skin” recolors the editor to whatever skin you are wearing, so a dark skin gives you a dark editor.</p><div class="chips" id="desk"></div></div></div>
-  <div class="sg" data-t="skins"><h3>Fonts</h3><div class="scard" id="fonts-card"></div></div>
+  <div class="sg" data-t="skins" style="display:none!important"><h3>Fonts</h3><div class="scard" id="fonts-card"></div></div>
   <div class="sg" data-t="skins"><h3>Sounds &amp; particles</h3><div class="scard"><label class="srow"><span><b>Interface sounds</b><small>Soft clicks as you tap things.</small></span><input type="checkbox" class="sw" role="switch" id="d-snd" ></label><label class="srow"><span><b>Dashboard particles</b><small>Small sparkles that drift across the screen.</small></span><input type="checkbox" class="sw" role="switch" id="d-part" ></label></div></div>
   <div class="sg" data-t="skins"><h3>Saving</h3><div class="scard"><p class="note" style="padding:4px 2px">Nothing saves on its own. Changes only go live when you press Save, and you will get a warning if you try to leave with unsaved changes.</p></div></div>
   <div class="sg" data-t="skins"><h3>Status</h3><div class="scard"><input id="st-in" type="text" maxlength="40" placeholder="write your own status..."><div class="chips" id="st-q"></div></div></div>
@@ -4303,7 +4303,7 @@ const q=g.querySelector("#guide-q"),r=g.querySelector("#guide-r");
 const STEPS=[["1. Add your picture, name and bio","profile"],["2. Pick a look and colors","looks"],["3. Add your links","links"],["4. Add music (optional)","music"],["5. Press Save, then View as visitor to check it","save"]];
 const ALSO={picture:"avatar pfp photo",avatar:"picture pfp",bio:"about description",color:"colour theme accent",theme:"skin look color",skin:"theme look",font:"text",music:"song spotify youtube audio",background:"wallpaper bg",password:"login security",link:"url social",discord:"dc widget",roblox:"widget",decor:"sticker gallery",code:"css html",message:"chat privacy dm",handle:"username name url"};
 function all(){const out=[],seen={};["profile","links","looks","sections","decor","entrance","music","code","settings"].forEach(p=>{const box=$("p-"+p);if(!box)return;
- box.querySelectorAll("h2,h3,h4,summary,label").forEach(el=>{const t=([...el.childNodes].map(n=>n.textContent.trim()).find(Boolean)||"").slice(0,40),k=p+t;if(t.length>1&&!seen[k]){seen[k]=1;out.push({p,t,el});}});});return out;}
+ box.querySelectorAll("h2,h3,h4,summary,label").forEach(el=>{if(el.closest('[style*="display:none!important"]'))return;const t=([...el.childNodes].map(n=>n.textContent.trim()).find(Boolean)||"").slice(0,40),k=p+t;if(t.length>1&&!seen[k]){seen[k]=1;out.push({p,t,el});}});});return out;}
 function jump(p,el){g.close();
  if(p==="settings"){openSettings();const s=el&&el.closest(".sg");if(s)setTab(s.dataset.t);}
  else{if(document.body.classList.contains("ez"))$("ezbar").querySelector('[data-v="0"]').click();
@@ -4651,6 +4651,31 @@ function paint(){const c=document.getElementById("pvcard");c.querySelectorAll(".
 const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments);paint();return r;};
 const se=syncEditor;syncEditor=function(){const r=se.apply(this,arguments);rows();return r;};
 rows();renderChoices();renderPreview();
+})();
+</script>
+<style>
+/* calmer dashboard */
+.dtop #logout,#todo{display:none!important}
+.dtop{margin-right:52px}
+#ezbar{align-items:center;gap:0;margin-bottom:12px}
+#ezbar [data-v="1"]{border-radius:999px 0 0 999px}
+#ezbar [data-v="0"]{border-radius:0 999px 999px 0;margin-left:-2px}
+body:not(.collab) #edbar{display:none!important}
+#dock{align-items:center}
+#more{position:relative}
+#more>summary{list-style:none;cursor:pointer}
+#more>summary::-webkit-details-marker{display:none}
+#more>div{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);display:grid;gap:6px;width:max-content}
+</style>
+<script>
+(function(){
+const dock=document.getElementById("dock"),save=document.getElementById("save");if(!dock)return;
+const more=document.createElement("details");more.id="more";
+more.innerHTML='<summary class="pill solid sm" aria-label="Invite, gift and collab">\u2661 more</summary><div></div>';
+const list=more.lastChild;
+[...dock.children].forEach(b=>{if(b===save)return;if(b.textContent.trim()==="Preview")b.remove();else list.append(b);});
+dock.prepend(more);
+document.addEventListener("click",e=>{if(more.open&&(!more.contains(e.target)||list.contains(e.target)))more.open=false;});
 })();
 </script>
 </body>
