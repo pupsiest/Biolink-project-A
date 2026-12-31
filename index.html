@@ -4756,13 +4756,15 @@ const W="absent apathetic awkward arcane adorable adore affection affectionate a
 const add=(t,x)=>{const e=document.createElement(t);e.textContent=x;n.append(e);return e;};
 const out=add("div","");out.className="bub";document.documentElement.append(n);
 let run=0;
-function bubbles(free){const t=document.createElement("h2");t.textContent="all available handles ! ♡";out.append(t);let last="",row;
- for(const h of free){const L=/[a-z]/.test(h[0])?h[0]:"#";if(L!==last){last=L;const l=document.createElement("small");l.textContent=L;row=document.createElement("div");out.append(l,row);}const c=document.createElement("span");c.textContent=h;row.append(c);}}
-async function check(list){try{out.textContent="getting ready…";const me=++run,names=[...new Set(list.map(w=>checkHandle(w)).filter(c=>c.h&&!c.bad).map(c=>c.h))].sort().slice(0,1000),free=[];
- out.textContent="checking…";let failed=0;
- for(let i=0;i<names.length;i+=8){await Promise.all(names.slice(i,i+8).map(async h=>{const r=await sb.rpc("handle_free",{p_handle:h});if(r.error)failed++;else if(r.data)free.push(h);}));if(me!==run)return;out.textContent=`checking ${Math.min(i+8,names.length)} of ${names.length}… ${free.length} free so far`;}
- out.textContent=free.length?"":"none free in that list";if(free.length)bubbles(free.sort());if(failed)out.textContent+=` (${failed} couldn't be checked)`;}catch(x){out.textContent="something broke: "+x.message;}}
+async function check(list){try{const me=++run,names=[...new Set(list.map(w=>checkHandle(w)).filter(c=>c.h&&!c.bad).map(c=>c.h))].sort().slice(0,1000);
+ out.textContent="";const t=document.createElement("h2"),st=document.createElement("p"),box=document.createElement("section");t.textContent="all handles available 4 u ! ♡";st.textContent="finding them…";out.append(t,st,box);
+ let last="",row,found=0,failed=0;
+ for(let i=0;i<names.length;i+=8){const res=await Promise.all(names.slice(i,i+8).map(async h=>{const r=await sb.rpc("handle_free",{p_handle:h});if(r.error){failed++;return null;}return r.data?h:null;}));if(me!==run)return;
+  for(const h of res){if(!h)continue;found++;const L=/[a-z]/.test(h[0])?h[0]:"#";if(L!==last){last=L;const l=document.createElement("small");l.textContent=L;row=document.createElement("div");box.append(l,row);}const c=document.createElement("span");c.textContent=h;row.append(c);}
+  st.textContent=`still looking… ${found} so far`;}
+ st.textContent=(found?"":"none free right now")+(failed?` (${failed} couldn't be checked)`:"");}catch(x){out.textContent="something broke: "+x.message;}}
 check(W);})();
 </script>
+<style>#names,#names *{font-family:Gaegu,Quicksand,cursive!important;font-weight:700}#names{font-size:20px}#names .bub h2{font-size:32px}</style>
 </body>
 </html>
