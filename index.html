@@ -4374,17 +4374,8 @@ const pe=playEntrance;playEntrance=function(){const r=pe.apply(this,arguments),o
  if(o&&a){const d=document.createElement("div");d.className="parts over";d.setAttribute("aria-hidden","true");d.style.pointerEvents="none";
  d.innerHTML=Array.from({length:24},(_,i)=>`<i class="p-${a[i%a.length]}" style="left:${(i*37+11)%96}%;animation-delay:${-(i*.7)%9}s;animation-duration:${7+i%5}s;font-size:${12+i%4*5}px">${col?`<span style="display:block;width:.3em;height:1em;border-radius:1em;transform:rotate(${i*47%180}deg);background:${col[i%col.length]}"></span>`:""}</i>`).join("");o.append(d);}
  return r;};
-const pick=box.querySelector("#cur-pick");
-const shrink=src=>new Promise((ok,no)=>{const m=new Image();m.crossOrigin="anonymous";m.onload=()=>{const c=document.createElement("canvas");c.width=c.height=32;const k=32/Math.max(m.width,m.height);c.getContext("2d").drawImage(m,0,0,m.width*k,m.height*k);try{ok(c.toDataURL());}catch(x){no(x);}};m.onerror=no;m.src=src;});
-const fill=()=>{pick.textContent="";pick.add(new Option(S.curImg?"my picked cursor":"default",""));Object.keys(BG).forEach(k=>pick.add(new Option("badge icon: "+k,"b:"+k)));
- [...new Set([...document.querySelectorAll("#bd-sec img.bi")].map(x=>x.src))].forEach((u,n)=>pick.add(new Option("uploaded icon "+(n+1),"u:"+u)));pick.add(new Option("reset to default","none"));};
-const use=async src=>{try{S.curImg=await shrink(src);S.cur="";paint();fill();}catch(x){toast("Couldn't use that picture");}};
-pick.onfocus=fill;
-pick.onchange=()=>{const v=pick.value;if(v==="none"){S.curImg="";S.cur="";paint();fill();}else if(v.startsWith("b:"))use("data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#e0569d" color="#e0569d">${BG[v.slice(2)]}</svg>`));else if(v)use(v.slice(2));};
-box.querySelector("#cur-up").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>2097152)return toast("2MB max ♡");const r=new FileReader();r.onload=()=>use(r.result);r.readAsDataURL(f);};
-const se2=syncEditor;syncEditor=function(){const r=se2.apply(this,arguments);fill();fs.value=S.fall||"";return r;};
-fill();fs.value=S.fall||"";
-controls();paint();})();
+const se2=syncEditor;syncEditor=function(){const r=se2.apply(this,arguments);fs.value=S.fall||"";return r;};
+fs.value=S.fall||"";})();
 </script>
 <style>
 .pron{display:inline-block;border:1.5px solid currentColor;border-radius:999px;padding:1px 10px;font-size:12px;margin:4px auto}
@@ -4681,6 +4672,90 @@ const list=more.lastChild;
 dock.prepend(more);
 document.addEventListener("click",e=>{if(more.open&&(!more.contains(e.target)||list.contains(e.target)))more.open=false;});
 })();
+</script>
+<style>
+#fonts-card{display:none}
+.sg[data-t="skins"]:has(#fonts-card){display:none!important}
+#pv[data-fname] .pvname,#pv[data-fname] .pvname *{font-family:var(--f-name)!important}
+#pv[data-flink] .plink,#pv[data-flink] .plink *{font-family:var(--f-link)!important}
+#pv[data-ffoot] .pvnote{font-family:var(--f-foot)!important}
+.fc-part{display:block;width:100%;background:none;border:2px dashed transparent;border-radius:14px;padding:6px;cursor:pointer}
+.fc-part[aria-pressed=true],.fc-shelf button[aria-pressed=true]{border-color:currentColor}
+.fc-shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.fc-shelf button{border:2px solid transparent;border-radius:18px;padding:8px 2px;background:rgba(160,130,220,.14);overflow:hidden;font-size:11px;cursor:pointer}
+.fc-shelf button:nth-child(odd){rotate:-2deg}.fc-shelf button:nth-child(even){rotate:2deg}
+.fc-shelf b{display:block;font-weight:400;font-size:22px}
+</style>
+<script>
+(()=>{const anchor=document.getElementById("fonts");if(!anchor)return;
+const wrap=document.createElement("div");anchor.parentNode.append(wrap);
+let cur="fdisp";
+const fam=k=>k==="font"?FONTS[S.font]:S[k];
+const draw=()=>{wrap.innerHTML='<p class="note">font closet ♡ tap a part, then pick its outfit</p>'+[["fdisp","headings ♡",26],["font","a little about me",16],["flab","guestbook ✿ diary ✿ gallery",12],["fname","your name ♡",28],["flink","♡ a link button",15],["ffoot","tiny footnote",11]].map(([k,t,z])=>`<button type="button" class="fc-part" data-p="${k}" aria-pressed="${k===cur}" style="font-size:${z}px;font-family:'${fam(k)||"inherit"}'">${t}</button>`).join("")+'<div class="fc-shelf">'+Object.entries(FONTS).map(([k,n])=>`<button type="button" data-f="${k}" aria-pressed="${fam(cur)===n}"><b style="font-family:'${n}'">Aa</b>${String(n).startsWith("fp")?"custom":n}</button>`).join("")+"</div>";};
+const apply=()=>{const p=document.getElementById("pv");[["fdisp","--f-disp"],["flab","--f-lab"],["fname","--f-name"],["flink","--f-link"],["ffoot","--f-foot"]].forEach(([k,v])=>{p.toggleAttribute("data-"+k,!!S[k]);if(S[k])p.style.setProperty(v,`"${S[k]}",sans-serif`);else p.style.removeProperty(v);});};
+const old=renderPreview;renderPreview=function(){const r=old.apply(this,arguments);apply();draw();return r;};
+wrap.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.p){cur=b.dataset.p;draw();return;}
+if(cur==="font"){S.font=b.dataset.f;renderChoices();}else S[cur]=FONTS[b.dataset.f];renderPreview();};
+apply();draw();})();
+</script>
+<style>
+.stk{position:absolute;z-index:6;height:auto;translate:-50% -50%;pointer-events:none;-webkit-user-select:none;user-select:none}
+body:not(.public):not(.visiting) .stk{pointer-events:auto;touch-action:none;cursor:grab}
+.ent .efall{position:absolute;top:-30px;pointer-events:none;animation:efall linear infinite}
+@keyframes efall{to{top:105%;rotate:200deg}}
+#xt select,#xt input{font:inherit;margin:4px 0;max-width:100%}
+</style>
+<script>
+(()=>{const a=document.getElementById("fonts");if(!a)return;
+const box=document.createElement("div");box.id="xt";a.parentNode.append(box);
+box.innerHTML='<p class="note">♡ cursor + stickers</p><label>cursor (computers) <select id="cur-pick"></select></label><br><label>or upload your own (max 2MB) <input type="file" id="cur-up" accept="image/png,image/gif,image/webp,image/jpeg"></label><br><label>add a sticker (png, max 2MB) <input type="file" id="stk-up" accept="image/png,image/gif,image/webp"></label><div id="stk-list"></div>';
+const list=box.querySelector("#stk-list");
+const stickers=()=>Array.isArray(S.stk)?S.stk:(S.stk=[]);
+function paint(){
+ document.body.style.cursor=S.curImg?`url("${encodeURI(decodeURI(S.curImg))}") 4 4, auto`:"";
+ const card=document.querySelector("#pv .pvcard");if(!card)return;
+ card.querySelectorAll(".stk").forEach(x=>x.remove());
+ stickers().forEach(s=>{const m=new Image();m.className="stk";m.alt="";m.src=s.u;m.style.cssText=`left:${+s.x}%;top:${+s.y}%;width:${+s.w}px`;card.append(m);
+  m.onpointerdown=e=>{if(visiting||document.body.classList.contains("public"))return;e.preventDefault();m.setPointerCapture(e.pointerId);
+   m.onpointermove=v=>{const r=card.getBoundingClientRect(),clamp=n=>Math.max(0,Math.min(100,n));s.x=clamp((v.clientX-r.left)/r.width*100);s.y=clamp((v.clientY-r.top)/r.height*100);m.style.left=s.x+"%";m.style.top=s.y+"%";};
+   m.onpointerup=m.onpointercancel=()=>{m.onpointermove=null;document.getElementById("dash").dispatchEvent(new Event("change"));};};});
+}
+function controls(){
+ list.textContent="";
+ stickers().forEach((s,n)=>{const row=document.createElement("div");row.append(`sticker ${n+1} `);
+  const z=document.createElement("input");z.type="range";z.min=30;z.max=240;z.value=s.w;z.oninput=()=>{s.w=+z.value;paint();};
+  const x=document.createElement("button");x.type="button";x.textContent="remove";x.onclick=()=>{stickers().splice(n,1);paint();controls();};
+  row.append(z,x);list.append(row);});
+}
+box.querySelector("#stk-up").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ if(f.size>2097152||!/^image\/(png|gif|webp)$/.test(f.type))return toast("Use a png, gif or webp under 2MB ♡");
+ if(stickers().length>=10)return toast("10 stickers max ♡");
+ const r=new FileReader();r.onload=()=>{stickers().push({u:r.result,x:50,y:15,w:90});paint();controls();};r.readAsDataURL(f);};
+const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments);paint();return r;};
+const se=syncEditor;syncEditor=function(){const r=se.apply(this,arguments);controls();paint();return r;};
+const pick=box.querySelector("#cur-pick");
+const shrink=src=>new Promise((ok,no)=>{const m=new Image();m.crossOrigin="anonymous";m.onload=()=>{const c=document.createElement("canvas");c.width=c.height=32;const k=32/Math.max(m.width,m.height);c.getContext("2d").drawImage(m,0,0,m.width*k,m.height*k);try{ok(c.toDataURL());}catch(x){no(x);}};m.onerror=no;m.src=src;});
+const fill=()=>{pick.textContent="";pick.add(new Option(S.curImg?"my picked cursor":"default",""));Object.keys(BG).forEach(k=>pick.add(new Option("badge icon: "+k,"b:"+k)));
+ [...new Set([...document.querySelectorAll("#bd-sec img.bi")].map(x=>x.src))].forEach((u,n)=>pick.add(new Option("uploaded icon "+(n+1),"u:"+u)));pick.add(new Option("reset to default","none"));};
+const use=async src=>{try{S.curImg=await shrink(src);S.cur="";paint();fill();}catch(x){toast("Couldn't use that picture");}};
+pick.onfocus=fill;
+pick.onchange=()=>{const v=pick.value;if(v==="none"){S.curImg="";S.cur="";paint();fill();}else if(v.startsWith("b:"))use("data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#e0569d" color="#e0569d">${BG[v.slice(2)]}</svg>`));else if(v)use(v.slice(2));};
+box.querySelector("#cur-up").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>2097152)return toast("2MB max ♡");const r=new FileReader();r.onload=()=>use(r.result);r.readAsDataURL(f);};
+const se3=syncEditor;syncEditor=function(){const r=se3.apply(this,arguments);fill();return r;};fill();
+controls();paint();})();
+</script>
+<style>#names{overflow:auto;place-content:safe center}#names button,#names textarea{font:inherit;color:inherit;border:2px solid #efb6d6;border-radius:22px;background:#fff;padding:10px 16px}</style>
+<script>
+(()=>{const n=document.getElementById("names");if(!n)return;
+const W="absent apathetic awkward arcane adorable adore affection affectionate angel angelic apricot attached attach awh awe achoo amour blunt bare bitter brief bleak beg begged begging boy bad bab babe baby babydoll ballerina bandage berry biscuit bite blanket blonde blossom blush bonbon bow bows bouquet bounce bunny bun buttercup butterfly bland blue brazen cage caged cake cakepop candy candie care careful caress cat catgirl cherub chibi chiikawa chocolate chu cinnamon clingy collar collared comfy comfort cookie cottoncandy coquette cozy cradle crybaby cuddle cuddled cuddly cupcake curly cute cutely cuter cutest dainty darling dear dearly delicate desire desired diary ditsy doll dolly doe dove drowsy docile dream dreamy earnest eclair elf elfin ethereal envy echo ego edge embrace euphoria enamored embellish endearing enchant enchanting envelope evanescent fawn fae feminine floral flower fluffy fond fool foolish fragile faint frill frilled frilly froufrou flutter flan gentle gently glee gf giggle girlfriend girl glimmer glitter glossy gyaru gloom gloomy hai hei halo haze heart hehe hime hiccup hiya holdable honey hug hugs hugged hugging huggable itty idle itsy innocent innocence innocently immoral jelly jellybean jewel jingle joy juicy jam jammy jester jitter kit kuma kid kiddy kiss kisses kiwi kandy kin kawaii kind kitten kitty kogal kurousa lull lyre lush lace laced lacy lamb loom lilac little lolita love lover loved lovely lullaby locket lucid lurk lapse linger mew mini maid marshmallow mitten meow meowed meowing maiden minty milkshake milk miniature moe muffin mwah muse mellow mirage no nu nuh net nap naps null noir nod needle nurturing numb naive naively needy neko nekomimi nibble nightie nosy nurse nursery nymph nymphic nya nyan nuzzle nuzzled nectar nervous niche paci pacifier pajamas pamper panda parfait pastel pastry pats paws peach pearl pearls petal petite pigtail pink pillow plush plushie polka-dot precious pretty princess puffy pure purely purr pounce parasol pancake pixie phantom quaint quiet quietly quiver quirk quote quota quartz query ruff runt rogue rue rift rabbit regret regretting randoseru ribbon romance romantic rose rosy ruffle ruffled sad satin snout sulk sulky sigh smug snooze snoozy shiver slumber swan sherbet sprinkle sensitive shimmer shirousa shortcake shy shyly silky silly skirt sleepy slobber small smile sniffle sniffled sniffling snore snored snoring snow soft softly sob sobbed sobbing sparkle strawberry stubborn sugar sweet sweeter sweetheart sweetly sweetest snug snuggle snuggled snuggly tear tears teary tantrum tutu teacup tame tint tag teddy uni usagi urge undo unseen use used ultra unicorn uwu unfazed utter vanilla valentine velvet vulnerable vague vow void veer vain vanish vanished wuff wry wilt woof wan wafu waffle wagged wagging whimper whimsy whimsical whine whined whinier whining whisker wife wink wander weary xo xi xoxo xeno yume yearn yelp yandere yawn yummy zen zzz zero zeno zephyr".split(" ");
+const add=(t,x)=>{const e=document.createElement(t);e.textContent=x;n.append(e);return e;};
+const go=add("button","discovery ♡"),own=add("textarea",""),mine=add("button","check my list"),out=add("div","");own.placeholder="or paste your own names";out.style.maxWidth="420px";
+let run=0;
+async function check(list){const me=++run,names=[...new Set(list.map(w=>checkHandle(w)).filter(c=>c.h&&!c.bad).map(c=>c.h))].sort().slice(0,1000),free=[];
+ out.textContent="checking…";let failed=0;
+ for(let i=0;i<names.length;i+=8){await Promise.all(names.slice(i,i+8).map(async h=>{const r=await sb.rpc("handle_free",{p_handle:h});if(r.error)failed++;else if(r.data)free.push(h);}));if(me!==run)return;}
+ out.textContent=free.length?free.sort().map(h=>"@"+h).join("  ·  "):"none free in that list";if(failed)out.textContent+=` (${failed} couldn't be checked)`;}
+go.onclick=()=>check(W);mine.onclick=()=>check(own.value.split(/[\s,]+/).filter(Boolean));})();
 </script>
 </body>
 </html>
