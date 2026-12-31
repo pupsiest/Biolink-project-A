@@ -4776,5 +4776,29 @@ const b=make("button","♡ invite",async()=>{if(!ME||visiting)return toast("Log 
  d.append(make("button","close",()=>d.close()));d.showModal();});
 b.className="pill solid sm";s.before(b);})();
 </script>
+<dialog id="tr" style="border:2px solid #efb6d6;border-radius:24px;padding:20px;background:#fff;color:#6b4560;text-align:center;width:min(340px,88vw)"></dialog>
+<script>
+(()=>{const s=document.getElementById("save"),d=document.getElementById("tr");if(!s||!d)return;
+const el=(t,x,p,f)=>{const e=document.createElement(t);e.textContent=x;if(f){e.type="button";e.className="pill ghost sm";e.onclick=f;}p.append(e);return e;};
+const pick=(list,p)=>{const q=el("select","",p);for(const[v,t]of list)q.add(new Option(t,v));return q;};
+const run=async(n,a)=>{const r=await sb.rpc(n,a);if(r.error){toast(r.error.message);return false;}return true;};
+async function open(quiet){
+ if(!ME||visiting)return quiet||toast("Log in first");
+ const [o,h]=await Promise.all([sb.from("handle_offers").select("*"),sb.from("handles").select("handle").eq("user_id",ME.id)]);
+ if(o.error||h.error)return quiet||toast((o.error||h.error).message);
+ const inc=o.data.filter(x=>x.recipient===ME.id);if(quiet&&!inc.length)return;
+ const mine=h.data.map(x=>x.handle),looks=[["fresh","start fresh"],[ME.handle,"copy my main look"],...mine.map(x=>[x,"copy @"+x])];
+ d.textContent="";el("h3","♡ gift / trade",d);
+ for(const x of inc){const r=el("div","",d);el("p",x.want?`trade: you get @${x.give}, they get your @${x.want}`:`a gift for you: @${x.give} ♡`,r);const l=pick(looks,r);
+  el("button","accept",r,async()=>{if(await run("answer_offer",{p_id:x.id,p_accept:true,p_look:l.value}))location.reload();});
+  el("button","no thanks",r,async()=>{if(await run("answer_offer",{p_id:x.id,p_accept:false}))open();});}
+ for(const x of o.data.filter(x=>x.sender===ME.id)){const r=el("p",`waiting: @${x.give} `,d);el("button","cancel",r,async()=>{if(await run("answer_offer",{p_id:x.id,p_accept:false}))open();});}
+ if(mine.length){el("p","send one of your handles",d);const g=pick(mine.map(x=>[x,"@"+x]),d),to=el("input","",d),w=el("input","",d);to.placeholder="to who? (handle)";w.placeholder="trade for (empty = gift)";
+  el("p","if trading, your new one should:",d);const l=pick(looks,d);
+  el("button","send ♡",d,async()=>{const c=v=>v.trim().toLowerCase().replace(/^@/,"");if(!confirm("Send @"+g.value+"? If they accept, it's theirs."))return;if(await run("offer_handle",{p_give:g.value,p_to:c(to.value),p_want:c(w.value),p_look:l.value}))open();});}
+ el("button","close",d,()=>d.close());if(!d.open)d.showModal();}
+const b=el("button","♡ gift",s.parentNode,()=>open());b.className="pill solid sm";s.before(b);
+let tries=0;const t=setInterval(()=>{if(ME){clearInterval(t);open(true);}else if(++tries>20)clearInterval(t);},1000);})();
+</script>
 </body>
 </html>
