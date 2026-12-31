@@ -4659,5 +4659,54 @@ save.onclick=async function(){
  if(await call("key_save",{p_id:held.id,p_page:pg})){toast("Saved to @"+held.h+" ♡");editPage(held.back);held=null;}};
 })();
 </script>
+<style>
+.stk{position:absolute;z-index:6;height:auto;translate:-50% -50%;pointer-events:none;-webkit-user-select:none;user-select:none}
+body:not(.public):not(.visiting) .stk{pointer-events:auto;touch-action:none;cursor:grab}
+.ent .efall{position:absolute;top:-30px;pointer-events:none;animation:efall linear infinite}
+@keyframes efall{to{top:105%;rotate:200deg}}
+html[data-sc]{scrollbar-color:var(--sc) transparent}
+html[data-sc] ::-webkit-scrollbar{width:9px}html[data-sc] ::-webkit-scrollbar-thumb{background:var(--sc);border-radius:9px}
+#xt select,#xt input{font:inherit;margin:4px 0;max-width:100%}
+</style>
+<script>
+(()=>{const a=document.getElementById("fonts");if(!a)return;
+const box=document.createElement("div");box.id="xt";a.parentNode.append(box);
+const SH={"":"off",heart:"♡",star:"☆",flower:"✿",bone:"🦴",bow:"🎀"};
+const opts=Object.entries(SH).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+box.innerHTML=`<p class="note">♡ cute extras</p><label>cursor (computers) <select data-k="cur">${opts}</select></label><br><label>falling on entrance <select data-k="fall">${opts}</select></label><br><label><input type="checkbox" data-k="scroll"> pink scrollbar</label><br><label>add a sticker (png, max 2MB) <input type="file" id="stk-up" accept="image/png,image/gif,image/webp"></label><div id="stk-list"></div>`;
+const list=box.querySelector("#stk-list");
+const stickers=()=>Array.isArray(S.stk)?S.stk:(S.stk=[]);
+function paint(){
+ const h=document.documentElement,c=SH[S.cur]&&S.cur?SH[S.cur]:"";
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><text x="2" y="22" font-size="24" fill="#e0569d">${c}</text></svg>`;
+ document.body.style.cursor=c?`url("data:image/svg+xml,${encodeURIComponent(svg)}") 4 4, auto`:"";
+ h.toggleAttribute("data-sc",!!S.scroll);h.style.setProperty("--sc","#f0a6cf");
+ const card=document.querySelector("#pv .pvcard");if(!card)return;
+ card.querySelectorAll(".stk").forEach(x=>x.remove());
+ stickers().forEach(s=>{const m=new Image();m.className="stk";m.alt="";m.src=s.u;m.style.cssText=`left:${+s.x}%;top:${+s.y}%;width:${+s.w}px`;card.append(m);
+  m.onpointerdown=e=>{if(visiting||document.body.classList.contains("public"))return;e.preventDefault();m.setPointerCapture(e.pointerId);
+   m.onpointermove=v=>{const r=card.getBoundingClientRect(),clamp=n=>Math.max(0,Math.min(100,n));s.x=clamp((v.clientX-r.left)/r.width*100);s.y=clamp((v.clientY-r.top)/r.height*100);m.style.left=s.x+"%";m.style.top=s.y+"%";};
+   m.onpointerup=m.onpointercancel=()=>{m.onpointermove=null;document.getElementById("dash").dispatchEvent(new Event("change"));};};});
+}
+function controls(){
+ box.querySelectorAll("[data-k]").forEach(i=>{if(i.type==="checkbox")i.checked=!!S[i.dataset.k];else i.value=S[i.dataset.k]||"";});
+ list.textContent="";
+ stickers().forEach((s,n)=>{const row=document.createElement("div");row.append(`sticker ${n+1} `);
+  const z=document.createElement("input");z.type="range";z.min=30;z.max=240;z.value=s.w;z.oninput=()=>{s.w=+z.value;paint();};
+  const x=document.createElement("button");x.type="button";x.textContent="remove";x.onclick=()=>{stickers().splice(n,1);paint();controls();};
+  row.append(z,x);list.append(row);});
+}
+box.addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.type==="checkbox"?e.target.checked:e.target.value;paint();});
+box.querySelector("#stk-up").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ if(f.size>2097152||!/^image\/(png|gif|webp)$/.test(f.type))return toast("Use a png, gif or webp under 2MB ♡");
+ if(stickers().length>=10)return toast("10 stickers max ♡");
+ const r=new FileReader();r.onload=()=>{stickers().push({u:r.result,x:50,y:15,w:90});paint();controls();};r.readAsDataURL(f);};
+const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments);paint();return r;};
+const se=syncEditor;syncEditor=function(){const r=se.apply(this,arguments);controls();paint();return r;};
+const pe=playEntrance;playEntrance=function(){const r=pe.apply(this,arguments),o=document.querySelector("#pv .ent");
+ if(o&&S.fall&&SH[S.fall])for(let i=0;i<18;i++){const p=document.createElement("span");p.className="efall";p.textContent=SH[S.fall];p.style.cssText=`left:${Math.random()*95}%;font-size:${14+Math.random()*16}px;animation-duration:${4+Math.random()*5}s;animation-delay:-${Math.random()*8}s`;o.append(p);}
+ return r;};
+controls();paint();})();
+</script>
 </body>
 </html>
