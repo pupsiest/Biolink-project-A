@@ -1,1 +1,1 @@
-{"rewrites":[{"source":"/:h([^./]+)","destination":"/api/page?h=:h"}]}
+{"rewrites":[{"source":"/names","destination":"/index.html"},{"source":"/:h([^./]+)","destination":"/api/page?h=:h"}]}

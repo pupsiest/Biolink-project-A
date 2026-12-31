@@ -4708,5 +4708,24 @@ const pe=playEntrance;playEntrance=function(){const r=pe.apply(this,arguments),o
  return r;};
 controls();paint();})();
 </script>
+<style>
+.pron{display:inline-block;border:1.5px solid currentColor;border-radius:999px;padding:1px 10px;font-size:12px;margin:4px auto}
+#names{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;gap:10px;text-align:center;padding:24px;background:#fdeef7;color:#6b4560}
+#names input,#names a{font:inherit;color:inherit;border:2px solid #efb6d6;border-radius:999px;background:#fff;padding:10px 16px;text-align:center}
+</style>
+<script>
+(()=>{const a=document.getElementById("fonts");
+if(a){const box=document.createElement("label");box.textContent="pronoun badge ";const i=document.createElement("input");i.maxLength=24;i.placeholder="she/her, he/they...";box.append(i);a.parentNode.append(box);
+ i.oninput=()=>{S.pron=i.value;renderPreview();};
+ const se=syncEditor;syncEditor=function(){const r=se.apply(this,arguments);i.value=S.pron||"";return r;};}
+const paint=()=>{const pv=document.getElementById("pv");pv.querySelectorAll(".pron").forEach(x=>x.remove());const n=pv.querySelector(".pvname");if(!n||!S.pron)return;const w=document.createElement("div"),b=document.createElement("span");w.style.textAlign="inherit";b.className="pron";b.textContent=String(S.pron).slice(0,24);w.className="pron-wrap";w.append(b);n.parentNode.querySelectorAll(".pron-wrap").forEach(x=>x.remove());n.after(w);};
+const rp=renderPreview;renderPreview=function(){const r=rp.apply(this,arguments);paint();return r;};paint();
+if(!/^\/names\/?$/.test(location.pathname))return;
+const d=document.createElement("div");d.id="names";d.innerHTML='<h2>is your name free? ♡</h2><input placeholder="type a handle" maxlength="20" autocapitalize="off"><div role="status"></div><a href="/">back home</a>';document.body.append(d);
+const inp=d.querySelector("input"),out=d.querySelector("[role=status]");let t,n=0;
+inp.oninput=()=>{clearTimeout(t);const mine=++n;out.textContent="";t=setTimeout(async()=>{const c=checkHandle(inp.value);if(!c.h)return;if(c.bad){out.textContent=c.msg;return;}out.textContent="checking…";
+ const r=await sb.rpc("handle_free",{p_handle:c.h});if(mine!==n)return;out.textContent=r.error?"couldn't check, try again":r.data?`@${c.h} is free ♡`:`@${c.h} is taken`;},400);};
+})();
+</script>
 </body>
 </html>
