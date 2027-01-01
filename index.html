@@ -3199,6 +3199,11 @@ $("n-chat").onchange=async e=>{if(ME){await sb.from("profiles").update({chat_ope
 function isMine(owner,h){try{if(ME&&ME.id===owner.id)return true;const m=JSON.parse(localStorage.getItem("needy_mine")||"[]");return m.includes(h)||m.includes(owner.handle);}catch(_){return false;}}
 /* count a visitor at most once per page every 30 minutes, so refreshing doesn't pump the view count */
 function seenRecently(h){try{const k="needy_seen_"+h,t=+localStorage.getItem(k)||0,n=Date.now();if(n-t<18e5)return true;localStorage.setItem(k,n);return false;}catch(_){return false;}}
+/* logged-out likes: after a liked page is opened 3 times, this browser can like it again */
+function likeReset(h){if(!localStorage.getItem("needy_like_"+h))return;const n=(+localStorage.getItem("needy_opens_"+h)||0)+1;
+ if(n<3)return localStorage.setItem("needy_opens_"+h,n);
+ localStorage.removeItem("needy_like_"+h);localStorage.removeItem("needy_opens_"+h);localStorage.setItem("needy_lvid_"+h,crypto.randomUUID());}
+function likeVid(){try{return localStorage.getItem("needy_lvid_"+window.PUBH)||vid();}catch(x){return vid();}}
 function vid(){try{let v=localStorage.getItem("needy_vid");if(!v){v=crypto.randomUUID();localStorage.setItem("needy_vid",v);}return v;}catch(x){return "anon-"+Math.random().toString(36).slice(2);}}
 function bootR(){if(window._r&&!window._rd){window._rd=1;bootDone();}}
 async function route(){try{await _route();}finally{bootR();}}
@@ -3221,7 +3226,7 @@ async function _route(){const h=pathH();if(!isHandle(h))return;
  try{if(S.ent&&S.ent.on)playEntrance();else autoStart();}catch(x){}
  window.PUBH=owner.handle;
  if(ME){const r=await sb.from("page_likes").select("page").eq("page",owner.id);S._liked=!!(r.data&&r.data.length);const fr=await sb.from("follows").select("handle").eq("follower",ME.id).eq("handle",owner.handle);S._fol=!!(fr.data&&fr.data.length);renderPreview();}
- else{try{if(localStorage.getItem("needy_like_"+window.PUBH)){S._liked=true;renderPreview();}}catch(_){}}
+ else{try{likeReset(window.PUBH);if(localStorage.getItem("needy_like_"+window.PUBH)){S._liked=true;renderPreview();}}catch(_){}}
 }
 $("pv").addEventListener("click",async e=>{const b=e.target.closest("[data-follow]");if(!b||!ME||!window.PUBH)return;
  const on=!S._fol,r=on?await sb.from("follows").insert({follower:ME.id,handle:window.PUBH}):await sb.from("follows").delete().eq("follower",ME.id).eq("handle",window.PUBH);
@@ -3235,7 +3240,7 @@ async function openFollowing(){if(!ME)return toast("Log in first");
 $("pv").addEventListener("click",async e=>{const b=e.target.closest("[data-like]");if(!b)return;
  if(!document.body.classList.contains("public"))return toast("Visitors tap this to like your page ♡");
  const guest=!ME;
- const r=guest?await sb.rpc("toggle_like_guest",{p_handle:window.PUBH,p_visitor:vid()}):await sb.rpc("toggle_like",{p_handle:window.PUBH});
+ const r=guest?await sb.rpc("toggle_like_guest",{p_handle:window.PUBH,p_visitor:likeVid()}):await sb.rpc("toggle_like",{p_handle:window.PUBH});
  if(r.error){console.error("like:",r.error.message);return toast(guest?"Likes without an account aren't switched on yet ♡":r.error.message);}
  if(guest){try{r.data?localStorage.setItem("needy_like_"+window.PUBH,"1"):localStorage.removeItem("needy_like_"+window.PUBH);}catch(_){}}
  S._liked=r.data;S.likes=Math.max(0,(S.likes||0)+(r.data?1:-1));renderPreview();});
