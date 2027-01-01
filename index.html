@@ -591,8 +591,8 @@ body.visiting .edbar{display:none!important}
 .stcard.me{background:color-mix(in srgb,var(--da) 30%,transparent);border-color:var(--da)}
 .stcard .ink{width:34px;height:34px;transform:rotate(var(--r))}
 .stopen{justify-self:center}
-.stgrid .ink,#stdlg .ink{color:var(--dt,var(--ink))}
-@supports (color:hsl(from red h s l)){.stgrid .ink,#stdlg .ink{color:hsl(from var(--da,var(--rose)) h 70% 66%)}}
+.stgrid .ink,#stdlg .ink,#stbox .ink{color:var(--da,var(--rose))}
+@supports (color:hsl(from red h s min(l,66))){.stgrid .ink,#stdlg .ink,#stbox .ink{color:hsl(from var(--da,var(--rose)) h s min(l,66))}}
 #stdlg{--da:var(--rose);padding:16px;width:min(92vw,380px)}
 #stdlg[open]{display:grid;gap:10px}
 .stbig{display:grid;justify-items:center;align-content:end;min-height:120px;font-weight:700}.stbig .ink{width:90px;height:90px}
@@ -2594,7 +2594,7 @@ function pOrder(){const o=(Array.isArray(S.porder)?S.porder:[]).filter(k=>Object
 function renderOrder(){const row=(name,on,tog,key,i,n)=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0">${esc(name)}</span>${tog?`<button type="button" class="pill sm ${on?"solid":"ghost"}" data-otog="${key}" aria-pressed="${on}">${on?"on":"off"}</button>`:""}<button type="button" class="ibtn" data-omv="${key}" data-d="-1" aria-label="Move ${esc(name)} up"${i?"":" disabled"}>↑</button><button type="button" class="ibtn" data-omv="${key}" data-d="1" aria-label="Move ${esc(name)} down"${i<n-1?"":" disabled"}>↓</button></div>`;
  const P=pOrder(),I=S.deco.items;
  $("dorder").innerHTML=`<div class="lbl">On my card</div>`+P.map((k,i)=>row(cardNames()[k],S.sec[k]!==false,k in S.sec||k==="badges"||k==="code","p:"+k,i,P.length)).join("")+`<div class="lbl">Extra sections</div>`+I.map((x,i)=>row(x.title,x.on,true,"d:"+x.id,i,I.length)).join("");
- const has=I.some(x=>x.type==="stamps");$("stbox").classList.toggle("hidden",!has);
+ const has=I.some(x=>x.type==="stamps");$("stbox").classList.toggle("hidden",!has);$("stbox").style.setProperty("--da",I.find(x=>x.type==="stamps")?.c.acc||S.accent);
  if(has){if(S.pid&&!STC[stk()]){STC[stk()]=[];loadStamps();}$("stbox").innerHTML=`<h3>my stamp studio ✿</h3>`+stStudio();}}
 $("p-decor").addEventListener("click",e=>{const b=e.target.closest("[data-otog],[data-omv]");if(!b)return;const[t,k]=(b.dataset.otog||b.dataset.omv).split(":"),L=t==="p"?pOrder():S.deco.items,i=t==="p"?L.indexOf(k):L.findIndex(x=>x.id===k);
  if(b.dataset.otog){if(t==="p"){S.sec[k]=S.sec[k]===false;document.querySelectorAll("[data-sec]").forEach(c=>c.checked=S.sec[c.dataset.sec]);}else L[i].on=!L[i].on;}
