@@ -572,7 +572,8 @@ body.visiting .edbar{display:none!important}
 @media(prefers-reduced-motion:reduce){.ink g{animation:none}}
 .ink .fill .out{fill:currentColor;fill-opacity:.45}
 .dbox{display:grid;gap:10px;border:2px dashed var(--rose);border-radius:22px;padding:14px}.dbox.hidden{display:none}.stopt{display:grid;justify-items:center;border:2px solid transparent;border-radius:16px;background:none;color:inherit;padding:4px;min-width:64px;cursor:pointer}.stopt[aria-pressed=true],[data-ssel][aria-pressed=true]{border:2px solid var(--rose);border-radius:16px}.stcol{display:flex;align-items:center;gap:8px}.stcol input[type=color]{width:44px;height:44px;border-radius:50%;padding:3px}
-.stpick{border:0;background:none;padding:0;color:inherit;cursor:pointer}.ststudio{display:grid;gap:8px}
+@media (prefers-reduced-motion:reduce){.ink g{animation:none!important}}
+.stpick[data-arm]{outline:2px solid currentColor;border-radius:12px}.stpick{border:0;background:none;padding:0;color:inherit;cursor:pointer}.ststudio{display:grid;gap:8px}
 .dsec{--db:rgba(255,255,255,.7);--dt:var(--pt);--da:var(--pa);background:var(--db);color:var(--dt);border-radius:20px;padding:14px;display:grid;gap:10px;border:2px solid color-mix(in srgb,var(--da) 45%,transparent)}
 .dhead{display:flex;align-items:center;gap:10px}
 .dlab{font-size:.78rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.85;white-space:nowrap}
@@ -2444,7 +2445,7 @@ const stRing=o=>{const c=(r,x='')=>'<circle cx="20" cy="20" r="'+r+'" fill="none
 const STC={},STB=["dashed","solid","dotted","double","scallop","none"],STA=["still","bob","wiggle","pulse","spin"];let stOpen=false;
 const stLook=(l,k)=>{l=l||{};const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;return{k:Object.hasOwn(ART,k)?k:"paw",border:STB.includes(l.border)?l.border:"dashed",anim:STA.includes(l.anim)?l.anim:"still",style:l.style==="filled"?"filled":"outline",fg:hex(l.fg,""),bg:hex(l.bg,"")};};
 const stSvg=(k,l)=>{const o=stLook(l,k);return `<svg class="ink" viewBox="-2 -2 44 44" role="img" aria-label="${o.k} stamp" style="${o.fg?"color:"+o.fg:""};--card:${o.bg||"transparent"}"><circle cx="20" cy="20" r="18" style="fill:${o.bg||"none"}"/>${stRing(o)}<g class="${o.anim}${o.style==="filled"?" fill":""}">${ART[o.k]}</g></svg>`;};
-let stSel="";
+let stSel="",stPage=0;
 function stStudio(){const L=STC[stk()]||[];if(!L.length)return `<p class="note">No stamps yet.</p>`;
  const m=L.find(x=>x.author===stSel)||L[0];stSel=m.author;const o=stLook(m.look,m.icon),acc=/^#[0-9a-f]{6}$/i.test(S.accent)?S.accent:"#e66a9c";
  const row=(n,h)=>`<div><div class="lbl">${n}</div><div class="chips">${h}</div></div>`,
@@ -2457,12 +2458,13 @@ async function saveLook(look,author){let q=sb.from("page_stamps").update({look})
  const r=await q;if(r.error)return toast(r.error.message);await loadStamps();}
 function setStamp(key,v){const m=(STC[stk()]||[]).find(x=>x.author===stSel);if(m)saveLook({...m.look,[key]:v},m.author);}
 $("p-decor").addEventListener("click",e=>{const b=e.target.closest("[data-sl],[data-ssel],[data-sa]");if(!b)return;const d=b.dataset;
- if(d.ssel){stSel=d.ssel;return renderDecoEd();}if(d.sl)return setStamp(...d.sl.split(":"));
+ if(d.ssel){stSel=d.ssel;return renderDecoEd();}
+ if(d.sa&&!d.arm){b.dataset.arm="1";b.textContent="tap again to confirm";return;}if(d.sl)return setStamp(...d.sl.split(":"));
  const m=(STC[stk()]||[]).find(x=>x.author===stSel);if(d.sa==="del")return delStamp(stSel);if(d.sa==="theme")return saveLook({});if(m)saveLook(m.look||{});});
 $("p-decor").addEventListener("change",e=>{if(e.target.dataset.sc)setStamp(e.target.dataset.sc,e.target.value);});
 const stk=()=>S.pid+"|"+(gbH(S.handle)||"");
 async function loadStamps(){const k=stk(),[page,handle]=k.split("|");
- const r=await sb.from("page_stamps").select("author,stamper,icon,look").eq("page",page).eq("handle",handle).order("created_at",{ascending:false}).limit(60);
+ const r=await sb.from("page_stamps").select("author,stamper,icon,look,created_at").eq("page",page).eq("handle",handle).order("created_at",{ascending:false}).limit(60);
  if(r.error)return;STC[k]=r.data;renderDeco();renderDecoEd();}
 async function delStamp(a){const r=await sb.from("page_stamps").delete().eq("page",S.pid).eq("handle",gbH(S.handle)||"").eq("author",a);if(r.error)return toast(r.error.message);await loadStamps();}
 async function addStamp(icon){if(!S.pid)return toast("Preview only ♡");
@@ -2487,7 +2489,8 @@ function decoHTML(){
   else if(it.type==="text")b=head()+`<div class="dbody">${esc(o.body)}</div>`;
   else if(it.type==="currently"){const r=o.rows.filter(x=>x.v.trim());b=head()+(r.length?`<div class="dcur">${r.map(x=>`<div><b>${esc(x.k)}</b><span>${esc(x.v)}</span></div>`).join("")}</div>`:`<div class="dnote">nothing here yet</div>`);}
   else if(it.type==="stamps"){const k=stk(),L=S.pid?STC[k]||[]:[];if(S.pid&&!STC[k]){STC[k]=[];loadStamps();}
-   b=head()+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;text-align:center">${L.map(x=>`<div style="min-width:0;overflow-wrap:anywhere">${stSvg(x.icon,x.look)}<br><small>@${esc(x.stamper)}</small></div>`).join("")}</div>`
+   b=head()+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;text-align:center">${L.slice((stPage=Math.min(stPage,Math.max(0,Math.ceil(L.length/6)-1)))*6,stPage*6+6).map(x=>`<div style="min-width:0;overflow-wrap:anywhere">${stSvg(x.icon,x.look)}<br><small>${document.body.classList.contains("public")?`<a href="/${encodeURIComponent(x.stamper||"")}" style="color:inherit">@${esc(x.stamper)}</a>`:"@"+esc(x.stamper)}<br>${x.created_at?new Date(x.created_at).toLocaleDateString():""}</small></div>`).join("")}</div>`
+   +(L.length>6?`<div class="dchips"><button type="button" class="stpick" data-stpage="-1" aria-label="newer stamps"${stPage?"":" disabled"}>«</button><span>${stPage+1}/${Math.ceil(L.length/6)}</span><button type="button" class="stpick" data-stpage="1" aria-label="older stamps"${stPage<Math.ceil(L.length/6)-1?"":" disabled"}>»</button></div>`:"")
    +(ME&&L.some(x=>x.author===ME.id)?`<div class="dnote">you stamped this page ♡</div>`:!document.body.classList.contains("public")||(ME&&ME.id===S.pid)?`<div class="dnote">visitors stamp you here ♡</div>`:`<div class="dchips">${Object.keys(ART).map(a=>`<button type="button" class="stpick" data-stamp="${a}" aria-label="${a} stamp">${stSvg(a)}</button>`).join("")}</div>`);}
   else if(it.type==="favorites")b=head()+`<div class="dchips">${o.tags.split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
   return `<section class="dsec" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
@@ -2499,7 +2502,8 @@ function renderDeco(){if(!S.deco)return;const d=$("pvdeco"),c=$("pvcard"),inC=!!
  const t=inC?slot:d;if(S.pid&&!GBL[gbk()]){GBL[gbk()]=1;loadGB(S.pid,S.handle);}t.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;probe(t);}
 $("pv").addEventListener("click",e=>{
  const mg=e.target.closest("[data-msg]");if(mg)return visiting?openChat(mg.dataset.msg):toast("Visitors tap this to message you ♡");const dm=e.target.closest("[data-demo]");if(dm)return toast(dm.dataset.demo);
- const sm=e.target.closest("[data-stamp]");if(sm)return addStamp(sm.dataset.stamp);
+ const pg=e.target.closest("[data-stpage]");if(pg){stPage=Math.max(0,stPage+ +pg.dataset.stpage);return renderDeco();}
+ const sm=e.target.closest("[data-stamp]");if(sm){if(!sm.dataset.arm){sm.parentNode.querySelectorAll("[data-arm]").forEach(x=>delete x.dataset.arm);sm.dataset.arm="1";return toast("Tap again to stamp. You only get one ♡");}return addStamp(sm.dataset.stamp);}
  const g=e.target.closest("[data-gbsign]");if(!g)return;
  const it=S.deco.items.find(x=>x.id===g.dataset.gbsign),inp=g.previousElementSibling,t=inp.value.trim();
  if(!t)return toast("Write something first.");
