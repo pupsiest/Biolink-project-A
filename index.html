@@ -2564,11 +2564,11 @@ function typeEd(it){
  if(it.type==="stamps")return `<p class="note">Style your stamps in “my stamp studio” near the top.</p>`;
  if(it.type==="favorites")return `<label>Tags, separated by commas${pin(id,"o.tags",o.tags,"piano, boba, cats")}</label>`;
  return"";}
-const CARDPARTS={alts:"handles",badges:"badges",loc:"location & footnote",bio:"bio",links:"links",code:"custom code",stats:"views & likes"};
-function pOrder(){const o=(Array.isArray(S.porder)?S.porder:[]).filter(k=>Object.hasOwn(CARDPARTS,k));return[...new Set([...o,...Object.keys(CARDPARTS)])];}
+function cardNames(){return{alts:"handles",badges:"badges",loc:"location & footnote",bio:"bio",links:"links",code:"custom code",stats:"views & likes"};}
+function pOrder(){const o=(Array.isArray(S.porder)?S.porder:[]).filter(k=>Object.hasOwn(cardNames(),k));return[...new Set([...o,...Object.keys(cardNames())])];}
 function renderOrder(){const row=(name,on,tog,key,i,n)=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0">${esc(name)}</span>${tog?`<button type="button" class="pill sm ${on?"solid":"ghost"}" data-otog="${key}" aria-pressed="${on}">${on?"on":"off"}</button>`:""}<button type="button" class="ibtn" data-omv="${key}" data-d="-1" aria-label="Move ${esc(name)} up"${i?"":" disabled"}>↑</button><button type="button" class="ibtn" data-omv="${key}" data-d="1" aria-label="Move ${esc(name)} down"${i<n-1?"":" disabled"}>↓</button></div>`;
  const P=pOrder(),I=S.deco.items;
- $("dorder").innerHTML=`<div class="lbl">On my card</div>`+P.map((k,i)=>row(CARDPARTS[k],!!S.sec[k],k in S.sec,"p:"+k,i,P.length)).join("")+`<div class="lbl">Extra sections</div>`+I.map((x,i)=>row(x.title,x.on,true,"d:"+x.id,i,I.length)).join("");
+ $("dorder").innerHTML=`<div class="lbl">On my card</div>`+P.map((k,i)=>row(cardNames()[k],!!S.sec[k],k in S.sec,"p:"+k,i,P.length)).join("")+`<div class="lbl">Extra sections</div>`+I.map((x,i)=>row(x.title,x.on,true,"d:"+x.id,i,I.length)).join("");
  const has=I.some(x=>x.type==="stamps");$("stbox").classList.toggle("hidden",!has);
  if(has){if(S.pid&&!STC[stk()]){STC[stk()]=[];loadStamps();}$("stbox").innerHTML=`<h3>my stamp studio ✿</h3>`+stStudio();}}
 $("p-decor").addEventListener("click",e=>{const b=e.target.closest("[data-otog],[data-omv]");if(!b)return;const[t,k]=(b.dataset.otog||b.dataset.omv).split(":"),L=t==="p"?pOrder():S.deco.items,i=t==="p"?L.indexOf(k):L.findIndex(x=>x.id===k);
