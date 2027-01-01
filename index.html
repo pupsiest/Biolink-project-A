@@ -1740,9 +1740,9 @@ function renderPreview(){
  c.innerHTML=`<div class="pfpw" style="${pbdStyle()}"><div class="pfp" data-shape="${S.shape}"></div></div>
  <div class="pvname fx-${S.fx}">${nameHTML()}</div>
  <div class="pvhandle">@${esc(S.handle)}</div>
- ${pOrder().map(k=>({alts:()=>altsHTML(),badges:()=>badgesHTML(),loc:()=>`${S.sec.loc&&S.loc?`<div class="pvloc">${esc(S.loc)}</div>`:""}
+ ${pOrder().map(k=>({alts:()=>altsHTML(),badges:()=>S.sec.badges===false?"":badgesHTML(),loc:()=>`${S.sec.loc&&S.loc?`<div class="pvloc">${esc(S.loc)}</div>`:""}
  ${S.tz?`<div class="pvloc pvtime" data-tz="${esc(S.tz)}">${tzPill(S.tz)}</div>`:""}
- ${S.sec.loc&&S.note?`<div class="pvnote">${esc(S.note)}</div>`:""}`,bio:()=>`${S.sec.bio&&S.bio?`<p class="pvbio">${bioHTML(S.bio)}</p>`:""}`,links:()=>`${S.sec.links&&!(S.deco&&S.deco.apart)?`<div class="plinks">${links}</div>`:""}`,code:()=>codeBlock(),stats:()=>`${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button>${document.body.classList.contains("public")&&ME&&window.PUBH&&ME.handle!==window.PUBH?`<button type="button" class="pvlike${S._fol?" on":""}" data-follow aria-pressed="${!!S._fol}" aria-label="${S._fol?"Unfollow":"Follow"} this page"><svg><use href="#person"/></svg> ${S._fol?"Following":"Follow"}</button>`:""}</div>`:""}`})[k]()).join("\n")}
+ ${S.sec.loc&&S.note?`<div class="pvnote">${esc(S.note)}</div>`:""}`,bio:()=>`${S.sec.bio&&S.bio?`<p class="pvbio">${bioHTML(S.bio)}</p>`:""}`,links:()=>`${S.sec.links&&!(S.deco&&S.deco.apart)?`<div class="plinks">${links}</div>`:""}`,code:()=>S.sec.code===false?"":codeBlock(),stats:()=>`${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button>${document.body.classList.contains("public")&&ME&&window.PUBH&&ME.handle!==window.PUBH?`<button type="button" class="pvlike${S._fol?" on":""}" data-follow aria-pressed="${!!S._fol}" aria-label="${S._fol?"Unfollow":"Follow"} this page"><svg><use href="#person"/></svg> ${S._fol?"Following":"Follow"}</button>`:""}</div>`:""}`})[k]()).join("\n")}
  ${S.xt&&S.xt.hit?`<div class="hitc"><small>visitor no.</small>${String(S.views||0).padStart(6,"0").split("").map(d=>`<b>${d}</b>`).join("")}</div>`:""}`;
  probe(c);
  c.style.borderRadius=S.rad+"px";c.style.border=(S.bd==="none"||(S.nb&&(S.nb.card||S.nb.all)))?"0":`${S.bd==="double"?Math.max(3,S.bw||3):(S.bw||3)}px ${S.bd} var(--pa)`;c.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;
@@ -2491,7 +2491,7 @@ function decoHTML(){
    +(ME&&L.some(x=>x.author===ME.id)?`<div class="dnote">you stamped this page ♡</div>`:!document.body.classList.contains("public")||(ME&&ME.id===S.pid)?`<div class="dnote">visitors stamp you here ♡</div>`:`<div class="dchips">${Object.keys(ART).map(a=>`<button type="button" class="stpick" data-stamp="${a}" aria-label="${a} stamp">${stSvg(a)}</button>`).join("")}</div>`);}
   else if(it.type==="favorites")b=head()+`<div class="dchips">${o.tags.split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
   return `<section class="dsec" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
-function codeBelow(){const k=S.code;if(!k.on||k.place!=="below")return"";
+function codeBelow(){const k=S.code;if(S.sec.code===false||!k.on||k.place!=="below")return"";
  const full=k.access==="full",jsIn=full&&k.jsPlace!=="page"?k.js:"";if(!(k.html||k.css||jsIn))return"";
  return codeFrame(k,k.html,k.css,jsIn,"");}
 function renderDeco(){if(!S.deco)return;const d=$("pvdeco"),c=$("pvcard"),inC=!!(S.deco&&S.deco.inCard),h=decoHTML()+codeBelow();let slot=c.querySelector(".cdeco");
@@ -2568,11 +2568,11 @@ function cardNames(){return{alts:"handles",badges:"badges",loc:"location & footn
 function pOrder(){const o=(Array.isArray(S.porder)?S.porder:[]).filter(k=>Object.hasOwn(cardNames(),k));return[...new Set([...o,...Object.keys(cardNames())])];}
 function renderOrder(){const row=(name,on,tog,key,i,n)=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0">${esc(name)}</span>${tog?`<button type="button" class="pill sm ${on?"solid":"ghost"}" data-otog="${key}" aria-pressed="${on}">${on?"on":"off"}</button>`:""}<button type="button" class="ibtn" data-omv="${key}" data-d="-1" aria-label="Move ${esc(name)} up"${i?"":" disabled"}>↑</button><button type="button" class="ibtn" data-omv="${key}" data-d="1" aria-label="Move ${esc(name)} down"${i<n-1?"":" disabled"}>↓</button></div>`;
  const P=pOrder(),I=S.deco.items;
- $("dorder").innerHTML=`<div class="lbl">On my card</div>`+P.map((k,i)=>row(cardNames()[k],!!S.sec[k],k in S.sec,"p:"+k,i,P.length)).join("")+`<div class="lbl">Extra sections</div>`+I.map((x,i)=>row(x.title,x.on,true,"d:"+x.id,i,I.length)).join("");
+ $("dorder").innerHTML=`<div class="lbl">On my card</div>`+P.map((k,i)=>row(cardNames()[k],S.sec[k]!==false,k in S.sec||k==="badges"||k==="code","p:"+k,i,P.length)).join("")+`<div class="lbl">Extra sections</div>`+I.map((x,i)=>row(x.title,x.on,true,"d:"+x.id,i,I.length)).join("");
  const has=I.some(x=>x.type==="stamps");$("stbox").classList.toggle("hidden",!has);
  if(has){if(S.pid&&!STC[stk()]){STC[stk()]=[];loadStamps();}$("stbox").innerHTML=`<h3>my stamp studio ✿</h3>`+stStudio();}}
 $("p-decor").addEventListener("click",e=>{const b=e.target.closest("[data-otog],[data-omv]");if(!b)return;const[t,k]=(b.dataset.otog||b.dataset.omv).split(":"),L=t==="p"?pOrder():S.deco.items,i=t==="p"?L.indexOf(k):L.findIndex(x=>x.id===k);
- if(b.dataset.otog){if(t==="p"){S.sec[k]=!S.sec[k];document.querySelectorAll("[data-sec]").forEach(c=>c.checked=S.sec[c.dataset.sec]);}else L[i].on=!L[i].on;}
+ if(b.dataset.otog){if(t==="p"){S.sec[k]=S.sec[k]===false;document.querySelectorAll("[data-sec]").forEach(c=>c.checked=S.sec[c.dataset.sec]);}else L[i].on=!L[i].on;}
  else{const j=i+ +b.dataset.d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];if(t==="p")S.porder=L;}
  renderDecoEd();renderPreview();chkDirty();});
 function renderDecoEd(){renderOrder();
