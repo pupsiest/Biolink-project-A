@@ -3208,8 +3208,8 @@ $("font-f").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f
  let name=f.name.replace(/\.[^.]+$/,"").replace(/[^\p{L}\p{M}\p{N} _-]/gu,"").trim().slice(0,30)||"MyFont",n=2;const base=name;while(FOPT.includes(name))name=base+" "+n++;
  try{const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);}catch(x){return toast("That file isn't a usable font. Try another one, or a .woff2 version.");}
  const MIME={ttf:"font/ttf",otf:"font/otf",woff:"font/woff",woff2:"font/woff2"},path=`${ME.id}/fonts/${Date.now()}.${ext}`;
- let r=await sb.storage.from("assets").upload(path,f,{contentType:MIME[ext],cacheControl:"31536000"});
- if(r.error&&/mime|type/i.test(r.error.message))r=await sb.storage.from("assets").upload(path,f,{contentType:"application/octet-stream",cacheControl:"31536000"});
+ // a File is sent with the browser's own type (often blank for fonts), so rewrap it with the right one
+ const r=await sb.storage.from("assets").upload(path,new Blob([f],{type:MIME[ext]}),{contentType:MIME[ext],cacheControl:"31536000"});
  if(r.error)return toast("Upload failed: "+r.error.message);
  const fo={name,url:sb.storage.from("assets").getPublicUrl(path).data.publicUrl};S.cfonts=(S.cfonts||[]).concat(fo);sb.from("font_uploads").insert({user_id:ME.id,name,url:fo.url,path,size:f.size}).then(r=>{if(r.error)console.error("font log:",r.error.message);});addFont(fo);renderChoices();renderPreview();toast(name+" added. Tap it under Font, then Save ♡");};
 const PUBF=new Map();
