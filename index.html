@@ -586,6 +586,20 @@ body.visiting .edbar{display:none!important}
 .dav.pic{background:none}.dav .pfp{width:30px;height:30px;margin:0}
 .dsign{display:flex;gap:8px}.dsign input{flex:1;min-width:0;background:color-mix(in srgb,var(--dt) 6%,transparent);border:2px solid color-mix(in srgb,var(--da) 40%,transparent);border-radius:999px;padding:8px 14px;color:var(--dt);font-size:.9rem}
 .dnote{opacity:.7;font-size:.88rem;text-align:center;padding:6px}
+.stgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center}
+.stcard{min-width:0;overflow-wrap:anywhere;border:2px dashed color-mix(in srgb,var(--da) 60%,transparent);border-radius:12px;padding:4px 2px;line-height:1.25}
+.stcard.me{background:color-mix(in srgb,var(--da) 30%,transparent);border-color:var(--da)}
+.stcard .ink{width:34px;height:34px;transform:rotate(var(--r))}
+.stopen{justify-self:center}
+.stgrid .ink,#stdlg .ink{color:var(--dt,var(--ink))}
+@supports (color:hsl(from red h s l)){.stgrid .ink,#stdlg .ink{color:hsl(from var(--da,var(--rose)) h 70% 66%)}}
+#stdlg{--da:var(--rose);padding:16px;width:min(92vw,380px)}
+#stdlg[open]{display:grid;gap:10px}
+.stbig{display:grid;justify-items:center;align-content:end;min-height:120px;font-weight:700}.stbig .ink{width:90px;height:90px}
+.stlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px;max-height:38vh;overflow:auto}
+.stlist button{background:none;border:2px solid transparent;border-radius:12px;padding:2px;color:inherit;cursor:pointer}
+.stlist button[aria-pressed=true]{border-color:var(--da);background:color-mix(in srgb,var(--da) 35%,transparent)}
+.strow{display:flex;gap:8px;justify-content:center}.strow .dbtn{color:var(--ink)}.strow .dbtn:disabled{opacity:.45;cursor:default}
 .dlinks{display:grid;gap:10px}
 .dlink{display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;background:color-mix(in srgb,var(--dt) 6%,transparent);color:var(--dt);text-decoration:none;font-weight:700}
 .dlink .tile{width:38px;height:38px;border-radius:14px;background:var(--da);display:grid;place-items:center;flex:none}
@@ -2464,14 +2478,21 @@ $("p-decor").addEventListener("click",e=>{const b=e.target.closest("[data-sl],[d
 $("p-decor").addEventListener("change",e=>{if(e.target.dataset.sc)setStamp(e.target.dataset.sc,e.target.value);});
 const stk=()=>S.pid+"|"+(gbH(S.handle)||"");
 async function loadStamps(){const k=stk(),[page,handle]=k.split("|");
- const r=await sb.from("page_stamps").select("author,stamper,icon,look,created_at").eq("page",page).eq("handle",handle).order("created_at",{ascending:false}).limit(60);
- if(r.error)return;STC[k]=r.data;renderDeco();renderDecoEd();}
+ const r=await sb.from("page_stamps").select("author,stamper,icon,look,created_at",{count:"exact"}).eq("page",page).eq("handle",handle).order("created_at",{ascending:false}).limit(60);
+ if(r.error)return;STC[k]=r.data;STC[k].total=r.count;renderDeco();renderDecoEd();}
 async function delStamp(a){const r=await sb.from("page_stamps").delete().eq("page",S.pid).eq("handle",gbH(S.handle)||"").eq("author",a);if(r.error)return toast(r.error.message);await loadStamps();}
 async function addStamp(icon){if(!S.pid)return toast("Preview only ♡");
  if(!ME){openGbLogin();$("auth-title").textContent="Log in to stamp ♡";say($("login-msg"),"Log in, then pick your stamp.");return;}
  const r=await sb.from("page_stamps").insert({page:S.pid,handle:gbH(S.handle)||"",author:ME.id,icon});
  if(r.error)return toast(r.error.code==="23505"?"You already stamped this page ♡":r.error.code==="42501"?"You can’t stamp your own page ♡":r.error.message);
  await loadStamps();toast("Stamped ♡");}
+function openStampPicker(sec){let d=$("stdlg");if(!d){d=document.createElement("dialog");d.id="stdlg";d.setAttribute("aria-label","Pick your stamp");document.body.appendChild(d);}
+ const da=sec&&sec.style.getPropertyValue("--da");if(da)d.style.setProperty("--da",da);let sel="";
+ const paint=()=>{const q=d.querySelector(".stlist"),top=q?q.scrollTop:0;
+  d.innerHTML=`<div class="dhead"><span class="dlab">pick your stamp</span><i class="dline"></i></div><div class="stbig">${sel?stSvg(sel):""}<b>${sel||"tap one below"}</b></div><div class="stlist">${Object.keys(ART).map(k=>`<button type="button" data-k="${k}" aria-label="${k}" aria-pressed="${k===sel}">${stSvg(k)}</button>`).join("")}</div><div class="dnote">You only get one per page, and you can't change it after!</div><div class="strow"><button type="button" class="dbtn" data-no>cancel</button><button type="button" class="dbtn" data-yes${sel?"":" disabled"}>stamp it</button></div>`;
+  d.querySelector(".stlist").scrollTop=top;};
+ d.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.k){sel=b.dataset.k;return paint();}d.close();if(b.hasAttribute("data-yes"))addStamp(sel);};
+ paint();d.showModal();}
 function decoHTML(){
  const T=THEMES[S.theme],D=S.deco,rgb=S.col.card?hexRGB(S.col.card):T.c;
  return D.items.filter(it=>it.on&&(it.type!=="links"||(D.apart&&S.sec.links))).map(it=>{
@@ -2489,9 +2510,9 @@ function decoHTML(){
   else if(it.type==="text")b=head()+`<div class="dbody">${esc(o.body)}</div>`;
   else if(it.type==="currently"){const r=o.rows.filter(x=>x.v.trim());b=head()+(r.length?`<div class="dcur">${r.map(x=>`<div><b>${esc(x.k)}</b><span>${esc(x.v)}</span></div>`).join("")}</div>`:`<div class="dnote">nothing here yet</div>`);}
   else if(it.type==="stamps"){const k=stk(),L=S.pid?STC[k]||[]:[];if(S.pid&&!STC[k]){STC[k]=[];loadStamps();}
-   b=head()+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;text-align:center">${L.slice((stPage=Math.min(stPage,Math.max(0,Math.ceil(L.length/6)-1)))*6,stPage*6+6).map(x=>`<div style="min-width:0;overflow-wrap:anywhere">${stSvg(x.icon,x.look)}<br><small>${document.body.classList.contains("public")?`<a href="/${encodeURIComponent(x.stamper||"")}" style="color:inherit">@${esc(x.stamper)}</a>`:"@"+esc(x.stamper)}<br>${x.created_at?new Date(x.created_at).toLocaleDateString():""}</small></div>`).join("")}</div>`
+   b=head(L.total||L.length)+(L.length?"":`<div class="dnote">no stamps yet</div>`)+`<div class="stgrid">${L.slice((stPage=Math.min(stPage,Math.max(0,Math.ceil(L.length/6)-1)))*6,stPage*6+6).map((x,i)=>`<div class="stcard${ME&&x.author===ME.id?" me":""}" style="--r:${[-8,6,-3,9,-6,4][i]}deg">${stSvg(x.icon,x.look)}<br><small>${document.body.classList.contains("public")?`<a href="/${encodeURIComponent(x.stamper||"")}" style="color:inherit">@${esc(x.stamper)}</a>`:"@"+esc(x.stamper)}<br>${x.created_at?new Date(x.created_at).toLocaleDateString():""}</small></div>`).join("")}</div>`
    +(L.length>6?`<div class="dchips"><button type="button" class="stpick" data-stpage="-1" aria-label="newer stamps"${stPage?"":" disabled"}>«</button><span>${stPage+1}/${Math.ceil(L.length/6)}</span><button type="button" class="stpick" data-stpage="1" aria-label="older stamps"${stPage<Math.ceil(L.length/6)-1?"":" disabled"}>»</button></div>`:"")
-   +(ME&&L.some(x=>x.author===ME.id)?`<div class="dnote">you stamped this page ♡</div>`:!document.body.classList.contains("public")||(ME&&ME.id===S.pid)?`<div class="dnote">visitors stamp you here ♡</div>`:`<div class="dchips">${Object.keys(ART).map(a=>`<button type="button" class="stpick" data-stamp="${a}" aria-label="${a} stamp">${stSvg(a)}</button>`).join("")}</div>`);}
+   +(ME&&L.some(x=>x.author===ME.id)?`<div class="dnote">you stamped this page ♡</div>`:!document.body.classList.contains("public")||(ME&&ME.id===S.pid)?`<div class="dnote">visitors stamp you here ♡</div>`:`<button type="button" class="dbtn stopen" data-stopen>${esc(String(o.label||"").trim().slice(0,30)||"leave a paw print")}</button>`);}
   else if(it.type==="favorites")b=head()+`<div class="dchips">${o.tags.split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
   return `<section class="dsec" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
 function codeBelow(){const k=S.code;if(S.sec.code===false||!k.on||k.place!=="below")return"";
@@ -2503,7 +2524,7 @@ function renderDeco(){if(!S.deco)return;const d=$("pvdeco"),c=$("pvcard"),inC=!!
 $("pv").addEventListener("click",e=>{
  const mg=e.target.closest("[data-msg]");if(mg)return visiting?openChat(mg.dataset.msg):toast("Visitors tap this to message you ♡");const dm=e.target.closest("[data-demo]");if(dm)return toast(dm.dataset.demo);
  const pg=e.target.closest("[data-stpage]");if(pg){stPage=Math.max(0,stPage+ +pg.dataset.stpage);return renderDeco();}
- const sm=e.target.closest("[data-stamp]");if(sm){if(!sm.dataset.arm){sm.parentNode.querySelectorAll("[data-arm]").forEach(x=>delete x.dataset.arm);sm.dataset.arm="1";return toast("Tap again to stamp. You only get one ♡");}return addStamp(sm.dataset.stamp);}
+ const so=e.target.closest("[data-stopen]");if(so){if(S.pid&&!ME)return addStamp();return openStampPicker(so.closest(".dsec"));}
  const g=e.target.closest("[data-gbsign]");if(!g)return;
  const it=S.deco.items.find(x=>x.id===g.dataset.gbsign),inp=g.previousElementSibling,t=inp.value.trim();
  if(!t)return toast("Write something first.");
@@ -2565,7 +2586,7 @@ function typeEd(it){
  if(it.type==="links")return `<p class="note">Uses the links from your Links section. Turn the section off any time, or move it up and down.</p>`;
  if(it.type==="text")return `<label>Text<textarea data-did="${id}" data-p="o.body" rows="4" maxlength="500">${esc(o.body)}</textarea></label>`;
  if(it.type==="currently")return o.rows.map((r,i)=>`<div class="lbtns" style="flex-wrap:nowrap">${pin(id,`o.rows.${i}.k`,r.k,"label")}${pin(id,`o.rows.${i}.v`,r.v,"what?")}${rm("o.rows",i)}</div>`).join("")+`<button type="button" class="pill ghost sm" data-add="o.rows" data-f="row" data-did="${id}">+ row</button>`;
- if(it.type==="stamps")return `<p class="note">Style your stamps in “my stamp studio” near the top.</p>`;
+ if(it.type==="stamps")return `<label>Stamp button text${pin(id,"o.label",o.label||"","leave a paw print")}</label><p class="note">Style your stamps in “my stamp studio” near the top.</p>`;
  if(it.type==="favorites")return `<label>Tags, separated by commas${pin(id,"o.tags",o.tags,"piano, boba, cats")}</label>`;
  return"";}
 function cardNames(){return{alts:"handles",badges:"badges",loc:"location & footnote",bio:"bio",links:"links",code:"custom code",stats:"views & likes"};}
