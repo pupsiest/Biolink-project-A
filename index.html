@@ -2468,7 +2468,7 @@ async function delStamp(a){const r=await sb.from("page_stamps").delete().eq("pag
 async function addStamp(icon){if(!S.pid)return toast("Preview only ♡");
  if(!ME){openGbLogin();$("auth-title").textContent="Log in to stamp ♡";say($("login-msg"),"Log in, then pick your stamp.");return;}
  const r=await sb.from("page_stamps").insert({page:S.pid,handle:gbH(S.handle)||"",author:ME.id,icon});
- if(r.error)return toast(r.error.code==="23505"?"You already stamped this page ♡":r.error.message);
+ if(r.error)return toast(r.error.code==="23505"?"You already stamped this page ♡":r.error.code==="42501"?"You can’t stamp your own page ♡":r.error.message);
  await loadStamps();toast("Stamped ♡");}
 function decoHTML(){
  const T=THEMES[S.theme],D=S.deco,rgb=S.col.card?hexRGB(S.col.card):T.c;
@@ -2488,7 +2488,7 @@ function decoHTML(){
   else if(it.type==="currently"){const r=o.rows.filter(x=>x.v.trim());b=head()+(r.length?`<div class="dcur">${r.map(x=>`<div><b>${esc(x.k)}</b><span>${esc(x.v)}</span></div>`).join("")}</div>`:`<div class="dnote">nothing here yet</div>`);}
   else if(it.type==="stamps"){const k=stk(),L=S.pid?STC[k]||[]:[];if(S.pid&&!STC[k]){STC[k]=[];loadStamps();}
    b=head()+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;text-align:center">${L.map(x=>`<div style="min-width:0;overflow-wrap:anywhere">${stSvg(x.icon,x.look)}<br><small>@${esc(x.stamper)}</small></div>`).join("")}</div>`
-   +(ME&&L.some(x=>x.author===ME.id)?`<div class="dnote">you stamped this page ♡</div>`:ME&&ME.id===S.pid?"":`<div class="dchips">${Object.keys(ART).map(a=>`<button type="button" class="stpick" data-stamp="${a}" aria-label="${a} stamp">${stSvg(a)}</button>`).join("")}</div>`);}
+   +(ME&&L.some(x=>x.author===ME.id)?`<div class="dnote">you stamped this page ♡</div>`:!document.body.classList.contains("public")||(ME&&ME.id===S.pid)?`<div class="dnote">visitors stamp you here ♡</div>`:`<div class="dchips">${Object.keys(ART).map(a=>`<button type="button" class="stpick" data-stamp="${a}" aria-label="${a} stamp">${stSvg(a)}</button>`).join("")}</div>`);}
   else if(it.type==="favorites")b=head()+`<div class="dchips">${o.tags.split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
   return `<section class="dsec" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
 function codeBelow(){const k=S.code;if(!k.on||k.place!=="below")return"";
@@ -2665,7 +2665,7 @@ function renderHandles(){
  const all=[...ACCT.handles.map((h,i)=>h?{h,i}:null).filter(Boolean),...(ACCT.custom||[]).map(h=>({h,i:-1}))],
   free=ACCT.handles.map((h,i)=>h?-1:i).filter(i=>i>=0),others=all.filter(x=>x.h!==cur);
  const chip=({h,i})=>`<button type="button" class="hchip${h===cur?" on":""}" data-edit="${esc(h)}" aria-pressed="${h===cur}" title="Edit @${esc(h)}'s page">@${esc(h)}${i===0?"<small>main</small>":i<0?"<small>custom</small>":""}</button>`;
- const acts=`<a class="pill ghost sm" href="/${esc(hurl(cur))}" target="_blank" rel="noopener">Open ↗</a>`+(ME&&ME.main_is_custom?"":`<button type="button" class="pill ghost sm" data-chg="1" aria-expanded="${HCHG}">Change main handle</button>`)+(isMain?"":`<button type="button" class="pill ghost sm" data-ren="${esc(cur)}">Rename</button>`)+(others.length?`<button type="button" class="pill ghost sm" data-showon="1">Show @${esc(cur)} on…</button><button type="button" class="pill ghost sm" data-copymain="1">Copy a look</button>`:"")+(isMain||isCustom?"":`<button type="button" class="pill ghost sm" data-reset="1">Reset to default</button><button type="button" class="pill ghost sm danger" data-drop="${esc(cur)}">Drop</button>`);
+ const acts=`<a class="pill ghost sm" href="/${esc(hurl(cur))}" target="_blank" rel="noopener">Open ↗</a>`+`<button type="button" class="pill ghost sm" data-chg="1" aria-expanded="${HCHG}">Change main handle</button>`+(isMain?"":`<button type="button" class="pill ghost sm" data-ren="${esc(cur)}">Rename</button>`)+(others.length?`<button type="button" class="pill ghost sm" data-showon="1">Show @${esc(cur)} on…</button><button type="button" class="pill ghost sm" data-copymain="1">Copy a look</button>`:"")+(isMain||isCustom?"":`<button type="button" class="pill ghost sm" data-reset="1">Reset to default</button><button type="button" class="pill ghost sm danger" data-drop="${esc(cur)}">Drop</button>`);
  const many=all.length>=6,opts=all.map(({h,i})=>`<option value="${esc(h)}"${h===cur?" selected":""}>@${esc(h)}${i===0?" (main)":i<0?" (custom)":""}</option>`).join(""),
   sel=`<select class="hsel" data-pick="1" aria-label="Which handle to edit">${opts}</select>`;
  $("hrows").innerHTML=`<div class="hchips">${many?sel:all.map(chip).join("")}${free.length?`<button type="button" class="hchip add" data-claimopen="1" aria-expanded="${HCLAIM}">+ claim<small>${free.length} left</small></button>`:`<button type="button" class="hchip add" data-shop="1">꒰ get more ꒱</button>`}</div>`
@@ -2720,7 +2720,7 @@ $("hrows").addEventListener("click",async e=>{const b=e.target.closest("button")
  if(b.dataset.chg!==undefined){HCHG=!HCHG;if(HCHG)HCLAIM=false;renderHandles();if(HCHG){const i=$("hrows").querySelector("[data-newmain]");if(i)i.focus();say($("h-msg"),"Type your new main handle. Your old one becomes free. Hit Save first if you have unsaved edits.");}return;}
  if(b.dataset.gomain!==undefined){const r=checkHandle(b.closest(".hrow").querySelector("input").value),old=ACCT.handles[0];
   if(!r.ok)return say($("h-msg"),r.bad?r.msg:"Type your new main handle first.","bad");
-  if(!await cute("confirm","Make @"+r.h+" your main handle? @"+old+" becomes free for anyone to claim. Unsaved edits will be lost, so Save first."))return;
+  if(!await cute("confirm","Make @"+r.h+" your main handle? @"+old+" becomes free for anyone to claim."+(ME.main_is_custom?" It’s a custom handle, so you may not be able to get it back.":"")+" Unsaved edits will be lost, so Save first."))return;
   b.disabled=true;say($("h-msg"),"Switching…");
   const x=await sb.rpc("change_main_handle",{p_new:r.h});b.disabled=false;
   if(x.error)return say($("h-msg"),/taken/i.test(x.error.message)?"That handle is taken. Try another.":x.error.message,"bad");
