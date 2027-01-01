@@ -571,6 +571,7 @@ body.visiting .edbar{display:none!important}
 .spin{animation:spn 6s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.ink g{animation:none}}
 .ink .fill .out{fill:currentColor;fill-opacity:.45}
+.dbox{display:grid;gap:10px;border:2px dashed var(--rose);border-radius:22px;padding:14px}.dbox.hidden{display:none}.stopt{display:grid;justify-items:center;border:2px solid transparent;border-radius:16px;background:none;color:inherit;padding:4px;min-width:64px;cursor:pointer}.stopt[aria-pressed=true],[data-ssel][aria-pressed=true]{border:2px solid var(--rose);border-radius:16px}.stcol{display:flex;align-items:center;gap:8px}.stcol input[type=color]{width:44px;height:44px;border-radius:50%;padding:3px}
 .stpick{border:0;background:none;padding:0;color:inherit;cursor:pointer}.ststudio{display:grid;gap:8px}
 .dsec{--db:rgba(255,255,255,.7);--dt:var(--pt);--da:var(--pa);background:var(--db);color:var(--dt);border-radius:20px;padding:14px;display:grid;gap:10px;border:2px solid color-mix(in srgb,var(--da) 45%,transparent)}
 .dhead{display:flex;align-items:center;gap:10px}
@@ -1318,6 +1319,9 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
  <section class="panel hidden" id="p-decor">
   <h2>Decor</h2>
   <p class="note">Extra sections that sit under your card. Rename them, reorder them, recolor them, switch them off. Each handle has its own set.</p>
+  <div class="dbox"><h3>add widgets &amp; rearrange ✿</h3><div id="dorder"></div></div>
+  <div class="dbox" id="stbox"></div>
+  <div class="lbl">Edit each section</div>
   <div id="drows" style="display:grid;gap:12px"></div>
   <div><div class="lbl">+ Add a section</div><div class="chips" id="dadd"></div></div>
  </section>
@@ -1736,15 +1740,9 @@ function renderPreview(){
  c.innerHTML=`<div class="pfpw" style="${pbdStyle()}"><div class="pfp" data-shape="${S.shape}"></div></div>
  <div class="pvname fx-${S.fx}">${nameHTML()}</div>
  <div class="pvhandle">@${esc(S.handle)}</div>
- ${altsHTML()}
- ${badgesHTML()}
- ${S.sec.loc&&S.loc?`<div class="pvloc">${esc(S.loc)}</div>`:""}
+ ${pOrder().map(k=>({alts:()=>altsHTML(),badges:()=>badgesHTML(),loc:()=>`${S.sec.loc&&S.loc?`<div class="pvloc">${esc(S.loc)}</div>`:""}
  ${S.tz?`<div class="pvloc pvtime" data-tz="${esc(S.tz)}">${tzPill(S.tz)}</div>`:""}
- ${S.sec.loc&&S.note?`<div class="pvnote">${esc(S.note)}</div>`:""}
- ${S.sec.bio&&S.bio?`<p class="pvbio">${bioHTML(S.bio)}</p>`:""}
- ${S.sec.links&&!(S.deco&&S.deco.apart)?`<div class="plinks">${links}</div>`:""}
- ${codeBlock()}
- ${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button>${document.body.classList.contains("public")&&ME&&window.PUBH&&ME.handle!==window.PUBH?`<button type="button" class="pvlike${S._fol?" on":""}" data-follow aria-pressed="${!!S._fol}" aria-label="${S._fol?"Unfollow":"Follow"} this page"><svg><use href="#person"/></svg> ${S._fol?"Following":"Follow"}</button>`:""}</div>`:""}
+ ${S.sec.loc&&S.note?`<div class="pvnote">${esc(S.note)}</div>`:""}`,bio:()=>`${S.sec.bio&&S.bio?`<p class="pvbio">${bioHTML(S.bio)}</p>`:""}`,links:()=>`${S.sec.links&&!(S.deco&&S.deco.apart)?`<div class="plinks">${links}</div>`:""}`,code:()=>codeBlock(),stats:()=>`${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button>${document.body.classList.contains("public")&&ME&&window.PUBH&&ME.handle!==window.PUBH?`<button type="button" class="pvlike${S._fol?" on":""}" data-follow aria-pressed="${!!S._fol}" aria-label="${S._fol?"Unfollow":"Follow"} this page"><svg><use href="#person"/></svg> ${S._fol?"Following":"Follow"}</button>`:""}</div>`:""}`})[k]()).join("\n")}
  ${S.xt&&S.xt.hit?`<div class="hitc"><small>visitor no.</small>${String(S.views||0).padStart(6,"0").split("").map(d=>`<b>${d}</b>`).join("")}</div>`:""}`;
  probe(c);
  c.style.borderRadius=S.rad+"px";c.style.border=(S.bd==="none"||(S.nb&&(S.nb.card||S.nb.all)))?"0":`${S.bd==="double"?Math.max(3,S.bw||3):(S.bw||3)}px ${S.bd} var(--pa)`;c.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;
@@ -2450,10 +2448,10 @@ let stSel="";
 function stStudio(){const L=STC[stk()]||[];if(!L.length)return `<p class="note">No stamps yet.</p>`;
  const m=L.find(x=>x.author===stSel)||L[0];stSel=m.author;const o=stLook(m.look,m.icon),acc=/^#[0-9a-f]{6}$/i.test(S.accent)?S.accent:"#e66a9c";
  const row=(n,h)=>`<div><div class="lbl">${n}</div><div class="chips">${h}</div></div>`,
- chips=(key,V)=>V.map(v=>`<button type="button" data-sl="${key}:${v}" aria-pressed="${o[key]===v}">${v}</button>`).join("");
+ chips=(key,V)=>V.map(v=>`<button type="button" class="stopt" data-sl="${key}:${v}" aria-pressed="${o[key]===v}">${stSvg(o.k,{...o,[key]:v})}<small>${v}</small></button>`).join("");
  return `<div class="lbtns">${L.map(x=>`<button type="button" class="stpick" data-ssel="${x.author}" aria-pressed="${x===m}" style="text-align:center">${stSvg(x.icon,x.look)}<br><small>${x===m?"▸ ":""}@${esc(x.stamper)}</small></button>`).join("")}</div>`
  +row("style",chips("style",["outline","filled"]))+row("border",chips("border",STB))+row("move",chips("anim",STA))
- +`<div class="lbtns"><label>icon<input type="color" data-sc="fg" value="${o.fg||acc}"></label><label>background<input type="color" data-sc="bg" value="${o.bg||"#ffffff"}"></label></div>
+ +`<div class="lbtns"><label class="stcol">icon color<input type="color" data-sc="fg" value="${o.fg||acc}"></label><label class="stcol">background<input type="color" data-sc="bg" value="${o.bg||"#ffffff"}"></label></div>
  <div class="lbtns"><button type="button" class="pill solid sm" data-sa="all">make all match</button><button type="button" class="pill ghost sm" data-sa="theme">all back to page theme</button><button type="button" class="pill ghost sm" data-sa="del">remove this stamp</button></div>`;}
 async function saveLook(look,author){let q=sb.from("page_stamps").update({look}).eq("page",S.pid).eq("handle",gbH(S.handle)||"");if(author)q=q.eq("author",author);
  const r=await q;if(r.error)return toast(r.error.message);await loadStamps();}
@@ -2563,10 +2561,21 @@ function typeEd(it){
  if(it.type==="links")return `<p class="note">Uses the links from your Links section. Turn the section off any time, or move it up and down.</p>`;
  if(it.type==="text")return `<label>Text<textarea data-did="${id}" data-p="o.body" rows="4" maxlength="500">${esc(o.body)}</textarea></label>`;
  if(it.type==="currently")return o.rows.map((r,i)=>`<div class="lbtns" style="flex-wrap:nowrap">${pin(id,`o.rows.${i}.k`,r.k,"label")}${pin(id,`o.rows.${i}.v`,r.v,"what?")}${rm("o.rows",i)}</div>`).join("")+`<button type="button" class="pill ghost sm" data-add="o.rows" data-f="row" data-did="${id}">+ row</button>`;
- if(it.type==="stamps")return `<p class="note">Visitors give one stamp each. Changes to their looks save right away.</p>`+stStudio();
+ if(it.type==="stamps")return `<p class="note">Style your stamps in “my stamp studio” near the top.</p>`;
  if(it.type==="favorites")return `<label>Tags, separated by commas${pin(id,"o.tags",o.tags,"piano, boba, cats")}</label>`;
  return"";}
-function renderDecoEd(){
+const CARDPARTS={alts:"handles",badges:"badges",loc:"location & footnote",bio:"bio",links:"links",code:"custom code",stats:"views & likes"};
+function pOrder(){const o=(Array.isArray(S.porder)?S.porder:[]).filter(k=>Object.hasOwn(CARDPARTS,k));return[...new Set([...o,...Object.keys(CARDPARTS)])];}
+function renderOrder(){const row=(name,on,tog,key,i,n)=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0">${esc(name)}</span>${tog?`<button type="button" class="pill sm ${on?"solid":"ghost"}" data-otog="${key}" aria-pressed="${on}">${on?"on":"off"}</button>`:""}<button type="button" class="ibtn" data-omv="${key}" data-d="-1" aria-label="Move ${esc(name)} up"${i?"":" disabled"}>↑</button><button type="button" class="ibtn" data-omv="${key}" data-d="1" aria-label="Move ${esc(name)} down"${i<n-1?"":" disabled"}>↓</button></div>`;
+ const P=pOrder(),I=S.deco.items;
+ $("dorder").innerHTML=`<div class="lbl">On my card</div>`+P.map((k,i)=>row(CARDPARTS[k],!!S.sec[k],k in S.sec,"p:"+k,i,P.length)).join("")+`<div class="lbl">Extra sections</div>`+I.map((x,i)=>row(x.title,x.on,true,"d:"+x.id,i,I.length)).join("");
+ const has=I.some(x=>x.type==="stamps");$("stbox").classList.toggle("hidden",!has);
+ if(has){if(S.pid&&!STC[stk()]){STC[stk()]=[];loadStamps();}$("stbox").innerHTML=`<h3>my stamp studio ✿</h3>`+stStudio();}}
+$("p-decor").addEventListener("click",e=>{const b=e.target.closest("[data-otog],[data-omv]");if(!b)return;const[t,k]=(b.dataset.otog||b.dataset.omv).split(":"),L=t==="p"?pOrder():S.deco.items,i=t==="p"?L.indexOf(k):L.findIndex(x=>x.id===k);
+ if(b.dataset.otog){if(t==="p"){S.sec[k]=!S.sec[k];document.querySelectorAll("[data-sec]").forEach(c=>c.checked=S.sec[c.dataset.sec]);}else L[i].on=!L[i].on;}
+ else{const j=i+ +b.dataset.d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];if(t==="p")S.porder=L;}
+ renderDecoEd();renderPreview();chkDirty();});
+function renderDecoEd(){renderOrder();
  const D=S.deco,T=THEMES[S.theme],vis=D.items.filter(x=>x.type!=="links"||D.apart);
  $("drows").innerHTML=vis.map((it,n)=>{
   const col=(k,l,def)=>`<label>${l}<input type="color" data-did="${it.id}" data-c="${k}" value="${/^#[0-9a-f]{6}$/i.test(it.c[k])?it.c[k]:def}"></label>`;
