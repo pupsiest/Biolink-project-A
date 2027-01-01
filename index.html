@@ -3060,12 +3060,27 @@ async function openAdmin(){let d=$("adm");
 /* ===== uploads, fonts, public pages, chat ===== */
 let upN=0;
 const OFFC=new Map();
+/* shrink still pictures before upload; GIFs and animated pictures are left alone */
+async function slim(u8,mime){
+ if(!/^image\/(png|jpeg|webp)$/.test(mime))return null;
+ const has=t=>{const c=[...t].map(x=>x.charCodeAt(0));for(let i=0,n=Math.min(u8.length,262144)-4;i<n;i++)if(u8[i]===c[0]&&u8[i+1]===c[1]&&u8[i+2]===c[2]&&u8[i+3]===c[3])return true;return false;};
+ if((mime==="image/png"&&has("acTL"))||(mime==="image/webp"&&has("ANIM")))return null;
+ try{const url=URL.createObjectURL(new Blob([u8],{type:mime})),im=new Image();
+  await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url;});URL.revokeObjectURL(url);
+  const k=Math.min(1,1920/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  const enc=t=>new Promise(r=>c.toBlob(r,t,.85));
+  let b=await enc("image/webp");
+  if(!b||b.type!=="image/webp")b=await enc(mime==="image/jpeg"?"image/jpeg":"image/png"); /* Safari can't make webp */
+  return b&&b.size<u8.length?b:null;
+ }catch(x){return null;}}
 async function offload(o,uid){for(const k in o){const v=o[k];
  if(typeof v==="string"&&OFFC.has(v)){o[k]=OFFC.get(v);}
  else if(typeof v==="string"&&v.startsWith("data:")&&v.length>3000&&v.slice(0,v.indexOf(",")).endsWith(";base64")){
   const mime=v.slice(5,v.indexOf(";")),ext=(mime.split("/")[1]||"bin").replace("jpeg","jpg").replace("mpeg","mp3").split("+")[0],bin=atob(v.slice(v.indexOf(",")+1)),u8=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-  const path=`${uid}/${Date.now()}-${upN++}.${ext}`,{error}=await sb.storage.from("assets").upload(path,u8,{contentType:mime,upsert:true});if(error)throw error;
+  const small=await slim(u8,mime),type=small?small.type:mime,end=small?type.split("/")[1].replace("jpeg","jpg"):ext;
+  const path=`${uid}/${Date.now()}-${upN++}.${end}`,{error}=await sb.storage.from("assets").upload(path,small||u8,{contentType:type,cacheControl:"31536000",upsert:true});if(error)throw error;
   o[k]=sb.storage.from("assets").getPublicUrl(path).data.publicUrl;OFFC.set(v,o[k]);}
  else if(v&&typeof v==="object")await offload(v,uid);}}
 function addFont(f){if(!f||!f.name||/[<>"'\\{};&]/.test(f.name)||/["\\\s<>]/.test(f.url||"")||FOPT.includes(f.name))return;let st=document.getElementById("cfonts");if(!st){st=document.createElement("style");st.id="cfonts";document.head.appendChild(st);}
@@ -3089,8 +3104,8 @@ $("font-f").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f
  let name=f.name.replace(/\.[^.]+$/,"").replace(/[^\p{L}\p{M}\p{N} _-]/gu,"").trim().slice(0,30)||"MyFont",n=2;const base=name;while(FOPT.includes(name))name=base+" "+n++;
  try{const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);}catch(x){return toast("That file isn't a usable font. Try another one, or a .woff2 version.");}
  const MIME={ttf:"font/ttf",otf:"font/otf",woff:"font/woff",woff2:"font/woff2"},path=`${ME.id}/fonts/${Date.now()}.${ext}`;
- let r=await sb.storage.from("assets").upload(path,f,{contentType:MIME[ext]});
- if(r.error&&/mime|type/i.test(r.error.message))r=await sb.storage.from("assets").upload(path,f,{contentType:"application/octet-stream"});
+ let r=await sb.storage.from("assets").upload(path,f,{contentType:MIME[ext],cacheControl:"31536000"});
+ if(r.error&&/mime|type/i.test(r.error.message))r=await sb.storage.from("assets").upload(path,f,{contentType:"application/octet-stream",cacheControl:"31536000"});
  if(r.error)return toast("Upload failed: "+r.error.message);
  const fo={name,url:sb.storage.from("assets").getPublicUrl(path).data.publicUrl};S.cfonts=(S.cfonts||[]).concat(fo);sb.from("font_uploads").insert({user_id:ME.id,name,url:fo.url,path,size:f.size}).then(r=>{if(r.error)console.error("font log:",r.error.message);});addFont(fo);renderChoices();renderPreview();toast(name+" added. Tap it under Font, then Save ♡");};
 const PUBF=new Map();
