@@ -561,6 +561,17 @@ body.visiting .edbar{display:none!important}
 .edbar{position:sticky;top:8px;z-index:19;width:max-content;max-width:100%;margin:0 auto 10px;background:var(--rose);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:5px 16px;font-weight:700;font-size:.9rem}
 /* decorations (sections under the card) */
 .pvdeco{position:relative;z-index:2;max-width:360px;margin:16px auto 0;display:grid;gap:14px;text-align:left}
+.ink{width:46px;height:46px;fill:currentColor;color:var(--rose);vertical-align:middle;margin:3px}
+.ink circle.ring{fill:none;stroke:currentColor;stroke-width:1.5;stroke-dasharray:3 3}
+.ink .out{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.ink g{transform-origin:20px 20px}
+.bob{animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-2.5px)}}
+.wiggle{animation:wig 1.4s ease-in-out infinite}@keyframes wig{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.pulse{animation:pul 1.4s ease-in-out infinite}@keyframes pul{50%{transform:scale(1.14)}}
+.spin{animation:spn 6s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ink g{animation:none}}
+.ink .fill .out{fill:currentColor;fill-opacity:.45}
+.stpick{border:0;background:none;padding:0;color:inherit;cursor:pointer}.ststudio{display:grid;gap:8px}
 .dsec{--db:rgba(255,255,255,.7);--dt:var(--pt);--da:var(--pa);background:var(--db);color:var(--dt);border-radius:20px;padding:14px;display:grid;gap:10px;border:2px solid color-mix(in srgb,var(--da) 45%,transparent)}
 .dhead{display:flex;align-items:center;gap:10px}
 .dlab{font-size:.78rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.85;white-space:nowrap}
@@ -2408,11 +2419,52 @@ function mkItem(type){
  return{id:"d"+(did++),type,title:type==="chat"?"chat":DTYPES[type][0].toLowerCase(),on:true,c:{bg:"",text:"",acc:"",av:""},o:structuredClone(o)};}
 Object.assign(S,{deco:{apart:false,items:[mkItem("guestbook")]}});
 const ink=h=>{const[r,g,b]=hexRGB(/^#[0-9a-f]{6}$/i.test(h)?h:"#f8cfed");return(r*299+g*587+b*114)/1000>150?"#4a4150":"#ffffff";};
-const ART={paw:'<g class="out"><ellipse cx="20" cy="27" rx="7" ry="6"/><circle cx="10" cy="20" r="3"/><circle cx="15.5" cy="13" r="3"/><circle cx="24.5" cy="13" r="3"/><circle cx="30" cy="20" r="3"/></g>',bunny:'<path class="out" d="M15 22C11 16 11 7 15 7s4 9 3.500 13q1.500-.5 3 0C21 16 21 7 25 7s4 9 0 15c3 2 4 4 4 6 0 4-4 6-9 6s-9-2-9-6c0-2 1-4 4-6z"/>',kitty:'<path class="out" d="M11 31c-2-3-2-7-1-10l1-11 7 5q2-.5 4 0l7-5 1 11c1 3 1 7-1 10-4 4-14 4-18 0z"/>',bear:'<path class="out" d="M13 18c-5-1-5-9 0-9 2 0 4 1 5 3q2-.5 4 0c1-2 3-3 5-3 5 0 5 8 0 9 2 3 3 6 2 10-1 4-5 6-9 6s-8-2-9-6c-1-4 0-7 2-10z"/>',heart:'<path class="out" d="M20 30C8 22 9 12 15 12c3 0 5 3 5 4 0-1 2-4 5-4 6 0 7 10-5 18z"/>',flower:'<path class="out" d="M20 13c0-7 10-4 7 2 7-1 7 9 1 9 4 6-4 11-8 5-4 6-12 1-8-5-6 0-6-10 1-9-3-6 7-9 7-2zM20 17a3 3 0 1 0 .1 0"/>'},STC={};
+const ART={
+musicnote:'<path class="out" d="M17 28V11l13-3v17M17 16l13-3M17 28a4 3.500 0 1 1-8 0a4 3.500 0 1 1 8 0M30 25a4 3.500 0 1 1-8 0a4 3.500 0 1 1 8 0"/>',
+bow:'<path class="out" d="M18 17c-3-4-10-7-10 1s7 7 10 3M22 17c3-4 10-7 10 1s-7 7-10 3M18 17h4v5h-4zM18 22L9 29l6-.5 2 4.500 3-11M22 22l9 7-6-.5-2 4.500-3-11"/>',
+clover:'<path class="out" d="M20 19c-8-4-6-13 0-9 6-4 8 5 0 9zM21 20c4-8 13-6 9 0 4 6-5 8-9 0zM19 20c-4-8-13-6-9 0-4 6 5 8 9 0zM20 21c-8 4-6 13 0 9 6 4 8-5 0-9zM23 23q3 7 8 9"/>',
+bone:'<path class="out" d="M13 17h14c0-7 10-5 6 3 4 8-6 10-6 3H13c0 7-10 5-6-3-4-8 6-10 6-3z" transform="rotate(-30 20 20)"/>',
+chubbyheart:'<path class="out" d="M20 31c-4-2-12-7-12-13 0-8 9-9 12-3 3-6 12-5 12 3 0 6-8 11-12 13z"/>',
+softstar:'<path class="out" d="M18.5 10.8Q20.0 8.5 21.5 10.8L22.9 12.7Q24.4 14.9 27.0 15.7L29.3 16.4Q31.9 17.1 30.2 19.3L28.8 21.2Q27.1 23.3 27.2 26.0L27.3 28.4Q27.3 31.1 24.8 30.2L22.6 29.4Q20.0 28.5 17.4 29.4L15.2 30.2Q12.7 31.1 12.7 28.4L12.8 26.0Q12.9 23.3 11.2 21.2L9.8 19.3Q8.1 17.1 10.7 16.4L13.0 15.7Q15.6 14.9 17.1 12.7z"/>',
+cupcake:'<path class="out" d="M11 23h18l-3 11H14zM17 23l.8 11M23 23l-.8 11M11 23c-3-1-2-6 2-6-1-4 3-6 5-4 0-3 4-3 4 0 2-2 6 0 5 4 4 0 5 5 2 6zM20 11a2.500 2.500 0 1 1 .1 0"/>',
+cherries:'<path class="out" d="M13 23a4.500 4.500 0 1 0 .1 0M27 22a4.500 4.500 0 1 0 .1 0M13 23c1-7 5-12 12-15M27 22c0-6-1-10-2-14c4-1 7 1 8 4-3 2-6 0-8-4"/>',
+pudding:'<path class="out" d="M14 14h12l4 16H10zM13 19c2 6 4-1 6 3s4-3 8-3M7 33h26"/>',
+icecream:'<path class="out" d="M13 21l7 15 7-15M16 27.500l6-3.500M15 25l4-3M12 21c-2-8 2-15 8-15s10 7 8 15q-2 3-4 0-2 3-4 0-2 3-4 0-2 3-4 0z"/>',
+strawberry:'<path class="out" d="M20 32c-6-3-10-9-9-14 1-4 6-4 9-2 3-2 8-2 9 2 1 5-3 11-9 14zM15 12l5 4 5-4M20 16V9"/>',
+lollipop:'<path class="out" d="M20 8a9 9 0 1 1 0 18a9 9 0 1 1 0-18zM20 12a5 5 0 0 1 0 10a3 3 0 0 1 0-6M20 26v8"/>',
+cake:'<path class="out" d="M9 19l16-8 6 8v11H9zM9 19h22M9 25h22"/>',
+bunny:'<path class="out" d="M15 22C11 16 11 7 15 7s4 9 3.500 13q1.500-.5 3 0C21 16 21 7 25 7s4 9 0 15c3 2 4 4 4 6 0 4-4 6-9 6s-9-2-9-6c0-2 1-4 4-6z"/>',
+kitty:'<path class="out" d="M11 31c-2-3-2-7-1-10l1-11 7 5q2-.5 4 0l7-5 1 11c1 3 1 7-1 10-4 4-14 4-18 0z"/>',
+bear:'<path class="out" d="M13 18c-5-1-5-9 0-9 2 0 4 1 5 3q2-.5 4 0c1-2 3-3 5-3 5 0 5 8 0 9 2 3 3 6 2 10-1 4-5 6-9 6s-8-2-9-6c-1-4 0-7 2-10z"/>',
+paw:'<g class="out"><ellipse cx="20" cy="27" rx="7" ry="6"/><circle cx="10" cy="20" r="3"/><circle cx="15.5" cy="13" r="3"/><circle cx="24.5" cy="13" r="3"/><circle cx="30" cy="20" r="3"/></g>',
+heart:'<path class="out" d="M20 30C8 22 9 12 15 12c3 0 5 3 5 4 0-1 2-4 5-4 6 0 7 10-5 18z"/>',
+flower:'<path class="out" d="M20 13c0-7 10-4 7 2 7-1 7 9 1 9 4 6-4 11-8 5-4 6-12 1-8-5-6 0-6-10 1-9-3-6 7-9 7-2zM20 17a3 3 0 1 0 .1 0"/>',
+star:'<path class="out" d="M20 9c1.5 7 4 9.5 11 11-7 1.5-9.5 4-11 11-1.5-7-4-9.5-11-11 7-1.5 9.5-4 11-11z"/>'};
+const stRing=o=>{const c=(r,x='')=>'<circle cx="20" cy="20" r="'+r+'" fill="none" stroke="currentColor" stroke-width="1.5" '+x+'/>';
+ let d='';for(let n=0;n<=16;n++){const t=n*Math.PI/8,q=(20+18*Math.cos(t)).toFixed(2)+' '+(20+18*Math.sin(t)).toFixed(2);d+=n?'A3.7 3.7 0 0 1 '+q:'M'+q}
+ return {none:'',solid:c(18),dashed:c(18,'stroke-dasharray="3 3"'),dotted:c(18,'stroke-dasharray="0 4" stroke-linecap="round" style="stroke-width:2.5"'),double:c(19)+c(16.5),scallop:'<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="1.3"/>'}[o.border]};
+const STC={},STB=["dashed","solid","dotted","double","scallop","none"],STA=["still","bob","wiggle","pulse","spin"];let stOpen=false;
+const stLook=(l,k)=>{l=l||{};const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;return{k:Object.hasOwn(ART,k)?k:"paw",border:STB.includes(l.border)?l.border:"dashed",anim:STA.includes(l.anim)?l.anim:"still",style:l.style==="filled"?"filled":"outline",fg:hex(l.fg,""),bg:hex(l.bg,"")};};
+const stSvg=(k,l)=>{const o=stLook(l,k);return `<svg class="ink" viewBox="-2 -2 44 44" role="img" aria-label="${o.k} stamp" style="${o.fg?"color:"+o.fg:""};--card:${o.bg||"transparent"}"><circle cx="20" cy="20" r="18" style="fill:${o.bg||"none"}"/>${stRing(o)}<g class="${o.anim}${o.style==="filled"?" fill":""}">${ART[o.k]}</g></svg>`;};
+let stSel="";
+function stStudio(){const L=STC[stk()]||[];if(!L.length)return `<p class="note">No stamps yet.</p>`;
+ const m=L.find(x=>x.author===stSel)||L[0];stSel=m.author;const o=stLook(m.look,m.icon),acc=/^#[0-9a-f]{6}$/i.test(S.accent)?S.accent:"#e66a9c";
+ const row=(n,h)=>`<div><div class="lbl">${n}</div><div class="chips">${h}</div></div>`,
+ chips=(key,V)=>V.map(v=>`<button type="button" data-sl="${key}:${v}" aria-pressed="${o[key]===v}">${v}</button>`).join("");
+ return `<div class="lbtns">${L.map(x=>`<button type="button" class="stpick" data-ssel="${x.author}" aria-pressed="${x===m}" style="text-align:center">${stSvg(x.icon,x.look)}<br><small>${x===m?"▸ ":""}@${esc(x.stamper)}</small></button>`).join("")}</div>`
+ +row("style",chips("style",["outline","filled"]))+row("border",chips("border",STB))+row("move",chips("anim",STA))
+ +`<div class="lbtns"><label>icon<input type="color" data-sc="fg" value="${o.fg||acc}"></label><label>background<input type="color" data-sc="bg" value="${o.bg||"#ffffff"}"></label></div>
+ <div class="lbtns"><button type="button" class="pill solid sm" data-sa="all">make all match</button><button type="button" class="pill ghost sm" data-sa="theme">all back to page theme</button><button type="button" class="pill ghost sm" data-sa="del">remove this stamp</button></div>`;}
+async function saveLook(look,author){let q=sb.from("page_stamps").update({look}).eq("page",S.pid).eq("handle",gbH(S.handle)||"");if(author)q=q.eq("author",author);
+ const r=await q;if(r.error)return toast(r.error.message);await loadStamps();}
+function setStamp(key,v){const m=(STC[stk()]||[]).find(x=>x.author===stSel);if(m)saveLook({...m.look,[key]:v},m.author);}
+$("p-decor").addEventListener("click",e=>{const b=e.target.closest("[data-sl],[data-ssel],[data-sa]");if(!b)return;const d=b.dataset;
+ if(d.ssel){stSel=d.ssel;return renderDecoEd();}if(d.sl)return setStamp(...d.sl.split(":"));
+ const m=(STC[stk()]||[]).find(x=>x.author===stSel);if(d.sa==="del")return delStamp(stSel);if(d.sa==="theme")return saveLook({});if(m)saveLook(m.look||{});});
+$("p-decor").addEventListener("change",e=>{if(e.target.dataset.sc)setStamp(e.target.dataset.sc,e.target.value);});
 const stk=()=>S.pid+"|"+(gbH(S.handle)||"");
-const stSvg=k=>`<svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ART[k]||ART.paw}</svg>`;
 async function loadStamps(){const k=stk(),[page,handle]=k.split("|");
- const r=await sb.from("page_stamps").select("author,stamper,icon").eq("page",page).eq("handle",handle).order("created_at",{ascending:false}).limit(60);
+ const r=await sb.from("page_stamps").select("author,stamper,icon,look").eq("page",page).eq("handle",handle).order("created_at",{ascending:false}).limit(60);
  if(r.error)return;STC[k]=r.data;renderDeco();renderDecoEd();}
 async function delStamp(a){const r=await sb.from("page_stamps").delete().eq("page",S.pid).eq("handle",gbH(S.handle)||"").eq("author",a);if(r.error)return toast(r.error.message);await loadStamps();}
 async function addStamp(icon){if(!S.pid)return toast("Preview only ♡");
@@ -2437,8 +2489,8 @@ function decoHTML(){
   else if(it.type==="text")b=head()+`<div class="dbody">${esc(o.body)}</div>`;
   else if(it.type==="currently"){const r=o.rows.filter(x=>x.v.trim());b=head()+(r.length?`<div class="dcur">${r.map(x=>`<div><b>${esc(x.k)}</b><span>${esc(x.v)}</span></div>`).join("")}</div>`:`<div class="dnote">nothing here yet</div>`);}
   else if(it.type==="stamps"){const k=stk(),L=S.pid?STC[k]||[]:[];if(S.pid&&!STC[k]){STC[k]=[];loadStamps();}
-   b=head()+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;text-align:center">${L.map(x=>`<div style="min-width:0;overflow-wrap:anywhere">${stSvg(x.icon)}<br><small>@${esc(x.stamper)}</small></div>`).join("")}</div>`
-   +(ME&&L.some(x=>x.author===ME.id)?`<div class="dnote">you stamped this page ♡</div>`:`<div class="dchips">${Object.keys(ART).map(a=>`<button type="button" class="dbtn" data-stamp="${a}" aria-label="${a} stamp">${stSvg(a)}</button>`).join("")}</div>`);}
+   b=head()+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;text-align:center">${L.map(x=>`<div style="min-width:0;overflow-wrap:anywhere">${stSvg(x.icon,x.look)}<br><small>@${esc(x.stamper)}</small></div>`).join("")}</div>`
+   +(ME&&L.some(x=>x.author===ME.id)?`<div class="dnote">you stamped this page ♡</div>`:ME&&ME.id===S.pid?"":`<div class="dchips">${Object.keys(ART).map(a=>`<button type="button" class="stpick" data-stamp="${a}" aria-label="${a} stamp">${stSvg(a)}</button>`).join("")}</div>`);}
   else if(it.type==="favorites")b=head()+`<div class="dchips">${o.tags.split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
   return `<section class="dsec" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
 function codeBelow(){const k=S.code;if(!k.on||k.place!=="below")return"";
@@ -2511,7 +2563,7 @@ function typeEd(it){
  if(it.type==="links")return `<p class="note">Uses the links from your Links section. Turn the section off any time, or move it up and down.</p>`;
  if(it.type==="text")return `<label>Text<textarea data-did="${id}" data-p="o.body" rows="4" maxlength="500">${esc(o.body)}</textarea></label>`;
  if(it.type==="currently")return o.rows.map((r,i)=>`<div class="lbtns" style="flex-wrap:nowrap">${pin(id,`o.rows.${i}.k`,r.k,"label")}${pin(id,`o.rows.${i}.v`,r.v,"what?")}${rm("o.rows",i)}</div>`).join("")+`<button type="button" class="pill ghost sm" data-add="o.rows" data-f="row" data-did="${id}">+ row</button>`;
- if(it.type==="stamps")return `<p class="note">One stamp per account on each page.</p>`+(STC[stk()]||[]).map(x=>`<div class="lbtns"><span style="flex:1">@${esc(x.stamper)}</span><button type="button" class="pill ghost sm" onclick="delStamp('${x.author}')">remove</button></div>`).join("");
+ if(it.type==="stamps")return `<p class="note">Visitors give one stamp each. Changes to their looks save right away.</p>`+stStudio();
  if(it.type==="favorites")return `<label>Tags, separated by commas${pin(id,"o.tags",o.tags,"piano, boba, cats")}</label>`;
  return"";}
 function renderDecoEd(){
