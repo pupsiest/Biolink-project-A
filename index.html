@@ -1100,7 +1100,7 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
  <section class="panel hidden" id="p-links">
   <h2>Links</h2>
   <div><div class="lbl">Where your links show</div><div class="chips" id="l-where"></div>
-   <small>Apart = links become their own section under your card (like a list of wide rows). Move or recolor it in the Decor section.</small></div>
+   <small>Apart = links become their own section under your card (like a list of wide rows). Move or recolor it in the Decor tab.</small></div>
   <div><div class="lbl">Where extra sections show (guestbook, etc.)</div><div class="chips" id="d-where"></div></div>
   <div class="scard"><label class="srow"><span><b>Just the icons</b><small>Makes the tile behind each link icon transparent, with no border, so only the app icon shows.</small></span><input type="checkbox" class="sw" role="switch" id="l-bare"></label></div>
   <div id="lrows" style="display:grid;gap:12px"></div>
@@ -1362,6 +1362,7 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
   <button role="tab" data-p="profile" aria-selected="true">Profile</button>
   <button role="tab" data-p="style" aria-selected="false">Style</button>
   <button role="tab" data-p="content" aria-selected="false">Content</button>
+  <button role="tab" data-p="decor" aria-selected="false">Decor ✿<sup id="decor-new"> new</sup></button>
   <button role="tab" data-p="enter" aria-selected="false">Enter</button>
   <button role="tab" data-p="advanced" aria-selected="false">Advanced</button>
  </nav>
@@ -2396,17 +2397,29 @@ $("s-eye").onclick=()=>{const m=$("s-mail"),h=m.type==="password";m.type=h?"text
 document.querySelectorAll("[data-sec]").forEach(c=>c.addEventListener("change",e=>{S.sec[c.dataset.sec]=c.checked;renderPreview();}));
 
 /* ---- decor: renamable, reorderable sections under the card ---- */
-const DTYPES={guestbook:["Guestbook","Visitors sign it. Shows the comment count."],gallery:["Gallery","A grid of pictures."],diary:["Diary","Dated entries."],links:["Links","Your links as their own section."],text:["Text card","Any words, like an about me."],currently:["Currently","What you're listening to, watching, playing."],favorites:["Favorites","Little tags of things you love."]};
+const DTYPES={stamps:["Paw stamps","Visitors leave a little stamp with their handle."],guestbook:["Guestbook","Visitors sign it. Shows the comment count."],gallery:["Gallery","A grid of pictures."],diary:["Diary","Dated entries."],links:["Links","Your links as their own section."],text:["Text card","Any words, like an about me."],currently:["Currently","What you're listening to, watching, playing."],favorites:["Favorites","Little tags of things you love."]};
 const today=()=>new Date().toLocaleDateString("en-US");
 let did=1;
 function mkItem(type){
  const o={guestbook:{count:true,visible:true,avatar:"initial",btn:"chat",msgs:true,entries:[{n:"jay",t:"nice page ♡",d:"8/8/2026"},{n:"rex",t:"this is sick!!",d:"8/8/2026"},{n:"bunni",t:"hai hai ^^",d:"8/7/2026"}]},
   chat:{btn:"",msgs:[{me:0,t:"hai hai"},{me:1,t:"hi!! ♡"}]},gallery:{count:true,imgs:[]},
-  diary:{entries:[{d:today(),t:"first entry",b:"today i made my page ♡"}]},links:{},text:{body:"hi, welcome to my little corner ♡"},
+  diary:{entries:[{d:today(),t:"first entry",b:"today i made my page ♡"}]},stamps:{},links:{},text:{body:"hi, welcome to my little corner ♡"},
   currently:{rows:[{k:"listening to",v:""},{k:"watching",v:""},{k:"playing",v:""}]},favorites:{tags:"music, games, snacks"}}[type];
  return{id:"d"+(did++),type,title:type==="chat"?"chat":DTYPES[type][0].toLowerCase(),on:true,c:{bg:"",text:"",acc:"",av:""},o:structuredClone(o)};}
 Object.assign(S,{deco:{apart:false,items:[mkItem("guestbook")]}});
 const ink=h=>{const[r,g,b]=hexRGB(/^#[0-9a-f]{6}$/i.test(h)?h:"#f8cfed");return(r*299+g*587+b*114)/1000>150?"#4a4150":"#ffffff";};
+const ART={paw:'<g class="out"><ellipse cx="20" cy="27" rx="7" ry="6"/><circle cx="10" cy="20" r="3"/><circle cx="15.5" cy="13" r="3"/><circle cx="24.5" cy="13" r="3"/><circle cx="30" cy="20" r="3"/></g>',bunny:'<path class="out" d="M15 22C11 16 11 7 15 7s4 9 3.500 13q1.500-.5 3 0C21 16 21 7 25 7s4 9 0 15c3 2 4 4 4 6 0 4-4 6-9 6s-9-2-9-6c0-2 1-4 4-6z"/>',kitty:'<path class="out" d="M11 31c-2-3-2-7-1-10l1-11 7 5q2-.5 4 0l7-5 1 11c1 3 1 7-1 10-4 4-14 4-18 0z"/>',bear:'<path class="out" d="M13 18c-5-1-5-9 0-9 2 0 4 1 5 3q2-.5 4 0c1-2 3-3 5-3 5 0 5 8 0 9 2 3 3 6 2 10-1 4-5 6-9 6s-8-2-9-6c-1-4 0-7 2-10z"/>',heart:'<path class="out" d="M20 30C8 22 9 12 15 12c3 0 5 3 5 4 0-1 2-4 5-4 6 0 7 10-5 18z"/>',flower:'<path class="out" d="M20 13c0-7 10-4 7 2 7-1 7 9 1 9 4 6-4 11-8 5-4 6-12 1-8-5-6 0-6-10 1-9-3-6 7-9 7-2zM20 17a3 3 0 1 0 .1 0"/>'},STC={};
+const stk=()=>S.pid+"|"+(gbH(S.handle)||"");
+const stSvg=k=>`<svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ART[k]||ART.paw}</svg>`;
+async function loadStamps(){const k=stk(),[page,handle]=k.split("|");
+ const r=await sb.from("page_stamps").select("author,stamper,icon").eq("page",page).eq("handle",handle).order("created_at",{ascending:false}).limit(60);
+ if(r.error)return;STC[k]=r.data;renderDeco();renderDecoEd();}
+async function delStamp(a){const r=await sb.from("page_stamps").delete().eq("page",S.pid).eq("handle",gbH(S.handle)||"").eq("author",a);if(r.error)return toast(r.error.message);await loadStamps();}
+async function addStamp(icon){if(!S.pid)return toast("Preview only ♡");
+ if(!ME){openGbLogin();$("auth-title").textContent="Log in to stamp ♡";say($("login-msg"),"Log in, then pick your stamp.");return;}
+ const r=await sb.from("page_stamps").insert({page:S.pid,handle:gbH(S.handle)||"",author:ME.id,icon});
+ if(r.error)return toast(r.error.code==="23505"?"You already stamped this page ♡":r.error.message);
+ await loadStamps();toast("Stamped ♡");}
 function decoHTML(){
  const T=THEMES[S.theme],D=S.deco,rgb=S.col.card?hexRGB(S.col.card):T.c;
  return D.items.filter(it=>it.on&&(it.type!=="links"||(D.apart&&S.sec.links))).map(it=>{
@@ -2423,6 +2436,9 @@ function decoHTML(){
   else if(it.type==="links")b=head()+`<div class="dlinks">${S.links.filter(l=>l.on&&l.t.trim()).map(l=>`<a class="dlink" ${linkAttr(l)}><span class="tile" style="color:${ink(it.c.acc||S.accent)}">${icoHTML(l.p||"link")}</span><span>${esc(l.t)}</span><span class="go" aria-hidden="true">&#8599;</span></a>`).join("")||`<div class="dnote">no links yet</div>`}</div>`;
   else if(it.type==="text")b=head()+`<div class="dbody">${esc(o.body)}</div>`;
   else if(it.type==="currently"){const r=o.rows.filter(x=>x.v.trim());b=head()+(r.length?`<div class="dcur">${r.map(x=>`<div><b>${esc(x.k)}</b><span>${esc(x.v)}</span></div>`).join("")}</div>`:`<div class="dnote">nothing here yet</div>`);}
+  else if(it.type==="stamps"){const k=stk(),L=S.pid?STC[k]||[]:[];if(S.pid&&!STC[k]){STC[k]=[];loadStamps();}
+   b=head()+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;text-align:center">${L.map(x=>`<div style="min-width:0;overflow-wrap:anywhere">${stSvg(x.icon)}<br><small>@${esc(x.stamper)}</small></div>`).join("")}</div>`
+   +(ME&&L.some(x=>x.author===ME.id)?`<div class="dnote">you stamped this page ♡</div>`:`<div class="dchips">${Object.keys(ART).map(a=>`<button type="button" class="dbtn" data-stamp="${a}" aria-label="${a} stamp">${stSvg(a)}</button>`).join("")}</div>`);}
   else if(it.type==="favorites")b=head()+`<div class="dchips">${o.tags.split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
   return `<section class="dsec" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
 function codeBelow(){const k=S.code;if(!k.on||k.place!=="below")return"";
@@ -2433,6 +2449,7 @@ function renderDeco(){if(!S.deco)return;const d=$("pvdeco"),c=$("pvcard"),inC=!!
  const t=inC?slot:d;if(S.pid&&!GBL[gbk()]){GBL[gbk()]=1;loadGB(S.pid,S.handle);}t.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;probe(t);}
 $("pv").addEventListener("click",e=>{
  const mg=e.target.closest("[data-msg]");if(mg)return visiting?openChat(mg.dataset.msg):toast("Visitors tap this to message you ♡");const dm=e.target.closest("[data-demo]");if(dm)return toast(dm.dataset.demo);
+ const sm=e.target.closest("[data-stamp]");if(sm)return addStamp(sm.dataset.stamp);
  const g=e.target.closest("[data-gbsign]");if(!g)return;
  const it=S.deco.items.find(x=>x.id===g.dataset.gbsign),inp=g.previousElementSibling,t=inp.value.trim();
  if(!t)return toast("Write something first.");
@@ -2494,6 +2511,7 @@ function typeEd(it){
  if(it.type==="links")return `<p class="note">Uses the links from your Links section. Turn the section off any time, or move it up and down.</p>`;
  if(it.type==="text")return `<label>Text<textarea data-did="${id}" data-p="o.body" rows="4" maxlength="500">${esc(o.body)}</textarea></label>`;
  if(it.type==="currently")return o.rows.map((r,i)=>`<div class="lbtns" style="flex-wrap:nowrap">${pin(id,`o.rows.${i}.k`,r.k,"label")}${pin(id,`o.rows.${i}.v`,r.v,"what?")}${rm("o.rows",i)}</div>`).join("")+`<button type="button" class="pill ghost sm" data-add="o.rows" data-f="row" data-did="${id}">+ row</button>`;
+ if(it.type==="stamps")return `<p class="note">One stamp per account on each page.</p>`+(STC[stk()]||[]).map(x=>`<div class="lbtns"><span style="flex:1">@${esc(x.stamper)}</span><button type="button" class="pill ghost sm" onclick="delStamp('${x.author}')">remove</button></div>`).join("");
  if(it.type==="favorites")return `<label>Tags, separated by commas${pin(id,"o.tags",o.tags,"piano, boba, cats")}</label>`;
  return"";}
 function renderDecoEd(){
@@ -2699,10 +2717,10 @@ let ct;[["c-html","html"],["c-css","css"],["c-js","js"]].forEach(([id,key])=>$(i
 $("c-on").addEventListener("change",e=>{S.code.on=e.target.checked;renderPreview();});
 $("c-h").addEventListener("input",e=>{S.code.h=+e.target.value;renderPreview();});
 /* dashboard tabs: 5 groups, each can hold several panels */
-const TABS={profile:[["profile","Profile"]],style:[["looks","Looks"],["sections","Layout"]],content:[["links","Links"],["decor","Decor"],["music","Music"]],enter:[["entrance","Entrance"]],advanced:[["code","Code"]]},
+const TABS={profile:[["profile","Profile"]],style:[["looks","Looks"],["sections","Layout"]],content:[["links","Links"],["music","Music"]],decor:[["decor","Decor"]],enter:[["entrance","Entrance"]],advanced:[["code","Code"]]},
  ALLP=["profile","links","looks","sections","decor","entrance","music","code"],subSel={};let curTab="profile";
 function showTab(t,sub){if(!TABS[t])t="profile";const g=TABS[t];if(!sub||!g.some(x=>x[0]===sub))sub=subSel[t]&&g.some(x=>x[0]===subSel[t])?subSel[t]:g[0][0];
- curTab=t;subSel[t]=sub;document.querySelectorAll(".bnav button").forEach(x=>x.setAttribute("aria-selected",x.dataset.p===t));
+ curTab=t;subSel[t]=sub;try{if(t==="decor")localStorage.setItem("needy_decor_seen","1");if(localStorage.getItem("needy_decor_seen"))$("decor-new").hidden=true;}catch(_){}document.querySelectorAll(".bnav button").forEach(x=>x.setAttribute("aria-selected",x.dataset.p===t));
  ALLP.forEach(p=>$("p-"+p).classList.toggle("hidden",p!==sub));
  const st=$("subtabs");st.classList.toggle("hidden",g.length<2);st.innerHTML=g.map(([p,n])=>`<button type="button" role="tab" data-sub="${p}" aria-pressed="${p===sub}">${n}</button>`).join("");
  try{localStorage.setItem("needy_tab",t+":"+sub);}catch(_){}}
@@ -4257,7 +4275,7 @@ const cr=chatRender;chatRender=async function(){await cr.apply(this,arguments);c
 })();
 </script>
 <style>
-body.ez .bnav [data-p=enter],body.ez .bnav [data-p=advanced],body.ez #subtabs [data-sub=sections],body.ez #subtabs [data-sub=decor],body.ez #p-profile details,body.ez #p-looks details,body.ez #p-colors{display:none!important}
+body.ez .bnav [data-p=enter],body.ez .bnav [data-p=advanced],body.ez #subtabs [data-sub=sections],body.ez #p-profile details,body.ez #p-looks details,body.ez #p-colors{display:none!important}
 #dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:26;display:flex;gap:8px;white-space:nowrap}
 #dock .pill{box-shadow:0 2px 10px rgba(0,0,0,.18)}#dock .ghost{background:var(--w,#fff)}
 #dash{padding-bottom:160px}body.visiting #dock,body.visiting #ezbar,body.visiting #todo{display:none!important}
@@ -4274,7 +4292,7 @@ if(fresh){set("needy_ez","1");set("needy_todo","{}");}
 /* simple / all */
 const ez=document.createElement("div");ez.id="ezbar";ez.innerHTML='<button type="button" class="pill sm" data-v="1">Simple</button><button type="button" class="pill sm" data-v="0">All</button>';top0.after(ez);
 function mode(v){set("needy_ez",v);document.body.classList.toggle("ez",v==="1");ez.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
- if(v==="1"&&["p-entrance","p-code","p-sections","p-decor"].some(i=>!$(i).classList.contains("hidden")))showTab("profile");}
+ if(v==="1"&&["p-entrance","p-code","p-sections"].some(i=>!$(i).classList.contains("hidden")))showTab("profile");}
 ez.onclick=e=>{const b=e.target.closest("button");if(b)mode(b.dataset.v);};mode(get("needy_ez")||"0");
 /* clearer tab names */
 [["enter","Entrance"],["advanced","Code"]].forEach(([p,n])=>document.querySelector('.bnav [data-p="'+p+'"]').textContent=n);
