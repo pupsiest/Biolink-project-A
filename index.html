@@ -1045,7 +1045,7 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
  </section>
  <section class="why" id="why" aria-label="How it works"></section>
  <section class="art-bottom" aria-label="Mascot art banner"><span>mascot art banner</span><img src="banner-bottom.gif" alt="" onload="this.parentNode.querySelector('span').hidden=true" onerror="this.onerror=function(){this.remove()};this.src='banner-bottom.png'"></section>
- <footer>whiny.cc</footer>
+ <footer>whiny.cc<br><a href="/legal.html#terms" target="_blank">Terms</a> · <a href="/legal.html#privacy" target="_blank">Privacy</a> · <a href="/legal.html#refunds" target="_blank">Refunds</a></footer>
 </div>
 
 <!-- DASHBOARD -->
@@ -1446,7 +1446,7 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
  </form>
  <div class="ts-card hidden" id="ts-wrap"><small>quick human check ♡</small><div id="ts-box"></div></div>
  <div class="shop-ad" id="su-ad"><span class="sa-ico" aria-hidden="true">&#10022;</span><div><b>Want more than one handle?</b><small>Your account comes with 1 handle. Get extras in the Handle Shop once you're in. <span id="su-ad-p"></span></small></div></div>
-</dialog>
+<p class="note">By using this site you agree to these: <a href="/legal.html#terms" target="_blank">Terms</a> · <a href="/legal.html#privacy" target="_blank">Privacy</a> · <a href="/legal.html#refunds" target="_blank">Refunds</a></p></dialog>
 
 <script>
 function pickLinks(p){const list=acctHandles().filter(x=>x!==p.handle);if(!list.length)return Promise.resolve();return new Promise(res=>{const d=document.createElement("dialog");d.style.cssText="width:min(90vw,360px);text-align:center";
@@ -4913,5 +4913,17 @@ async function check(list){try{const me=++run,names=[...new Set(list.map(w=>chec
 check(W);})();
 </script>
 <style>#names,#names *{font-family:Gaegu,Quicksand,cursive!important;font-weight:700}#names{font-size:20px}#names .nlist h2{font-size:26px}</style>
+<script>
+(()=>{const c=document.getElementById("n-chat");if(!c)return;
+const box=document.createElement("details");box.innerHTML='<summary class="pill ghost sm">Blocked people</summary><div></div><p class="note">'+'<a href="/legal.html#terms" target="_blank">Terms</a> · <a href="/legal.html#privacy" target="_blank">Privacy</a> · <a href="/legal.html#refunds" target="_blank">Refunds</a>'+'</p>';
+c.closest(".srow").parentNode.append(box);const list=box.querySelector("div");
+async function draw(){if(!ME){list.textContent="Log in first";return;}
+ const b=await sb.from("blocks").select("blocked");if(b.error){list.textContent="Couldn't load your list. Try again.";return;}
+ const ids=b.data.map(x=>x.blocked).filter(x=>x!==ME.id);if(!ids.length){list.textContent="You haven't blocked anyone.";return;}
+ const p=await sb.from("profiles").select("id,handle").in("id",ids),names=Object.fromEntries((p.data||[]).map(x=>[x.id,x.handle]));
+ list.textContent="";ids.forEach(id=>{const btn=document.createElement("button");btn.type="button";btn.className="pill ghost sm";btn.textContent="Unblock @"+(names[id]||"unknown");
+  btn.onclick=async()=>{const r=await sb.from("blocks").delete().eq("blocked",id);if(r.error)return toast("That didn't work");toast("Unblocked");draw();};list.append(btn);});}
+box.ontoggle=()=>{if(box.open)draw();};})();
+</script>
 </body>
 </html>
