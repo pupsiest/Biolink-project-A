@@ -4958,5 +4958,16 @@ const c=document.getElementById("n-chat");if(c){const l=document.createElement("
  sel.onchange=()=>{const was=mode;mode=sel.value;try{localStorage.setItem("motion",mode);}catch(e){}if(was==="slow")document.getAnimations().forEach(a=>a.playbackRate=1);apply();};}
 apply();})();
 </script>
+<script>
+(()=>{const pv=document.getElementById("pv"),cache={};
+function show(){const row=pv.querySelector(".pvstats");if(!row)return;
+ const h=document.body.classList.contains("public")?window.PUBH:(S.handle||(ME&&ME.handle));if(!h)return;
+ let el=row.querySelector(".folc");if(!el){el=document.createElement("span");el.className="folc";row.append(el);}
+ const c=cache[h];const text=c&&c.n!=null?c.n+(c.n===1?" follower":" followers"):"";if(el.textContent!==text)el.textContent=text;
+ if(!c||Date.now()-c.at>30000){cache[h]={n:c?c.n:null,at:Date.now()};sb.rpc("follower_count",{p_handle:h}).then(r=>{if(!r.error){cache[h].n=Number(r.data);show();}});}}
+new MutationObserver(show).observe(pv,{childList:true,subtree:true});
+pv.addEventListener("click",e=>{if(e.target.closest("[data-follow]"))setTimeout(()=>{for(const k in cache)cache[k].at=0;show();},1200);});
+show();})();
+</script>
 </body>
 </html>
