@@ -1124,6 +1124,7 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
     <label data-lay="diary">Currently…<input id="sh-now" maxlength="100" placeholder="sleepy ☾"></label>
     <label data-lay="secret">Secret note<textarea id="sh-secret" rows="2" maxlength="300"></textarea></label>
     <div><div class="lbl">Picture</div><div class="chips" id="sh-img"></div></div>
+    <label>Picture size <span id="sh-sizev"></span><input type="range" id="sh-size" min="40" max="100" step="5"><small>GIF and WebP pictures stay full size so they keep moving.</small></label>
     <div><button type="button" class="pill" id="sh-upb">Upload pictures (up to 3)</button><input type="file" id="sh-file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden></div>
     <small>Chat apps remember cards for a while. If a change doesn't show, paste your link with <b>?v=2</b> on the end.</small>
    </details>
@@ -3427,7 +3428,21 @@ function shareSync(){const sh=S.share=S.share||{col:"",title:"",desc:"",img:"pfp
  $("sh-img").innerHTML=[["pfp","My picture"],["bg","Page background"],["up","Upload my own"],["none","No picture"]].map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${(sh.img||"pfp")===v}">${n}</button>`).join("");
  $("sh-lay").innerHTML=[["","Default"],["trio","Polaroid trio"],["mini","Mini profile"],["links","Link row"],["banner","Banner first"],["diary","Diary page"],["secret","Secret note"]].map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${(sh.layout||"")===v}">${n}</button>`).join("");
  for(const k of ["links","now","secret"]){$("sh-"+k).value=sh[k]||"";$("sh-"+k).closest("label").hidden=sh.layout!==k&&!(k==="now"&&sh.layout==="diary");}
+ $("sh-size").value=sh.size||100;$("sh-sizev").textContent=(sh.size||100)+"%";
  shareMock();}
+const shStill=u=>!/\.(gif|webp)(\?|$)/i.test(u);
+let shRun=0;
+async function shResize(){const sh=S.share||{},size=sh.size||100,run=++shRun;if(size>=100||!ME)return;
+ const pics=(sh.img==="up"?(sh.ups||[]):[shareImg()]).filter(u=>u&&shStill(u)),map={};if(!pics.length)return;toast("Resizing…");
+ try{for(const u of pics){const bm=await createImageBitmap(await(await fetch(u)).blob()),k=Math.min(1,1200*size/100/bm.width),w=Math.round(bm.width*k),h=Math.round(bm.height*k),c=document.createElement("canvas");
+  c.width=Math.round(w*100/size);c.height=h;c.getContext("2d").drawImage(bm,(c.width-w)/2,0,w,h);
+  const blob=await new Promise(r=>c.toBlob(r,"image/png")),path=`${ME.id}/${Date.now()}-sized${Object.keys(map).length}.png`,{error}=await sb.storage.from("assets").upload(path,blob,{contentType:"image/png",cacheControl:"31536000"});if(error)throw error;
+  map[u]=sb.storage.from("assets").getPublicUrl(path).data.publicUrl;}
+  if(run!==shRun)return;S.share.sized={size,map};shareMock();toast("Resized! Hit Save");
+ }catch(err){toast("Couldn't resize: "+err.message);}}
+$("sh-size").oninput=e=>{(S.share=S.share||{}).size=+e.target.value;$("sh-sizev").textContent=e.target.value+"%";shareMock();};
+$("sh-size").onchange=shResize;
+$("sh-img").addEventListener("click",shResize);
 $("sh-lay").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share=S.share||{}).layout=b.dataset.v;shareSync();if(b.dataset.v==="trio"&&(S.share.img!=="up"||(S.share.ups||[]).length<3))toast("Upload 3 pictures for the trio");};
 for(const k of ["links","now","secret"])$("sh-"+k).oninput=e=>{(S.share=S.share||{})[k]=e.target.value;shareMock();};
 $("sh-upb").onclick=()=>$("sh-file").click();
@@ -3435,11 +3450,11 @@ $("sh-file").onchange=async e=>{const fs=[...e.target.files].slice(0,3);e.target
  if(fs.some(f=>!/^image\/(png|jpeg|gif|webp)$/.test(f.type)||f.size>5*1048576))return toast("Use png, jpg, gif or webp under 5MB");
  const sh=S.share=S.share||{},ups=[];toast("Uploading…");
  for(const f of fs){const path=`${ME.id}/${Date.now()}-share${ups.length}.${f.type.split("/")[1]}`,{error}=await sb.storage.from("assets").upload(path,f,{contentType:f.type,cacheControl:"31536000"});if(error)return toast("Upload failed: "+error.message);ups.push(sb.storage.from("assets").getPublicUrl(path).data.publicUrl);}
- Object.assign(sh,{ups,img:"up"});shareSync();toast("Added! Hit Save");};
+ Object.assign(sh,{ups,img:"up"});shareSync();toast("Added! Hit Save");shResize();};
 function shareMock(){const sh=S.share||{},col=/^#[0-9a-f]{6}$/i.test(sh.col)?sh.col:(/^#[0-9a-f]{6}$/i.test(S.accent)?S.accent:"#f8cfed"),
  name=S.name||S.handle||"you",title=(sh.title||"").trim()||name,desc=(sh.desc||"").trim()||S.bio.replace(MDL,"$1")||"come see my little corner of the internet",
  img=shareImg(),pics=sh.img==="up"?(sh.ups||[]):img?[img]:[],big=pics.length>0;
- const lay=sh.layout||"",head=`<div class="shm-title">${esc(title.slice(0,70))}</div><div class="shm-desc">${esc(desc.slice(0,200))}</div>`,gal=pics.map(u=>`<img class="shm-big" alt="" src="${esc(u)}">`).join(""),tag=t=>`<span style="display:inline-block;margin:10px 6px 0 0;padding:6px 14px;border-radius:6px;background:#4e5058;color:#fff">${esc(t)} ↗</span>`;
+ const lay=sh.layout||"",head=`<div class="shm-title">${esc(title.slice(0,70))}</div><div class="shm-desc">${esc(desc.slice(0,200))}</div>`,gal=pics.map(u=>`<img class="shm-big" alt="" src="${esc(u)}" style="width:${shStill(u)?sh.size||100:100}%;margin-left:auto;margin-right:auto">`).join(""),tag=t=>`<span style="display:inline-block;margin:10px 6px 0 0;padding:6px 14px;border-radius:6px;background:#4e5058;color:#fff">${esc(t)} ↗</span>`;
  let body=head+gal;
  if(lay==="mini"&&pics[0])body=`<div style="display:flex;gap:10px;justify-content:space-between"><div>${head}</div><div class="shm-thumb" style="background-image:url('${esc(pics[0])}')"></div></div>`;
  if(lay==="banner")body=gal+head;
@@ -3534,7 +3549,7 @@ $("sh-img").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share
 /* auto-sync: the link card follows this handle's picture, accent color, name, bio and background live, until you pin your own stripe color */
 (function(){let last="";const HEX=/^#[0-9a-f]{6}$/i;
  setInterval(()=>{try{if(typeof S==="undefined"||!S||!$("sh-mock")||$("dash").classList.contains("hidden"))return;
-  const sh=S.share||{},key=[editH,S.pfp,S.accent,S.name,S.bio,S.bgm&&S.bgm.url,sh.col,sh.img,sh.big,sh.title,sh.desc,sh.btn,sh.ups,sh.layout,sh.links,sh.now,sh.secret].join("|");
+  const sh=S.share||{},key=[editH,S.pfp,S.accent,S.name,S.bio,S.bgm&&S.bgm.url,sh.col,sh.img,sh.big,sh.title,sh.desc,sh.btn,sh.ups,sh.layout,sh.links,sh.now,sh.secret,sh.size].join("|");
   if(key===last)return;last=key;
   const c=$("sh-col");if(c&&!HEX.test(sh.col||""))c.value=HEX.test(S.accent)?S.accent:"#f8cfed";
   shareMock();}catch(e){}},600);})();
