@@ -1126,7 +1126,7 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
     <div><div class="lbl">Picture</div><div class="chips" id="sh-img"></div></div>
     <div><button type="button" class="pill" id="sh-upb">Upload pictures (up to 3)</button><input type="file" id="sh-file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden></div>
     <div><div class="lbl">Picture shape</div><div class="chips" id="sh-shape"></div></div>
-    <label id="sh-posw">Move picture up / down<input type="range" id="sh-pos" min="0" max="100" step="5"><small>Banner fills the whole width and trims the top and bottom. GIFs and animated WebPs become a still picture as a banner.</small></label>
+    <label id="sh-posw">Move picture up / down<input type="range" id="sh-pos" min="0" max="100" step="5"><small>Banner fills the whole width and trims the top and bottom. GIFs keep moving. A big one can take a little while. Animated WebPs keep their own shape.</small></label>
     <label>Picture size <span id="sh-sizev"></span><input type="range" id="sh-size" min="40" max="100" step="5"><small>GIF and WebP pictures stay full size so they keep moving.</small></label>
     <small>Chat apps remember cards for a while. If a change doesn't show, paste your link with <b>?v=2</b> on the end.</small>
    </details>
@@ -3437,12 +3437,29 @@ function shareSync(){const sh=S.share=S.share||{col:"",title:"",desc:"",img:"pfp
  shareMock();}
 const shStill=u=>!/\.(gif|webp)(\?|$)/i.test(u);
 let shRun=0;
+/* crop a GIF into a wide banner, frame by frame, so it keeps moving */
+async function gifBanner(buf,pos){
+ const [D,E]=await Promise.all([import("https://cdn.jsdelivr.net/npm/gifuct-js@2.1.2/+esm"),import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js")]);
+ const G=D.parseGIF?D:D.default,gif=G.parseGIF(buf),frames=G.decompressFrames(gif,true),gw=gif.lsd.width,gh=gif.lsd.height,W=600,H=250,step=Math.ceil(frames.length/60);
+ const can=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return[c,c.getContext("2d",{willReadFrequently:true})];};
+ const [full,fx]=can(gw,gh),[patch,px]=can(1,1),[out,ox]=can(W,H),k=Math.max(W/gw,H/gh),enc=E.GIFEncoder();let wait=0;
+ for(let i=0;i<frames.length;i++){const f=frames[i],d=f.dims,prev=f.disposalType===3?fx.getImageData(0,0,gw,gh):null;
+  patch.width=d.width;patch.height=d.height;px.putImageData(new ImageData(new Uint8ClampedArray(f.patch),d.width,d.height),0,0);fx.drawImage(patch,d.left,d.top);
+  wait+=f.delay||100;
+  if(i%step===step-1||i===frames.length-1){ox.fillStyle="#fff";ox.fillRect(0,0,W,H);ox.drawImage(full,(W-gw*k)/2,(H-gh*k)*pos,gw*k,gh*k);
+   const data=ox.getImageData(0,0,W,H).data,palette=E.quantize(data,256);enc.writeFrame(E.applyPalette(data,palette),W,H,{palette,delay:wait});wait=0;await new Promise(r=>setTimeout(r));}
+  if(f.disposalType===2)fx.clearRect(d.left,d.top,d.width,d.height);else if(prev)fx.putImageData(prev,0,0);}
+ enc.finish();return new Blob([enc.bytes()],{type:"image/gif"});}
 async function shResize(){const sh=S.share||{},size=sh.size||100,wide=!!sh.wide,pos=(sh.pos??50)/100,run=++shRun;if(!ME)return;delete sh.sized;if(size>=100&&!wide)return;
  const pics=(sh.img==="up"?(sh.ups||[]):[shareImg()]).filter(u=>u&&(wide||shStill(u))),map={};if(!pics.length)return;toast("Resizing…");
- try{for(const u of pics){const bm=await createImageBitmap(await(await fetch(u)).blob()),c=document.createElement("canvas");
+ try{for(const u of pics){const src=await(await fetch(u)).blob();let blob,ext="png";
+  if(src.type==="image/webp"&&(await src.slice(0,64).text()).includes("ANIM"))continue;
+  if(src.type==="image/gif"){if(!wide)continue;blob=await gifBanner(await src.arrayBuffer(),pos);ext="gif";}
+  else{const bm=await createImageBitmap(src),c=document.createElement("canvas");
   if(wide){c.width=1200;c.height=500;const k=Math.max(1200/bm.width,500/bm.height),w=bm.width*k,h=bm.height*k;c.getContext("2d").drawImage(bm,(1200-w)/2,(500-h)*pos,w,h);}
   else{const k=Math.min(1,1200*size/100/bm.width),w=Math.round(bm.width*k),h=Math.round(bm.height*k);c.width=Math.round(w*100/size);c.height=h;c.getContext("2d").drawImage(bm,(c.width-w)/2,0,w,h);}
-  const blob=await new Promise(r=>c.toBlob(r,"image/png")),path=`${ME.id}/${Date.now()}-sized${Object.keys(map).length}.png`,{error}=await sb.storage.from("assets").upload(path,blob,{contentType:"image/png",cacheControl:"31536000"});if(error)throw error;
+  blob=await new Promise(r=>c.toBlob(r,"image/png"));}
+  const path=`${ME.id}/${Date.now()}-sized${Object.keys(map).length}.${ext}`,{error}=await sb.storage.from("assets").upload(path,blob,{contentType:"image/"+ext,cacheControl:"31536000"});if(error)throw error;
   map[u]=sb.storage.from("assets").getPublicUrl(path).data.publicUrl;}
   if(run!==shRun)return;S.share.sized={size:S.share.size,map};shareMock();toast("Resized! Hit Save");
  }catch(err){toast("Couldn't resize: "+err.message);}}
