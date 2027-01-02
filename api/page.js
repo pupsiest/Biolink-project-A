@@ -33,13 +33,14 @@ module.exports = async (req, res) => {
       const hex = c => (/^#[0-9a-f]{6}$/i.test(c || "") ? c : "");
       const https = u => (typeof u === "string" && /^https:\/\//.test(u) ? u : "");
       const name = p.display_name || p.handle;
-      const title = String(sh.title || "").trim().slice(0, 70) || name + " (@" + h + ") · whiny";
+      const title = String(sh.title || "").trim().slice(0, 70) || name;
       const desc = (String(sh.desc || "").trim() || p.bio || "come see my little corner of the internet").slice(0, 200);
       const color = hex(sh.col) || hex(p.accent) || "#f8cfed";
       let img = "";
       if (sh.img === "bg") img = p.bgkind === "image" ? https(p.bgurl) : "";
+      else if (sh.img === "up") img = https((sh.ups || [])[0]);
       else if (sh.img !== "none") img = https(p.pfp_url);
-      const card = img && sh.big ? "summary_large_image" : "summary";
+      const card = img ? "summary_large_image" : "summary";
       const tags =
         '<meta name="description" content="' + esc(desc) + '">' +
         '<meta name="theme-color" content="' + color + '">' +
@@ -55,10 +56,24 @@ module.exports = async (req, res) => {
       // Discord card with a button (component embed). Other apps use the tags above.
       const md = s => String(s).replace(/[\\`*_~|<>\[\]()#@:-]/g, "\\$&").replace(/\s+/g, " ");
       const url = "https://" + host + "/" + encodeURIComponent(h);
+      const pics = sh.img === "up" ? (Array.isArray(sh.ups) ? sh.ups : []).map(https).filter(Boolean).slice(0, 3) : img ? [img] : [];
+      const lay = sh.layout || "";
       const text = { type: 10, content: "### " + md(title) + "\n" + md(desc) };
-      const parts = [img && !sh.big ? { type: 9, components: [text], accessory: { type: 11, media: { url: img } } } : text];
-      if (img && sh.big) parts.push({ type: 12, items: [{ media: { url: img } }] });
-      parts.push({ type: 1, components: [{ type: 2, style: 5, url: url, label: String(sh.btn || "").trim().slice(0, 40) || "visit me ♡" }] });
+      const gal = pics.length ? [{ type: 12, items: pics.map(u => ({ media: { url: u } })) }] : [];
+      let parts = [text, ...gal];
+      if (lay === "mini" && pics.length) parts = [{ type: 9, components: [text], accessory: { type: 11, media: { url: pics[0] } } }];
+      if (lay === "banner") parts = [...gal, text];
+      const now = String(sh.now || "").trim().slice(0, 100);
+      if (lay === "diary") parts = [text, { type: 14 }, ...(now ? [{ type: 10, content: "currently: " + md(now) }, { type: 14 }] : []), ...gal];
+      const secret = String(sh.secret || "").trim().slice(0, 300);
+      if (lay === "secret" && secret) parts.push({ type: 24, items: [{ label: "psst, tap me", components: [{ type: 10, content: md(secret) }] }] });
+      const btn = (label, u) => ({ type: 2, style: 5, url: u, label: label });
+      const row = [btn(String(sh.btn || "").trim().slice(0, 40) || "@" + h, url)];
+      if (lay === "links") String(sh.links || "").split("\n").forEach(l => {
+        const m = /^\s*(.{1,30}?)\s+(https:\/\/\S{1,300})\s*$/.exec(l);
+        if (m && row.length < 5) row.push(btn(m[1], m[2]));
+      });
+      parts.push({ type: 1, components: row });
       const embed = JSON.stringify({ component: { type: 17, accent_color: parseInt(color.slice(1), 16), components: parts } }).replace(/</g, "\\u003c");
       const card3 = Buffer.byteLength(embed) <= 3000 ? '<script id="discord:component-embed" type="application/json">' + embed + "</script>" : "";
       html = html.replace(/<title>[\s\S]*?<\/title>/, () => "<title>" + esc(title) + "</title>" + tags + card3);
