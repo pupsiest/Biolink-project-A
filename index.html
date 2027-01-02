@@ -2514,7 +2514,7 @@ function decoHTML(){
    +(L.length>6?`<div class="dchips"><button type="button" class="stpick" data-stpage="-1" aria-label="newer stamps"${stPage?"":" disabled"}>«</button><span>${stPage+1}/${Math.ceil(L.length/6)}</span><button type="button" class="stpick" data-stpage="1" aria-label="older stamps"${stPage<Math.ceil(L.length/6)-1?"":" disabled"}>»</button></div>`:"")
    +(ME&&L.some(x=>x.author===ME.id)?`<div class="dnote">you stamped this page ♡</div>`:!document.body.classList.contains("public")||(ME&&ME.id===S.pid)?`<div class="dnote">visitors stamp you here ♡</div>`:`<button type="button" class="dbtn stopen" data-stopen>${esc(String(o.label||"").trim().slice(0,30)||"leave a paw print")}</button>`);}
   else if(it.type==="favorites")b=head()+`<div class="dchips">${o.tags.split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
-  return `<section class="dsec" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
+  return `<section class="dsec${o.scroll?" scr":""}" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
 function codeBelow(){const k=S.code;if(S.sec.code===false||!k.on||k.place!=="below")return"";
  const full=k.access==="full",jsIn=full&&k.jsPlace!=="page"?k.js:"";if(!(k.html||k.css||jsIn))return"";
  return codeFrame(k,k.html,k.css,jsIn,"");}
@@ -2610,6 +2610,7 @@ function renderDecoEd(){renderOrder();
    ${it.type==="links"?"":`<button class="ibtn" data-ddel="${it.id}" aria-label="Delete section">✕</button>`}</div>
   <label>Section name<input data-did="${it.id}" data-p="title" maxlength="24" value="${esc(it.title)}"></label>
   ${typeEd(it)}
+  <label class="tog"><input type="checkbox" data-did="${it.id}" data-p="o.scroll" ${it.o.scroll?"checked":""}>Make scrollable</label>
   <div class="lbl">Colors <small style="font-weight:500;color:var(--mist)">(matches your page until you change them)</small></div>
   <div class="crow">${col("bg","Background",S.col.card||"#ffffff")}${col("text","Text",S.col.text||T.t)}${col("acc","Accent",S.accent)}${it.type==="guestbook"?col("av","Initial color",S.accent):""}</div>
   <button type="button" class="pill sbtn" data-dreset="${it.id}">Reset colors</button></details>`;}).join("")||`<p class="note">No sections yet. Add one below.</p>`;
@@ -4924,6 +4925,35 @@ async function draw(){if(!ME){list.textContent="Log in first";return;}
  list.textContent="";ids.forEach(id=>{const btn=document.createElement("button");btn.type="button";btn.className="pill ghost sm";btn.textContent="Unblock @"+(names[id]||"unknown");
   btn.onclick=async()=>{const r=await sb.from("blocks").delete().eq("blocked",id);if(r.error)return toast("That didn't work");toast("Unblocked");draw();};list.append(btn);});}
 box.ontoggle=()=>{if(box.open)draw();};})();
+</script>
+<style>
+.dsec.scr{max-height:240px;overflow-y:auto;overscroll-behavior:contain}
+#pvx{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:71;display:none}
+body.pv-full #pvx{display:block}
+body.pv-full #dash:not(.hidden) #pv{position:fixed;inset:0;z-index:70;overflow:auto;border-radius:0;background-color:var(--bg,#fff)}
+body.pv-side #dash:not(.hidden) #pv{position:fixed;left:0;right:0;top:0;height:42vh;overflow:auto;z-index:40;background-color:var(--bg,#fff)}
+body.pv-side #dash:not(.hidden){padding-top:43vh}
+@media (min-width:900px){body.pv-side #dash:not(.hidden) #pv{left:52%;height:100vh}body.pv-side #dash:not(.hidden){padding-top:0;margin-left:0;max-width:50%}}
+html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+html[data-motion=off] .parts,html[data-motion=off] .fxbit{display:none!important}
+</style>
+<button type="button" class="pill solid sm" id="pvx">Close preview</button>
+<script>
+(()=>{const B=document.body,v=document.getElementById("visit");
+const mk=(t,f)=>{const b=document.createElement("button");b.type="button";b.className="pill ghost sm";b.textContent=t;b.onclick=f;v.before(b);return b;};
+mk("Preview",()=>{B.classList.remove("pv-side");B.classList.add("pv-full");});
+mk("Side by side",()=>B.classList.toggle("pv-side"));
+const close=()=>B.classList.remove("pv-full");document.getElementById("pvx").onclick=close;
+v.addEventListener("click",()=>B.classList.remove("pv-full","pv-side"));
+let mode="on";try{mode=localStorage.getItem("motion")||"on";}catch(e){}
+const apply=()=>{document.documentElement.dataset.motion=mode;
+ document.querySelectorAll("video").forEach(x=>{if(mode==="off")x.pause();else{x.playbackRate=mode==="slow"?.4:1;if(x.autoplay)x.play().catch(()=>{});}});};
+document.addEventListener("play",e=>{if(e.target.tagName==="VIDEO"){if(mode==="off")e.target.pause();else if(mode==="slow")e.target.playbackRate=.4;}},true);
+setInterval(()=>{if(mode==="slow"&&document.getAnimations)document.getAnimations().forEach(a=>a.playbackRate=.4);},500);
+const c=document.getElementById("n-chat");if(c){const l=document.createElement("label");l.innerHTML='Motion <select><option value="on">Normal</option><option value="slow">Slower</option><option value="off">Paused</option></select>';
+ c.closest(".srow").parentNode.append(l);const sel=l.querySelector("select");sel.value=mode;
+ sel.onchange=()=>{const was=mode;mode=sel.value;try{localStorage.setItem("motion",mode);}catch(e){}if(was==="slow")document.getAnimations().forEach(a=>a.playbackRate=1);apply();};}
+apply();})();
 </script>
 </body>
 </html>
