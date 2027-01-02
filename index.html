@@ -1124,10 +1124,10 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
     <label data-lay="diary">Currently…<input id="sh-now" maxlength="100" placeholder="sleepy ☾"></label>
     <label data-lay="secret">Secret note<textarea id="sh-secret" rows="2" maxlength="300"></textarea></label>
     <div><div class="lbl">Picture</div><div class="chips" id="sh-img"></div></div>
+    <div><button type="button" class="pill" id="sh-upb">Upload pictures (up to 3)</button><input type="file" id="sh-file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden></div>
     <div><div class="lbl">Picture shape</div><div class="chips" id="sh-shape"></div></div>
     <label id="sh-posw">Move picture up / down<input type="range" id="sh-pos" min="0" max="100" step="5"><small>Banner fills the whole width and trims the top and bottom. GIF and WebP pictures keep their own shape.</small></label>
     <label>Picture size <span id="sh-sizev"></span><input type="range" id="sh-size" min="40" max="100" step="5"><small>GIF and WebP pictures stay full size so they keep moving.</small></label>
-    <div><button type="button" class="pill" id="sh-upb">Upload pictures (up to 3)</button><input type="file" id="sh-file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden></div>
     <small>Chat apps remember cards for a while. If a change doesn't show, paste your link with <b>?v=2</b> on the end.</small>
    </details>
 </section>
@@ -3476,7 +3476,7 @@ $("sh-cx").onclick=()=>{(S.share=S.share||{}).col="";shareSync();};
 $("sh-t").oninput=e=>{(S.share=S.share||{}).title=e.target.value;shareMock();};
 $("sh-d").oninput=e=>{(S.share=S.share||{}).desc=e.target.value;shareMock();};
 $("sh-btn").oninput=e=>{(S.share=S.share||{}).btn=e.target.value;shareMock();};
-$("sh-img").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share=S.share||{}).img=b.dataset.v;shareSync();};
+$("sh-img").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share=S.share||{}).img=b.dataset.v;shareSync();if(b.dataset.v==="up"&&!(S.share.ups||[]).length)$("sh-file").click();};
 {const _se=syncEditor;syncEditor=function(){_se.apply(this,arguments);shareSync();};}
 /* ===== signup extras: live handle preview, starting look, recovery code ===== */
 (function(){
