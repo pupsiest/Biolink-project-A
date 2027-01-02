@@ -2421,14 +2421,14 @@ $("s-eye").onclick=()=>{const m=$("s-mail"),h=m.type==="password";m.type=h?"text
 document.querySelectorAll("[data-sec]").forEach(c=>c.addEventListener("change",e=>{S.sec[c.dataset.sec]=c.checked;renderPreview();}));
 
 /* ---- decor: renamable, reorderable sections under the card ---- */
-const DTYPES={stamps:["Paw stamps","Visitors leave a little stamp with their handle."],guestbook:["Guestbook","Visitors sign it. Shows the comment count."],gallery:["Gallery","A grid of pictures."],diary:["Diary","Dated entries."],links:["Links","Your links as their own section."],text:["Text card","Any words, like an about me."],currently:["Currently","What you're listening to, watching, playing."],favorites:["Favorites","Little tags of things you love."]};
+const DTYPES={stamps:["Paw stamps","Visitors leave a little stamp with their handle."],guestbook:["Guestbook","Visitors sign it. Shows the comment count."],gallery:["Gallery","A grid of pictures."],diary:["Diary","Dated entries."],links:["Links","Your links as their own section."],text:["Text card","Any words, like an about me."],currently:["Currently","What you're listening to, watching, playing."],favorites:["Favorites","Little tags of things you love."],tapbox:["Tap boxes","Tap a symbol, then a word, to open text."]};
 const today=()=>new Date().toLocaleDateString("en-US");
 let did=1;
 function mkItem(type){
  const o={guestbook:{count:true,visible:true,avatar:"initial",btn:"chat",msgs:true,entries:[{n:"jay",t:"nice page ♡",d:"8/8/2026"},{n:"rex",t:"this is sick!!",d:"8/8/2026"},{n:"bunni",t:"hai hai ^^",d:"8/7/2026"}]},
   chat:{btn:"",msgs:[{me:0,t:"hai hai"},{me:1,t:"hi!! ♡"}]},gallery:{count:true,imgs:[]},
   diary:{entries:[{d:today(),t:"first entry",b:"today i made my page ♡"}]},stamps:{},links:{},text:{body:"hi, welcome to my little corner ♡"},
-  currently:{rows:[{k:"listening to",v:""},{k:"watching",v:""},{k:"playing",v:""}]},favorites:{tags:"music, games, snacks"}}[type];
+  currently:{rows:[{k:"listening to",v:""},{k:"watching",v:""},{k:"playing",v:""}]},favorites:{tags:"music, games, snacks"},tapbox:{mark:"✦",boxes:[{t:"about",b:"hi ♡"},{t:"likes",b:""},{t:"dni",b:""}]}}[type];
  return{id:"d"+(did++),type,title:type==="chat"?"chat":DTYPES[type][0].toLowerCase(),on:true,c:{bg:"",text:"",acc:"",av:""},o:structuredClone(o)};}
 Object.assign(S,{deco:{apart:false,items:[mkItem("guestbook")]}});
 const ink=h=>{const[r,g,b]=hexRGB(/^#[0-9a-f]{6}$/i.test(h)?h:"#f8cfed");return(r*299+g*587+b*114)/1000>150?"#4a4150":"#ffffff";};
@@ -2514,6 +2514,7 @@ function decoHTML(){
    +(L.length>6?`<div class="dchips"><button type="button" class="stpick" data-stpage="-1" aria-label="newer stamps"${stPage?"":" disabled"}>«</button><span>${stPage+1}/${Math.ceil(L.length/6)}</span><button type="button" class="stpick" data-stpage="1" aria-label="older stamps"${stPage<Math.ceil(L.length/6)-1?"":" disabled"}>»</button></div>`:"")
    +(ME&&L.some(x=>x.author===ME.id)?`<div class="dnote">you stamped this page ♡</div>`:!document.body.classList.contains("public")||(ME&&ME.id===S.pid)?`<div class="dnote">visitors stamp you here ♡</div>`:`<button type="button" class="dbtn stopen" data-stopen>${esc(String(o.label||"").trim().slice(0,30)||"leave a paw print")}</button>`);}
   else if(it.type==="favorites")b=head()+`<div class="dchips">${o.tags.split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
+  else if(it.type==="tapbox")b=head()+`<details class="tap"><summary class="tapmark" aria-label="Open">${esc(o.mark||"✦")}</summary>${o.boxes.filter(x=>x.t.trim()).map(x=>`<details class="tapw"><summary>${esc(x.t)}</summary><div class="dbody">${esc(x.b)}</div></details>`).join("")}</details>`;
   return `<section class="dsec${o.scroll?" scr":""}" style="${st}" aria-label="${esc(it.title)}">${b}</section>`;}).join("");}
 function codeBelow(){const k=S.code;if(S.sec.code===false||!k.on||k.place!=="below")return"";
  const full=k.access==="full",jsIn=full&&k.jsPlace!=="page"?k.js:"";if(!(k.html||k.css||jsIn))return"";
@@ -2578,6 +2579,7 @@ function typeEd(it){
   <small>Initials use a color from the page being signed (change it with “Initial color” below).</small></div>`
   +`<label>Button text (blank hides it)${pin(id,"o.btn",o.btn,"chat")}</label><div class="lbl">Comments</div>`
   +(S.pid?((GBC[gbk()]||[]).map(e=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(e.n)}</b> ${esc(e.t)}</span>${ME&&e.aid!==ME.id?`<button type="button" class="ibtn" data-gbrep="${e.id}" aria-label="Report" title="Report">&#9873;</button>`:""}<button type="button" class="ibtn" data-gbdel="${e.id}" aria-label="Delete" title="Delete">&#10005;</button></div>`).join("")||`<p class="note">No comments yet.</p>`):(o.entries.map((e,i)=>`<div class="lbtns" style="flex-wrap:nowrap"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(e.n)}</b> ${esc(e.t)}</span>${rm("o.entries",i)}</div>`).join("")||`<p class="note">No comments yet.</p>`));
+ if(it.type==="tapbox")return `<label>Symbol to tap<input data-did="${id}" data-p="o.mark" maxlength="4" value="${esc(o.mark)}"></label>`+o.boxes.map((x,i)=>`<div class="mini"><label>Word ${i+1} (blank hides it)<input data-did="${id}" data-p="o.boxes.${i}.t" maxlength="24" value="${esc(x.t)}"></label><textarea data-did="${id}" data-p="o.boxes.${i}.b" rows="3" maxlength="600" aria-label="Text for word ${i+1}">${esc(x.b)}</textarea></div>`).join("");
  if(it.type==="chat")return `<label>Button text (blank hides it)${pin(id,"o.btn",o.btn,"chat")}</label>`
   +o.msgs.map((m,i)=>`<div class="mini"><div class="lbtns" style="flex-wrap:nowrap">${pin(id,`o.msgs.${i}.t`,m.t,"message")}<label class="tog"><input type="checkbox" data-did="${id}" data-p="o.msgs.${i}.me" ${m.me?"checked":""}>mine</label>${rm("o.msgs",i)}</div></div>`).join("")+add("o.msgs","msg","+ message");
  if(it.type==="gallery")return tg("o.count","Show the picture count")+`<label class="sbtn pill">add pictures<input type="file" accept="image/*" multiple data-gal="${id}" hidden></label><small>1MB each, up to 12. Empty frames show until you add some.</small>`
@@ -4927,6 +4929,7 @@ async function draw(){if(!ME){list.textContent="Log in first";return;}
 box.ontoggle=()=>{if(box.open)draw();};})();
 </script>
 <style>
+.tap summary{cursor:pointer;list-style:none}.tap summary::-webkit-details-marker{display:none}.tapmark{font-size:1.8rem;text-align:center}.tapw{margin-top:8px}.tapw>summary{font-weight:700;text-decoration:underline}
 .dsec.scr{max-height:240px;overflow-y:auto;overscroll-behavior:contain}
 #pvx{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:71;display:none}
 body.pv-full #pvx{display:block}
