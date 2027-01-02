@@ -1126,7 +1126,7 @@ body:has(#site:not(.hidden)):not(.public):not(.visiting){padding:0;background:#f
     <div><div class="lbl">Picture</div><div class="chips" id="sh-img"></div></div>
     <div><button type="button" class="pill" id="sh-upb">Upload pictures (up to 3)</button><input type="file" id="sh-file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden></div>
     <div><div class="lbl">Picture shape</div><div class="chips" id="sh-shape"></div></div>
-    <label id="sh-posw">Move picture up / down<input type="range" id="sh-pos" min="0" max="100" step="5"><small>Banner fills the whole width and trims the top and bottom. GIF and WebP pictures keep their own shape.</small></label>
+    <label id="sh-posw">Move picture up / down<input type="range" id="sh-pos" min="0" max="100" step="5"><small>Banner fills the whole width and trims the top and bottom. GIFs and animated WebPs become a still picture as a banner.</small></label>
     <label>Picture size <span id="sh-sizev"></span><input type="range" id="sh-size" min="40" max="100" step="5"><small>GIF and WebP pictures stay full size so they keep moving.</small></label>
     <small>Chat apps remember cards for a while. If a change doesn't show, paste your link with <b>?v=2</b> on the end.</small>
    </details>
@@ -2674,7 +2674,7 @@ let HCLAIM=false,HCHG=false;
 /* pick which other handles' pages list @h. Only alts/unlisted are written, so unsaved edits stay unsaved */
 async function saveListing(x,h,on,self){const main=x===ME.handle,q=()=>sb.from(main?"profiles":"handles"),where=b=>main?b.eq("id",ME.id):b.eq("handle",x).eq("user_id",ME.id);
  const r=await where(q().select("page")).single();if(r.error)throw r.error;
- let pg=r.data.page;if(!pg||!Object.keys(pg).length){pg=structuredClone(PAGES[x]);await offload(pg,ME.id);}
+ let pg=r.data.page;if(!pg||!Object.keys(pg).length){pg=structuredClone(PAGES[x]);await offload(pg,ME.id);fixSized(pg);}
  const next=self?{...pg,unlisted:true}:{...pg,alts:{...(pg.alts||{}),[h]:on}};
  const u=await where(q().update({page:next})).select("page");if(u.error||!u.data.length)throw u.error||new Error("0 rows");}
 async function askShowOnOthers(h,isNew){const others=acctHandles().filter(x=>x!==h&&PAGES[x]);if(!others.length||!ME)return;
@@ -2695,7 +2695,7 @@ async function askShowOnOthers(h,isNew){const others=acctHandles().filter(x=>x!=
  renderHandles();renderPreview();toast(failed?"Couldn't save everywhere. Hit Save to finish ♡":"Saved where @"+h+" shows ♡");}
 /* a new handle starts as a copy of the main handle's page */
 function seedPage(h){const m=PAGES[ACCT.handles[0]];if(!m)return newPage(h);const p=structuredClone(m);p.handle=h;delete p.unlisted;if(ME)p.pid=ME.id;p.feat=false;return p;}
-async function persistSeed(h){try{const pg=PAGES[h];if(!pg||!ME)return;await offload(pg,ME.id);const u=await sb.from("handles").update({display_name:pg.name||h,pfp_url:pg.pfp||null,page:pg}).eq("handle",h).eq("user_id",ME.id).select("handle");if(u.error||!u.data.length)throw u.error||new Error("0 rows");return true;}catch(x){console.error("seed:",x);return false;}}
+async function persistSeed(h){try{const pg=PAGES[h];if(!pg||!ME)return;await offload(pg,ME.id);fixSized(pg);const u=await sb.from("handles").update({display_name:pg.name||h,pfp_url:pg.pfp||null,page:pg}).eq("handle",h).eq("user_id",ME.id).select("handle");if(u.error||!u.data.length)throw u.error||new Error("0 rows");return true;}catch(x){console.error("seed:",x);return false;}}
 function renderHandles(){
  if(!ACCT)return;const cur=S.handle,main=ACCT.handles[0],isMain=cur===main,isCustom=(ACCT.custom||[]).includes(cur);
  const all=[...ACCT.handles.map((h,i)=>h?{h,i}:null).filter(Boolean),...(ACCT.custom||[]).map(h=>({h,i:-1}))],
@@ -2829,7 +2829,7 @@ function toast(t){const d=document.createElement("div");d.className="toast";d.se
 $("save").onclick=async()=>{if(!ME||visiting)return toast("Log in first");
  const A=ACCT_OF[ME.handle]||ACCT,hs=A?[...A.handles.filter(Boolean),...(A.custom||[])]:[ME.handle];let err=null;
  for(const h of hs){const pg=PAGES[h];if(!pg)continue;
-  try{await offload(pg,ME.id);}catch(x){return toast("Upload failed: "+x.message);}
+  try{await offload(pg,ME.id);fixSized(pg);}catch(x){return toast("Upload failed: "+x.message);}
   const r=h===ME.handle
    ?await sb.from("profiles").update({display_name:pg.name||ME.handle,pfp_url:pg.pfp||null,page:pg}).eq("id",ME.id).select("id")
    :await sb.from("handles").update({display_name:pg.name||h,pfp_url:pg.pfp||null,page:pg}).eq("handle",h).eq("user_id",ME.id).select("handle");
@@ -3189,6 +3189,7 @@ async function slim(u8,mime){
   if(!b||b.type!=="image/webp")b=await enc(mime==="image/jpeg"?"image/jpeg":"image/png"); /* Safari can't make webp */
   return b&&b.size<u8.length?b:null;
  }catch(x){return null;}}
+function fixSized(pg){const m=pg&&pg.share&&pg.share.sized&&pg.share.sized.map;if(m)for(const k of Object.keys(m))if(OFFC.has(k)){m[OFFC.get(k)]=m[k];delete m[k];}}
 async function offload(o,uid){for(const k in o){const v=o[k];
  if(typeof v==="string"&&OFFC.has(v)){o[k]=OFFC.get(v);}
  else if(typeof v==="string"&&v.startsWith("data:")&&v.length>3000&&v.slice(0,v.indexOf(",")).endsWith(";base64")){
@@ -3385,7 +3386,7 @@ function applyBgm(){const pv=$("pv"),B=S.bgm,old=pv.querySelector(":scope > .bgm
 $("bgm-f").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const vd=f.type.startsWith("video/");
  if(!vd&&!f.type.startsWith("image/"))return toast("Pick a picture, GIF or video.");
  if(f.size>(vd?12582912:8388608))return toast(vd?"Videos can be 12MB max.":"Pictures and GIFs can be 8MB max.");
- const r=new FileReader();r.onload=()=>{S.bgm={url:r.result,kind:vd?"video":"image"};bgmRows();renderPreview();if(!vd){const q=new Image();q.onload=()=>{if(q.naturalWidth<1600)toast("Heads up: this pic is "+q.naturalWidth+"px wide, so it may look blurry on desktop. Try 1920px or wider ♡");};q.src=r.result;}};r.readAsDataURL(f);};
+ const r=new FileReader();r.onload=()=>{S.bgm={url:r.result,kind:vd?"video":"image"};bgmRows();renderPreview();if(S.share&&S.share.img==="bg")shResize();if(!vd){const q=new Image();q.onload=()=>{if(q.naturalWidth<1600)toast("Heads up: this pic is "+q.naturalWidth+"px wide, so it may look blurry on desktop. Try 1920px or wider ♡");};q.src=r.result;}};r.readAsDataURL(f);};
 $("bgm-x").onclick=()=>{S.bgm={url:"",kind:""};bgmRows();renderPreview();};
 
 function renderBdGiven(){const el=$("bd-given");if(!el)return;const ks=(S.sbd||[]).filter(k=>SPECIAL[k]),o=S.sbo=S.sbo||{};
@@ -3437,7 +3438,7 @@ function shareSync(){const sh=S.share=S.share||{col:"",title:"",desc:"",img:"pfp
 const shStill=u=>!/\.(gif|webp)(\?|$)/i.test(u);
 let shRun=0;
 async function shResize(){const sh=S.share||{},size=sh.size||100,wide=!!sh.wide,pos=(sh.pos??50)/100,run=++shRun;if(!ME)return;delete sh.sized;if(size>=100&&!wide)return;
- const pics=(sh.img==="up"?(sh.ups||[]):[shareImg()]).filter(u=>u&&shStill(u)),map={};if(!pics.length)return;toast("Resizing…");
+ const pics=(sh.img==="up"?(sh.ups||[]):[shareImg()]).filter(u=>u&&(wide||shStill(u))),map={};if(!pics.length)return;toast("Resizing…");
  try{for(const u of pics){const bm=await createImageBitmap(await(await fetch(u)).blob()),c=document.createElement("canvas");
   if(wide){c.width=1200;c.height=500;const k=Math.max(1200/bm.width,500/bm.height),w=bm.width*k,h=bm.height*k;c.getContext("2d").drawImage(bm,(1200-w)/2,(500-h)*pos,w,h);}
   else{const k=Math.min(1,1200*size/100/bm.width),w=Math.round(bm.width*k),h=Math.round(bm.height*k);c.width=Math.round(w*100/size);c.height=h;c.getContext("2d").drawImage(bm,(c.width-w)/2,0,w,h);}
@@ -3462,7 +3463,7 @@ $("sh-file").onchange=async e=>{const fs=[...e.target.files].slice(0,3);e.target
 function shareMock(){const sh=S.share||{},col=/^#[0-9a-f]{6}$/i.test(sh.col)?sh.col:(/^#[0-9a-f]{6}$/i.test(S.accent)?S.accent:"#f8cfed"),
  name=S.name||S.handle||"you",title=(sh.title||"").trim()||name,desc=(sh.desc||"").trim()||S.bio.replace(MDL,"$1")||"come see my little corner of the internet",
  img=shareImg(),pics=sh.img==="up"?(sh.ups||[]):img?[img]:[],big=pics.length>0;
- const lay=sh.layout||"",head=`<div class="shm-title">${esc(title.slice(0,70))}</div><div class="shm-desc">${esc(desc.slice(0,200))}</div>`,gal=pics.map(u=>`<img class="shm-big" alt="" src="${esc(u)}" style="${sh.wide&&shStill(u)?`width:100%;aspect-ratio:12/5;object-fit:cover;object-position:50% ${sh.pos??50}%`:`width:${shStill(u)?sh.size||100:100}%`};margin-left:auto;margin-right:auto">`).join(""),tag=t=>`<span style="display:inline-block;margin:10px 6px 0 0;padding:6px 14px;border-radius:6px;background:#4e5058;color:#fff">${esc(t)} ↗</span>`;
+ const lay=sh.layout||"",head=`<div class="shm-title">${esc(title.slice(0,70))}</div><div class="shm-desc">${esc(desc.slice(0,200))}</div>`,gal=pics.map(u=>`<img class="shm-big" alt="" src="${esc(u)}" style="${sh.wide?`width:100%;aspect-ratio:12/5;object-fit:cover;object-position:50% ${sh.pos??50}%`:`width:${shStill(u)?sh.size||100:100}%`};margin-left:auto;margin-right:auto">`).join(""),tag=t=>`<span style="display:inline-block;margin:10px 6px 0 0;padding:6px 14px;border-radius:6px;background:#4e5058;color:#fff">${esc(t)} ↗</span>`;
  let body=head+gal;
  if(lay==="mini"&&pics[0])body=`<div style="display:flex;gap:10px;justify-content:space-between"><div>${head}</div><div class="shm-thumb" style="background-image:url('${esc(pics[0])}')"></div></div>`;
  if(lay==="banner")body=gal+head;
@@ -4765,7 +4766,7 @@ async function enter(h){
  showTab("profile");syncEditor();renderPreview();snapNow();toast("Editing @"+h+" ♡");}
 async function push(){
  if(busy)return;busy=true;
- try{const pg=PAGES[C.h];await offload(pg,ME.id);const data=structuredClone(pg);delete data.pick;delete data._liked;delete data._fol;
+ try{const pg=PAGES[C.h];await offload(pg,ME.id);fixSized(pg);const data=structuredClone(pg);delete data.pick;delete data._liked;delete data._fol;
   const r=await run("collab_save",{p_page:C.h,p_new:data,p_old:C.old,p_name:pg.name||C.h,p_pfp:pg.pfp||null});
   if(r){C.old=r.data;snapNow();toast("Saved @"+C.h+" ♡");}}
  catch(x){toast("Couldn't save: "+x.message);}finally{busy=false;}}
