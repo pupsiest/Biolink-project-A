@@ -58,6 +58,9 @@ module.exports = async (req, res) => {
       const url = "https://" + host + "/" + encodeURIComponent(h);
       const pics = sh.img === "up" ? (Array.isArray(sh.ups) ? sh.ups : []).map(https).filter(Boolean).slice(0, 3) : img ? [img] : [];
       const lay = sh.layout || "";
+      // size slider: swap in the padded copy made by the editor
+      const z = sh.sized;
+      if (z && z.size === sh.size && lay !== "mini") pics.forEach((u, i) => { pics[i] = https(z.map && z.map[u]) || u; });
       const text = { type: 10, content: "### " + md(title) + "\n" + md(desc) };
       const gal = pics.length ? [{ type: 12, items: pics.map(u => ({ media: { url: u } })) }] : [];
       let parts = [text, ...gal];
