@@ -1757,7 +1757,7 @@ function renderPreview(){
  <div class="pvhandle">@${esc(S.handle)}</div>
  ${pOrder().map(k=>({alts:()=>altsHTML(),badges:()=>S.sec.badges===false?"":badgesHTML(),loc:()=>`${S.sec.loc&&S.loc?`<div class="pvloc">${esc(S.loc)}</div>`:""}
  ${S.tz?`<div class="pvloc pvtime" data-tz="${esc(S.tz)}">${tzPill(S.tz)}</div>`:""}
- ${S.sec.loc&&S.note?`<div class="pvnote">${esc(S.note)}</div>`:""}`,bio:()=>`${S.sec.bio&&S.bio?`<p class="pvbio">${bioHTML(S.bio)}</p>`:""}`,links:()=>`${S.sec.links&&!(S.deco&&S.deco.apart)?`<div class="plinks">${links}</div>`:""}`,code:()=>S.sec.code===false?"":codeBlock(),stats:()=>`${S.sec.stats?`<div class="pvstats"><span><svg><use href="#person"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button>${document.body.classList.contains("public")&&ME&&window.PUBH&&ME.handle!==window.PUBH?`<button type="button" class="pvlike${S._fol?" on":""}" data-follow aria-pressed="${!!S._fol}" aria-label="${S._fol?"Unfollow":"Follow"} this page"><svg><use href="#person"/></svg> ${S._fol?"Following":"Follow"}</button>`:""}</div>`:""}`})[k]()).join("\n")}
+ ${S.sec.loc&&S.note?`<div class="pvnote">${esc(S.note)}</div>`:""}`,bio:()=>`${S.sec.bio&&S.bio?`<p class="pvbio">${bioHTML(S.bio)}</p>`:""}`,links:()=>`${S.sec.links&&!(S.deco&&S.deco.apart)?`<div class="plinks">${links}</div>`:""}`,code:()=>S.sec.code===false?"":codeBlock(),stats:()=>`${S.sec.stats?`<div class="pvstats"><span aria-label="Views"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> ${S.views||0}</span><button type="button" class="pvlike${S._liked?" on":""}" data-like aria-pressed="${!!S._liked}" aria-label="Like this page"><svg><use href="#love"/></svg> ${S.likes||0}</button>${document.body.classList.contains("public")&&ME&&window.PUBH&&ME.handle!==window.PUBH?`<button type="button" class="pvlike${S._fol?" on":""}" data-follow aria-pressed="${!!S._fol}" aria-label="${S._fol?"Unfollow":"Follow"} this page"><svg><use href="#person"/></svg> ${S._fol?"Following":"Follow"}</button>`:""}</div>`:""}`})[k]()).join("\n")}
  ${S.xt&&S.xt.hit?`<div class="hitc"><small>visitor no.</small>${String(S.views||0).padStart(6,"0").split("").map(d=>`<b>${d}</b>`).join("")}</div>`:""}`;
  probe(c);
  c.style.borderRadius=S.rad+"px";c.style.border=(S.bd==="none"||(S.nb&&(S.nb.card||S.nb.all)))?"0":`${S.bd==="double"?Math.max(3,S.bw||3):(S.bw||3)}px ${S.bd} var(--pa)`;c.style.fontFamily=`"${FONTS[S.font]}",var(--body)`;
@@ -4962,8 +4962,8 @@ apply();})();
 (()=>{const pv=document.getElementById("pv"),cache={};
 function show(){const row=pv.querySelector(".pvstats");if(!row)return;
  const h=document.body.classList.contains("public")?window.PUBH:(S.handle||(ME&&ME.handle));if(!h)return;
- let el=row.querySelector(".folc");if(!el){el=document.createElement("span");el.className="folc";row.append(el);}
- const c=cache[h];const text=c&&c.n!=null?c.n+(c.n===1?" follower":" followers"):"";if(el.textContent!==text)el.textContent=text;
+ let el=row.querySelector(".folc");if(!el){el=document.createElement("span");el.className="folc";(row.querySelector("[data-follow]")||row).append(el);}
+ const c=cache[h];const inBtn=!!el.closest("[data-follow]"),text=c&&c.n!=null?(inBtn?"· "+c.n:c.n+(c.n===1?" follower":" followers")):"";if(el.textContent!==text)el.textContent=text;
  if(!c||Date.now()-c.at>30000){cache[h]={n:c?c.n:null,at:Date.now()};sb.rpc("follower_count",{p_handle:h}).then(r=>{if(!r.error){cache[h].n=Number(r.data);show();}});}}
 new MutationObserver(show).observe(pv,{childList:true,subtree:true});
 pv.addEventListener("click",e=>{if(e.target.closest("[data-follow]"))setTimeout(()=>{for(const k in cache)cache[k].at=0;show();},1200);});
