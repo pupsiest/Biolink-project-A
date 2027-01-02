@@ -3386,7 +3386,7 @@ function applyBgm(){const pv=$("pv"),B=S.bgm,old=pv.querySelector(":scope > .bgm
 $("bgm-f").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const vd=f.type.startsWith("video/");
  if(!vd&&!f.type.startsWith("image/"))return toast("Pick a picture, GIF or video.");
  if(f.size>(vd?12582912:8388608))return toast(vd?"Videos can be 12MB max.":"Pictures and GIFs can be 8MB max.");
- const r=new FileReader();r.onload=()=>{S.bgm={url:r.result,kind:vd?"video":"image"};bgmRows();renderPreview();if(S.share&&S.share.img==="bg")shResize();if(!vd){const q=new Image();q.onload=()=>{if(q.naturalWidth<1600)toast("Heads up: this pic is "+q.naturalWidth+"px wide, so it may look blurry on desktop. Try 1920px or wider ♡");};q.src=r.result;}};r.readAsDataURL(f);};
+ const r=new FileReader();r.onload=()=>{S.bgm={url:r.result,kind:vd?"video":"image"};bgmRows();renderPreview();{const sh=S.share=S.share||{};if(f.type==="image/gif"&&!sh.picked&&(sh.img||"pfp")==="pfp")sh.img="bg";if(sh.img==="bg"){shareSync();shResize();}}if(!vd){const q=new Image();q.onload=()=>{if(q.naturalWidth<1600)toast("Heads up: this pic is "+q.naturalWidth+"px wide, so it may look blurry on desktop. Try 1920px or wider ♡");};q.src=r.result;}};r.readAsDataURL(f);};
 $("bgm-x").onclick=()=>{S.bgm={url:"",kind:""};bgmRows();renderPreview();};
 
 function renderBdGiven(){const el=$("bd-given");if(!el)return;const ks=(S.sbd||[]).filter(k=>SPECIAL[k]),o=S.sbo=S.sbo||{};
@@ -3476,7 +3476,7 @@ $("sh-file").onchange=async e=>{const fs=[...e.target.files].slice(0,3);e.target
  if(fs.some(f=>!/^image\/(png|jpeg|gif|webp)$/.test(f.type)||f.size>5*1048576))return toast("Use png, jpg, gif or webp under 5MB");
  const sh=S.share=S.share||{},ups=[];toast("Uploading…");
  for(const f of fs){const path=`${ME.id}/${Date.now()}-share${ups.length}.${f.type.split("/")[1]}`,{error}=await sb.storage.from("assets").upload(path,f,{contentType:f.type,cacheControl:"31536000"});if(error)return toast("Upload failed: "+error.message);ups.push(sb.storage.from("assets").getPublicUrl(path).data.publicUrl);}
- Object.assign(sh,{ups,img:"up"});shareSync();toast("Added! Hit Save");shResize();};
+ Object.assign(sh,{ups,img:"up",picked:true});shareSync();toast("Added! Hit Save");shResize();};
 function shareMock(){const sh=S.share||{},col=/^#[0-9a-f]{6}$/i.test(sh.col)?sh.col:(/^#[0-9a-f]{6}$/i.test(S.accent)?S.accent:"#f8cfed"),
  name=S.name||S.handle||"you",title=(sh.title||"").trim()||name,desc=(sh.desc||"").trim()||S.bio.replace(MDL,"$1")||"come see my little corner of the internet",
  img=shareImg(),pics=sh.img==="up"?(sh.ups||[]):img?[img]:[],big=pics.length>0;
@@ -3494,7 +3494,7 @@ $("sh-cx").onclick=()=>{(S.share=S.share||{}).col="";shareSync();};
 $("sh-t").oninput=e=>{(S.share=S.share||{}).title=e.target.value;shareMock();};
 $("sh-d").oninput=e=>{(S.share=S.share||{}).desc=e.target.value;shareMock();};
 $("sh-btn").oninput=e=>{(S.share=S.share||{}).btn=e.target.value;shareMock();};
-$("sh-img").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share=S.share||{}).img=b.dataset.v;shareSync();if(b.dataset.v==="up"&&!(S.share.ups||[]).length)$("sh-file").click();};
+$("sh-img").onclick=e=>{const b=e.target.closest("button");if(!b)return;(S.share=S.share||{}).img=b.dataset.v;S.share.picked=true;shareSync();if(b.dataset.v==="up"&&!(S.share.ups||[]).length)$("sh-file").click();};
 {const _se=syncEditor;syncEditor=function(){_se.apply(this,arguments);shareSync();};}
 /* ===== signup extras: live handle preview, starting look, recovery code ===== */
 (function(){
