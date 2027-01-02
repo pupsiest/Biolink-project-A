@@ -52,7 +52,16 @@ module.exports = async (req, res) => {
         '<meta name="twitter:title" content="' + esc(title) + '">' +
         '<meta name="twitter:description" content="' + esc(desc) + '">' +
         (img ? '<meta name="twitter:image" content="' + esc(img) + '">' : "");
-      html = html.replace(/<title>[\s\S]*?<\/title>/, "<title>" + esc(title) + "</title>" + tags);
+      // Discord card with a button (component embed). Other apps use the tags above.
+      const md = s => String(s).replace(/[\\`*_~|<>\[\]()#@:-]/g, "\\$&").replace(/\s+/g, " ");
+      const url = "https://" + host + "/" + encodeURIComponent(h);
+      const text = { type: 10, content: "### " + md(title) + "\n" + md(desc) };
+      const parts = [img && !sh.big ? { type: 9, components: [text], accessory: { type: 11, media: { url: img } } } : text];
+      if (img && sh.big) parts.push({ type: 12, items: [{ media: { url: img } }] });
+      parts.push({ type: 1, components: [{ type: 2, style: 5, url: url, label: String(sh.btn || "").trim().slice(0, 40) || "visit me ♡" }] });
+      const embed = JSON.stringify({ component: { type: 17, accent_color: parseInt(color.slice(1), 16), components: parts } }).replace(/</g, "\\u003c");
+      const card3 = Buffer.byteLength(embed) <= 3000 ? '<script id="discord:component-embed" type="application/json">' + embed + "</script>" : "";
+      html = html.replace(/<title>[\s\S]*?<\/title>/, () => "<title>" + esc(title) + "</title>" + tags + card3);
     }
   } catch (e) { /* fall back to the plain page */ }
   res.setHeader("Content-Type", "text/html; charset=utf-8");
